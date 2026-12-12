@@ -126,4 +126,6 @@ Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan
 
 **Pruebas de la base** (desde `backend/schemas`): `npm install` y `npm test`. Borran y recrean la base `sirm_pruebas`, nunca `sirm`. El `.env` de esa carpeta se usa solo para las pruebas.
 
+**API web** (desde `backend/api-web`): `npm install`, `npm run dev` (puerto 3000) y `npm test`. Las pruebas recrean `sirm_pruebas` con el `.env` de `backend/schemas` y levantan la API en el puerto 3100 con el suyo (`sirm_app`). Peticiones manuales: `test/api-web.http` (REST Client).
+
 **Frontend web** (desde `frontend/web`): `npm ci`, `npm start`, `npm run build`, `npm test -- --watch=false`

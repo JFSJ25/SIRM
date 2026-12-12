@@ -7,7 +7,7 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 |---|---|
 | `backend/schemas`: base de datos con las reglas de negocio | Lista |
 | `frontend/web`: Angular 22 | Compila; falta conectarlo a la API |
-| `backend/api-web` | Solo configuración |
+| `backend/api-web` | Cuentas, disponibilidad, reservas del cliente y notificaciones. Faltan personal, administración y correos |
 | `backend/api-mobile`, `frontend/mobile` | Pendientes |
 
 ## Requisitos
@@ -24,6 +24,15 @@ En pgAdmin:
 ### Pruebas
 1. En `backend/schemas`, copia `.env.example` como `.env` y completa los valores. Usa el usuario `postgres` y `sirm_pruebas` como base de pruebas.
 2. Ejecuta `npm install` y `npm test`. Borran y recrean `sirm_pruebas`; nunca tocan `sirm`.
+
+## API web
+1. Asigna una contraseña a `sirm_app` desde pgAdmin: `ALTER ROLE sirm_app PASSWORD '...';`
+2. En `backend/api-web`, copia `.env.example` como `.env` y complétalo: puerto `3000`, usuario `sirm_app`, base `sirm` y en `JWT_SECRETO` un texto largo cualquiera.
+3. Ejecuta `npm install` y `npm run dev` (http://localhost:3000).
+
+### Pruebas
+- `npm test`: prueba los endpoints sobre `sirm_pruebas`, que borra y recrea. Necesita también el `.env` de `backend/schemas`.
+- `test/api-web.http`: todas las peticiones, para ejecutarlas a mano con la extensión REST Client de VS Code.
 
 ## Frontend web
 En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).

@@ -1,0 +1,130 @@
+# Peticiones de api-web para la extensión REST Client de VS Code.
+# 1. Inicia la API: npm run dev
+# 2. Ejecuta "ingresar": las demás toman el token de su respuesta.
+# 3. Ejecuta "crear": ver, modificar y cancelar toman el código de su respuesta.
+# La fecha es 8 días después de hoy; si cae lunes (cerrado), cambia el 8 por un 9.
+
+@api = http://localhost:3000/api
+@fecha = {{$localDatetime 'YYYY-MM-DD' 8 d}}
+@token = {{ingresar.response.body.token}}
+@codigo = {{crear.response.body.reserva.codigo}}
+
+### Estado de la API
+GET http://localhost:3000/
+
+### Registro
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Cliente Nuevo", "correo": "nuevo@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+
+### CP-26: correo repetido con otras mayúsculas (409)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Otra persona", "correo": "NUEVO@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+
+### Ingresar
+# @name ingresar
+POST {{api}}/auth/ingresar
+Content-Type: application/json
+
+{ "correo": "nuevo@sirm.test", "contrasena": "Clave2026*" }
+
+### Sesión
+GET {{api}}/auth/yo
+Authorization: Bearer {{token}}
+
+### Ver perfil
+GET {{api}}/perfil
+Authorization: Bearer {{token}}
+
+### Editar perfil
+PUT {{api}}/perfil
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Cliente Editado", "telefono": "0987654321" }
+
+### Cambiar contraseña (deja la misma, para poder repetirla)
+PUT {{api}}/perfil/contrasena
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "contrasena_actual": "Clave2026*", "contrasena_nueva": "Clave2026*" }
+
+### Disponibilidad sin preferencia de zona
+GET {{api}}/disponibilidad?fecha={{fecha}}&personas=4
+Authorization: Bearer {{token}}
+
+### RF-11: Interior no tiene mesas para 8, informa Terraza en otra_zona
+GET {{api}}/disponibilidad?fecha={{fecha}}&personas=8&zona=Interior
+Authorization: Bearer {{token}}
+
+### RF-13: más de 10 personas (400)
+GET {{api}}/disponibilidad?fecha={{fecha}}&personas=11
+Authorization: Bearer {{token}}
+
+### Crear reserva
+# @name crear
+POST {{api}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fecha": "{{fecha}}", "hora": "19:00", "personas": 2, "zona": "Terraza", "observaciones": "Cumpleaños" }
+
+### Mis reservas
+GET {{api}}/reservas/mias
+Authorization: Bearer {{token}}
+
+### Ver una reserva
+GET {{api}}/reservas/{{codigo}}
+Authorization: Bearer {{token}}
+
+### Modificar (se envían siempre fecha, hora y personas; sin zona queda sin preferencia)
+PUT {{api}}/reservas/{{codigo}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fecha": "{{fecha}}", "hora": "18:30", "personas": 4, "zona": "Interior" }
+
+### Notificaciones
+# @name notificaciones
+GET {{api}}/notificaciones
+Authorization: Bearer {{token}}
+
+### Marcar como leída la más reciente
+PATCH {{api}}/notificaciones/{{notificaciones.response.body.notificaciones[0].id}}/leida
+Authorization: Bearer {{token}}
+
+### CP-15: registrar a otro cliente (409 si ya existe)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Otro Cliente", "correo": "otro@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+
+### CP-15: ingresar con el otro cliente
+# @name intruso
+POST {{api}}/auth/ingresar
+Content-Type: application/json
+
+{ "correo": "otro@sirm.test", "contrasena": "Clave2026*" }
+
+### CP-15: el otro cliente no ve la reserva (404)
+GET {{api}}/reservas/{{codigo}}
+Authorization: Bearer {{intruso.response.body.token}}
+
+### CP-15: un cliente entra a /api/admin (404 hasta F4)
+GET {{api}}/admin/mesas
+Authorization: Bearer {{token}}
+
+### CP-15: sin token (401)
+GET {{api}}/reservas/mias
+
+### Cancelar
+PATCH {{api}}/reservas/{{codigo}}/cancelar
+Authorization: Bearer {{token}}
+
+### Eliminar la cuenta (RF-07). Con reservas próximas responde 409
+DELETE {{api}}/perfil
+Authorization: Bearer {{token}}
