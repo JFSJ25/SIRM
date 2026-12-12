@@ -918,62 +918,70 @@ BEGIN
 END;
 $$;
 
-CREATE PROCEDURE public.sp_actualizar_estado_reserva(IN p_reserva_id bigint, IN p_estado text, IN p_actor_id bigint, IN p_permitir_correccion boolean, OUT p_resultado jsonb)
-    LANGUAGE plpgsql
-    AS $$
+
+-- 010: cambios de estado (RF-33, RF-35, RF-36; RN-13, RN-15, RN-18; sección 7.1)
+
+-- Transiciones: pendiente -> confirmada, no_asistio | confirmada -> completada, no_asistio
+-- Correcciones: completada -> confirmada, no_asistio | no_asistio -> completada
+-- Cancelada es final; cancelar usa las reglas de sp_cancelar_reserva.
+-- El cliente solo puede confirmar su propia reserva pendiente (RF-29).
+CREATE OR REPLACE FUNCTION sp_actualizar_estado_reserva(
+    p_actor_id bigint, p_codigo text, p_estado text, p_motivo text DEFAULT NULL
+) RETURNS json
+LANGUAGE plpgsql AS $$
 DECLARE
-    v_reserva record;
-    v_tolerancia integer;
+    v_rol        text;
+    v_reserva    reservas%ROWTYPE;
+    v_ahora      timestamp := fn_ahora_local();
+    v_tolerancia integer := fn_config('tolerancia_llegada_minutos')::integer;
 BEGIN
-    SELECT r.id, r.estado, r.fecha, r.hora_inicio
-    INTO v_reserva
-    FROM reservas r
-    WHERE r.id = p_reserva_id
-    FOR UPDATE;
-
-    IF NOT FOUND THEN
-        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'SIRM:RESERVATION_NOT_FOUND';
+    IF p_estado = 'cancelada' THEN
+        RETURN sp_cancelar_reserva(p_actor_id, p_codigo, p_motivo);
     END IF;
 
-    IF v_reserva.estado = p_estado THEN
-        p_resultado := jsonb_build_object('id', v_reserva.id::text, 'estado', v_reserva.estado);
-        RETURN;
+    v_rol := fn_rol_actor(p_actor_id);
+    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+
+    IF v_rol = 'cliente' AND NOT (v_reserva.estado = 'pendiente' AND p_estado = 'confirmada') THEN
+        RAISE EXCEPTION 'Solo el personal puede cambiar el estado de la reserva.' USING DETAIL = 'RN-16';
     END IF;
 
-    IF NOT p_permitir_correccion AND v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
-        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'SIRM:RESERVATION_NOT_ACTIVE';
+    IF (v_reserva.estado, p_estado) NOT IN (
+        ('pendiente', 'confirmada'), ('pendiente', 'no_asistio'),
+        ('confirmada', 'completada'), ('confirmada', 'no_asistio'),
+        ('completada', 'confirmada'), ('completada', 'no_asistio'),
+        ('no_asistio', 'completada')
+    ) IS NOT FALSE THEN
+        RAISE EXCEPTION 'Una reserva en estado "%" no puede pasar a "%".',
+            replace(v_reserva.estado, 'no_asistio', 'no asistió'),
+            replace(coalesce(p_estado, ''), 'no_asistio', 'no asistió')
+            USING DETAIL = 'RN-15';
     END IF;
 
-    IF p_estado = 'no_asistio' THEN
-        SELECT (c.valor #>> '{}')::integer
-        INTO v_tolerancia
-        FROM configuracion c
-        WHERE c.clave = 'tolerancia_llegada_minutos';
-
-        IF v_tolerancia IS NULL OR v_tolerancia < 0 THEN
-            RAISE EXCEPTION 'La tolerancia de llegada no está configurada correctamente.';
-        END IF;
-
-        IF (v_reserva.fecha + v_reserva.hora_inicio
-            + make_interval(mins => v_tolerancia))
-           > timezone('America/Guayaquil', now()) THEN
-            RAISE EXCEPTION USING
-                ERRCODE = 'P0001',
-                MESSAGE = format('SIRM:NO_SHOW_TOO_EARLY:%s', v_tolerancia);
-        END IF;
+    IF p_estado = 'completada' AND v_reserva.fecha <> v_ahora::date THEN
+        RAISE EXCEPTION 'La llegada solo se registra el mismo día de la reserva.' USING DETAIL = 'RN-18';
     END IF;
 
-    UPDATE reservas SET estado = p_estado, actualizada_en = now()
-    WHERE id = v_reserva.id;
+    IF p_estado = 'no_asistio'
+       AND v_ahora < v_reserva.fecha + v_reserva.hora_inicio + make_interval(mins => v_tolerancia) THEN
+        RAISE EXCEPTION 'Solo se puede marcar la inasistencia cuando pasan % minutos de la hora reservada.', v_tolerancia
+            USING DETAIL = 'RN-13';
+    END IF;
 
-    INSERT INTO auditoria (reserva_id, usuario_id, accion, valor_anterior, valor_nuevo)
-    VALUES (
-        v_reserva.id, p_actor_id, 'estado_reserva_actualizado',
+    UPDATE reservas SET estado = p_estado WHERE id = v_reserva.id;
+
+    PERFORM fn_auditar_reserva(v_reserva.id, p_actor_id, 'estado_reserva_actualizado',
         jsonb_build_object('estado', v_reserva.estado),
-        jsonb_build_object('estado', p_estado)
-    );
-
-    p_resultado := jsonb_build_object('id', v_reserva.id::text, 'estado', p_estado);
+        jsonb_strip_nulls(jsonb_build_object('estado', p_estado, 'motivo', nullif(btrim(p_motivo), ''))));
+    PERFORM fn_notificar_reserva(v_reserva.id,
+        format('Reserva actualizada %s', p_codigo),
+        format(CASE p_estado
+                   WHEN 'confirmada' THEN 'Tu reserva del %s a las %s está confirmada.'
+                   WHEN 'completada' THEN 'Registramos tu llegada a la reserva del %s a las %s. ¡Gracias por visitarnos!'
+                   ELSE 'Tu reserva del %s a las %s se registró como inasistencia.' END,
+               to_char(v_reserva.fecha, 'DD/MM/YYYY'), to_char(v_reserva.hora_inicio, 'HH24:MI')),
+        false);
+    RETURN fn_reserva_json(v_reserva.id)::json;
 END;
 $$;
 
