@@ -1,58 +1,68 @@
-<section class="container py-4">
-  <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-    <h1 class="page-title h2 mb-0">Reservas</h1>
-    <a class="btn btn-primary" routerLink="/personal/nueva">Nueva reserva</a>
-  </header>
+<header class="page-head">
+  <h1 class="page-title mb-0">Reservas</h1>
+  <a class="btn btn-primary" routerLink="/personal/nueva">
+    <span class="material-symbol" aria-hidden="true">add</span> Nueva reserva
+  </a>
+</header>
 
-  @if (summary(); as summary) {
-    <dl class="day-summary row g-2 mb-3">
-      <div class="col-6 col-md-3">
-        <div class="h-100 p-3 bg-white border">
-          <dt class="small text-secondary fw-normal">Reservas activas hoy</dt>
-          <dd class="h4 mb-0">{{ summary.reservas_activas_hoy }}</dd>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="h-100 p-3 bg-white border">
-          <dt class="small text-secondary fw-normal">Personas esperadas</dt>
-          <dd class="h4 mb-0">{{ summary.comensales_hoy }}</dd>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="h-100 p-3 bg-white border">
-          <dt class="small text-secondary fw-normal">Mesas reservadas</dt>
-          <dd class="h4 mb-0">{{ summary.mesas_reservadas_hoy }} de {{ summary.mesas_activas }}</dd>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="h-100 p-3 bg-white border">
-          <dt class="small text-secondary fw-normal">Por confirmar</dt>
-          <dd class="h4 mb-0">{{ summary.pendientes_hoy }}</dd>
-        </div>
-      </div>
-    </dl>
-  }
-
-  @if (alerts().length > 0) {
-    <div class="no-show-alerts alert alert-warning">
-      <strong>Clientes con varias inasistencias</strong>
-      <ul class="mb-0">
-        @for (alert of alerts(); track alert.usuario_id) {
-          <li>
-            {{ alert.nombre }} (tel. {{ alert.telefono }}): {{ alert.inasistencias }} inasistencias,
-            la última el {{ formatDate(alert.ultima_inasistencia) }}
-            @if (alert.estado === 'inactivo') {
-              · cuenta desactivada
-            }
-          </li>
-        }
-      </ul>
+@if (summary(); as summary) {
+  <dl class="day-summary figures" aria-label="Resumen de hoy">
+    <div>
+      <dt>Reservas activas hoy</dt>
+      <dd>{{ summary.reservas_activas_hoy }}</dd>
     </div>
-  }
+    <div>
+      <dt>Personas esperadas</dt>
+      <dd>{{ summary.comensales_hoy }}</dd>
+    </div>
+    <div>
+      <dt>Mesas reservadas</dt>
+      <dd>{{ summary.mesas_reservadas_hoy }} de {{ summary.mesas_activas }}</dd>
+    </div>
+    <div [class.attention]="summary.pendientes_hoy > 0">
+      <dt>Por confirmar</dt>
+      <dd>{{ summary.pendientes_hoy }}</dd>
+    </div>
+  </dl>
+}
 
-  <div class="row g-2 mb-3">
-    <div class="col-6 col-md-3">
-      <label class="form-label small mb-1" for="filtro-fecha">Fecha</label>
+@if (alerts().length > 0) {
+  <details class="no-show-alerts alert alert-warning">
+    <summary>
+      {{
+        alerts().length === 1
+          ? '1 cliente con varias inasistencias'
+          : alerts().length + ' clientes con varias inasistencias'
+      }}
+    </summary>
+    <ul class="mb-0 mt-2">
+      @for (alert of alerts(); track alert.usuario_id) {
+        <li>
+          <strong>{{ alert.nombre }}</strong>, tel. {{ alert.telefono }}:
+          {{ alert.inasistencias }} inasistencias, la última el
+          {{ formatDate(alert.ultima_inasistencia) }}.
+          @if (alert.estado === 'inactivo') {
+            Cuenta desactivada.
+          }
+        </li>
+      }
+    </ul>
+  </details>
+}
+
+<div class="filters surface">
+  <div class="date-filter">
+    <label class="form-label" for="filtro-fecha">Fecha</label>
+    <div class="d-flex gap-1">
+      <button
+        class="btn btn-outline-primary px-2"
+        type="button"
+        aria-label="Día anterior"
+        [disabled]="!filters().fecha"
+        (click)="setFilter('fecha', addDays(filters().fecha, -1))"
+      >
+        <span class="material-symbol" aria-hidden="true">chevron_left</span>
+      </button>
       <input
         class="form-control"
         id="filtro-fecha"
@@ -60,63 +70,105 @@
         [value]="filters().fecha"
         (change)="updateFilter('fecha', $event)"
       />
-    </div>
-    <div class="col-6 col-md-3">
-      <label class="form-label small mb-1" for="filtro-estado">Estado</label>
-      <select class="form-select" id="filtro-estado" (change)="updateFilter('estado', $event)">
-        <option value="todas">Todos</option>
-        <option value="activas">Activas</option>
-        <option value="pendiente">Pendiente</option>
-        <option value="confirmada">Confirmada</option>
-        <option value="completada">Completada</option>
-        <option value="no_asistio">No asistió</option>
-        <option value="cancelada">Cancelada</option>
-      </select>
-    </div>
-    <div class="col-6 col-md-3">
-      <label class="form-label small mb-1" for="filtro-zona">Zona</label>
-      <select class="form-select" id="filtro-zona" (change)="updateFilter('zona', $event)">
-        <option value="todas">Todas</option>
-        <option value="Interior">Interior</option>
-        <option value="Terraza">Terraza</option>
-      </select>
-    </div>
-    <div class="col-6 col-md-3">
-      <label class="form-label small mb-1" for="filtro-cliente">Cliente</label>
-      <input
-        class="form-control"
-        id="filtro-cliente"
-        type="search"
-        placeholder="Nombre, teléfono o código"
-        [value]="filters().cliente"
-        (change)="updateFilter('cliente', $event)"
-      />
+      <button
+        class="btn btn-outline-primary px-2"
+        type="button"
+        aria-label="Día siguiente"
+        [disabled]="!filters().fecha"
+        (click)="setFilter('fecha', addDays(filters().fecha, 1))"
+      >
+        <span class="material-symbol" aria-hidden="true">chevron_right</span>
+      </button>
     </div>
   </div>
-
-  @if (error()) {
-    <p class="alert alert-danger" role="alert">{{ error() }}</p>
-  }
-  @if (notice()) {
-    <p class="alert alert-success" role="status">{{ notice() }}</p>
-  }
-
-  <h2 class="h5">
-    {{ filters().fecha ? formatDate(filters().fecha) : 'Todas las fechas' }}
-    <span class="text-secondary fw-normal">({{ reservations().length }})</span>
-  </h2>
-  @for (reservation of reservations(); track reservation.codigo) {
-    <app-staff-reservation-card
-      [reservation]="reservation"
-      [showDate]="!filters().fecha"
-      [noShowAlert]="hasAlert(reservation)"
-      (changed)="reservationChanged($event)"
+  <div>
+    <label class="form-label" for="filtro-estado">Estado</label>
+    <select class="form-select" id="filtro-estado" (change)="updateFilter('estado', $event)">
+      <option value="todas">Todos</option>
+      <option value="activas">Activas</option>
+      <option value="pendiente">Pendiente</option>
+      <option value="confirmada">Confirmada</option>
+      <option value="completada">Completada</option>
+      <option value="no_asistio">No asistió</option>
+      <option value="cancelada">Cancelada</option>
+    </select>
+  </div>
+  <div>
+    <label class="form-label" for="filtro-zona">Zona</label>
+    <select class="form-select" id="filtro-zona" (change)="updateFilter('zona', $event)">
+      <option value="todas">Todas</option>
+      <option value="Interior">Interior</option>
+      <option value="Terraza">Terraza</option>
+    </select>
+  </div>
+  <div class="customer-filter">
+    <label class="form-label" for="filtro-cliente">Cliente</label>
+    <input
+      class="form-control"
+      id="filtro-cliente"
+      type="search"
+      placeholder="Nombre, teléfono o código"
+      [value]="filters().cliente"
+      (change)="updateFilter('cliente', $event)"
     />
-  } @empty {
-    @if (loading()) {
-      <p role="status">Cargando reservas…</p>
-    } @else if (!error()) {
-      <p class="p-5 bg-white border text-center">No hay reservas con esos filtros.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+}
+@if (notice()) {
+  <p class="alert alert-success" role="status">{{ notice() }}</p>
+}
+
+<div class="list-head">
+  <div>
+    <h2 class="section-title mb-0">
+      {{ filters().fecha ? formatDate(filters().fecha) : 'Todas las fechas' }}
+    </h2>
+    @if (reservations().length > 0) {
+      <p class="mb-0 text-secondary">
+        {{ reservations().length === 1 ? '1 reserva' : reservations().length + ' reservas' }},
+        {{ formatPeople(people()) }}
+      </p>
     }
+  </div>
+  <div class="d-flex gap-2">
+    @if (filters().fecha !== today) {
+      <button class="btn btn-sm btn-link" type="button" (click)="setFilter('fecha', today)">
+        Volver a hoy
+      </button>
+    }
+    @if (filters().fecha) {
+      <button class="btn btn-sm btn-link" type="button" (click)="setFilter('fecha', '')">
+        Ver todas las fechas
+      </button>
+    }
+  </div>
+</div>
+
+@for (group of groups(); track group.key) {
+  <section class="hour">
+    <h3>
+      {{ group.reservations[0].hora }}
+      @if (!filters().fecha) {
+        <span>{{ formatDate(group.reservations[0].fecha) }}</span>
+      }
+    </h3>
+    <div class="hour-list">
+      @for (reservation of group.reservations; track reservation.codigo) {
+        <app-staff-reservation-card
+          [reservation]="reservation"
+          [noShowAlert]="hasAlert(reservation)"
+          (changed)="reservationChanged($event)"
+        />
+      }
+    </div>
+  </section>
+} @empty {
+  @if (loading()) {
+    <p role="status">Cargando reservas…</p>
+  } @else if (!error()) {
+    <p class="empty">No hay reservas con esos filtros.</p>
   }
-</section>
+}

@@ -1,0 +1,11 @@
+.customer-step {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+@media (max-width: 991px) {
+  .customer-step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

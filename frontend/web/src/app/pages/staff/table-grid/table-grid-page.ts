@@ -3,7 +3,13 @@ import type { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../../core/api-error';
 import { TableSlot } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
-import { formatDate, formatPeople, statusColors, todayInputValue } from '../../../shared/format';
+import {
+  addDays,
+  formatDate,
+  formatPeople,
+  statusColors,
+  todayInputValue,
+} from '../../../shared/format';
 
 // Una o varias franjas seguidas de la misma reserva o del mismo bloqueo
 interface Cell {
@@ -15,6 +21,7 @@ interface Cell {
 @Component({
   selector: 'app-table-grid-page',
   templateUrl: './table-grid-page.html',
+  styleUrl: './table-grid-page.css',
 })
 export class TableGridPage {
   private readonly staff = inject(StaffService);
@@ -23,6 +30,7 @@ export class TableGridPage {
   protected readonly slots = signal<TableSlot[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly addDays = addDays;
   protected readonly formatDate = formatDate;
   protected readonly formatPeople = formatPeople;
   protected readonly statusColors = statusColors;
@@ -47,7 +55,10 @@ export class TableGridPage {
 
   protected updateDate(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    if (!value) return;
+    if (value) this.setDate(value);
+  }
+
+  protected setDate(value: string): void {
     this.date.set(value);
     this.load();
   }

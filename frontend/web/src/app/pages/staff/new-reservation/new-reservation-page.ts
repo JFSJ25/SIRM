@@ -4,16 +4,17 @@ import { apiErrorMessage } from '../../../core/api-error';
 import { Reservation } from '../../../core/reservations/reservation.models';
 import { Customer } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
-import { formatDate, formatPeople } from '../../../shared/format';
 import { AvailabilityForm } from '../../reservations/components/availability-form/availability-form';
+import { ChosenSlot } from '../../reservations/components/chosen-slot/chosen-slot';
 import { ReservationSummary } from '../../reservations/components/reservation-summary/reservation-summary';
 import { SelectedSlot } from '../../reservations/reservation.models';
 
 // Reserva telefónica o presencial, con o sin cuenta (RF-32): horario, cliente y resumen
 @Component({
   selector: 'app-new-reservation-page',
-  imports: [AvailabilityForm, ReservationSummary, RouterLink],
+  imports: [AvailabilityForm, ChosenSlot, ReservationSummary, RouterLink],
   templateUrl: './new-reservation-page.html',
+  styleUrl: './new-reservation-page.css',
 })
 export class NewReservationPage {
   private readonly staff = inject(StaffService);
@@ -25,8 +26,6 @@ export class NewReservationPage {
   protected readonly reservation = signal<Reservation | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal('');
-  protected readonly formatDate = formatDate;
-  protected readonly formatPeople = formatPeople;
 
   protected chooseSlot(slot: SelectedSlot): void {
     this.slot.set(slot);

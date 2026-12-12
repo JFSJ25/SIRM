@@ -5,13 +5,14 @@ import { Reservation } from '../../../core/reservations/reservation.models';
 import { StaffService } from '../../../core/staff/staff.service';
 import { formatDate, formatPeople } from '../../../shared/format';
 import { AvailabilityForm } from '../../reservations/components/availability-form/availability-form';
+import { ChosenSlot } from '../../reservations/components/chosen-slot/chosen-slot';
 import { ReservationSummary } from '../../reservations/components/reservation-summary/reservation-summary';
 import { SelectedSlot } from '../../reservations/reservation.models';
 
 // Modificar la reserva de un cliente (RF-34): buscar otro horario, comparar y guardar
 @Component({
   selector: 'app-staff-edit-reservation-page',
-  imports: [AvailabilityForm, ReservationSummary, RouterLink],
+  imports: [AvailabilityForm, ChosenSlot, ReservationSummary, RouterLink],
   templateUrl: './staff-edit-reservation-page.html',
 })
 export class StaffEditReservationPage {

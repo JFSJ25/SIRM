@@ -5,7 +5,8 @@ import { apiErrorMessage } from '../../../core/api-error';
 import { ReservationStatus } from '../../../core/reservations/reservation.models';
 import { AvailableTable, StaffReservation } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
-import { formatDate, formatPeople, statusColors, statusLabel } from '../../../shared/format';
+import { formatPeople, statusColors, statusLabel } from '../../../shared/format';
+import { TableMark } from '../../../shared/table-mark/table-mark';
 
 // Botones que se ofrecen según el estado (sección 7.1). La base decide si el cambio se puede hacer.
 const statusActions: Record<ReservationStatus, { status: ReservationStatus; label: string }[]> = {
@@ -28,18 +29,19 @@ const statusActions: Record<ReservationStatus, { status: ReservationStatus; labe
 // Una reserva con las acciones del personal (RF-33 a RF-37)
 @Component({
   selector: 'app-staff-reservation-card',
-  imports: [RouterLink],
+  imports: [RouterLink, TableMark],
   templateUrl: './staff-reservation-card.html',
+  styleUrl: './staff-reservation-card.css',
 })
 export class StaffReservationCard {
   private readonly staff = inject(StaffService);
   readonly reservation = input.required<StaffReservation>();
-  readonly showDate = input(false);
   // El cliente acumula inasistencias (RF-38)
   readonly noShowAlert = input(false);
   // Avisa a la página que debe recargar, con el mensaje para mostrar
   readonly changed = output<string>();
 
+  protected readonly moreOpen = signal(false); // acciones menos frecuentes
   protected readonly panel = signal<'cancel' | 'table' | null>(null);
   protected readonly tables = signal<AvailableTable[]>([]);
   protected readonly saving = signal(false);
@@ -49,7 +51,6 @@ export class StaffReservationCard {
     ['pendiente', 'confirmada'].includes(this.reservation().estado),
   );
   protected readonly statusColor = computed(() => statusColors[this.reservation().estado]);
-  protected readonly formatDate = formatDate;
   protected readonly formatPeople = formatPeople;
   protected readonly statusLabel = statusLabel;
 

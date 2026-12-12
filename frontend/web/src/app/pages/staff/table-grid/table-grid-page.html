@@ -1,11 +1,19 @@
-<section class="container-fluid px-md-4 py-4">
-  <header class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
-    <div>
-      <h1 class="page-title h2 mb-1">Mesas por hora</h1>
-      <p class="text-secondary mb-0">{{ formatDate(date()) }}</p>
-    </div>
-    <div>
-      <label class="form-label small mb-1" for="fecha">Fecha</label>
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Mesas por hora</h1>
+    <p class="page-intro">{{ formatDate(date()) }}</p>
+  </div>
+  <div>
+    <label class="form-label" for="fecha">Fecha</label>
+    <div class="d-flex gap-1">
+      <button
+        class="btn btn-outline-primary px-2"
+        type="button"
+        aria-label="Día anterior"
+        (click)="setDate(addDays(date(), -1))"
+      >
+        <span class="material-symbol" aria-hidden="true">chevron_left</span>
+      </button>
       <input
         class="form-control"
         id="fecha"
@@ -13,63 +21,66 @@
         [value]="date()"
         (change)="updateDate($event)"
       />
+      <button
+        class="btn btn-outline-primary px-2"
+        type="button"
+        aria-label="Día siguiente"
+        (click)="setDate(addDays(date(), 1))"
+      >
+        <span class="material-symbol" aria-hidden="true">chevron_right</span>
+      </button>
     </div>
-  </header>
+  </div>
+</header>
 
-  @if (error()) {
-    <p class="alert alert-danger" role="alert">{{ error() }}</p>
-  } @else if (loading()) {
-    <p role="status">Cargando mesas…</p>
-  } @else if (rows().length === 0) {
-    <p class="p-5 bg-white border text-center">El restaurante no atiende ese día.</p>
-  } @else {
-    <p class="small">
-      <span class="badge text-bg-success">Confirmada</span>
-      <span class="badge text-bg-warning">Pendiente</span>
-      <span class="badge text-bg-secondary">Completada</span>
-      <span class="badge text-bg-dark">Bloqueada</span>
-    </p>
-    <!-- position-relative: los textos ocultos se quedan dentro del área que se desplaza -->
-    <div class="table-responsive position-relative bg-white border">
-      <table class="table-grid table table-bordered table-sm small mb-0">
-        <thead>
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+} @else if (loading()) {
+  <p role="status">Cargando mesas…</p>
+} @else if (rows().length === 0) {
+  <p class="empty">El restaurante no atiende ese día.</p>
+} @else {
+  <p class="d-flex flex-wrap gap-2">
+    <span class="badge status-pending">Pendiente</span>
+    <span class="badge status-confirmed">Confirmada</span>
+    <span class="badge status-completed">Completada</span>
+    <span class="badge blocked">Bloqueada</span>
+  </p>
+  <!-- position-relative: los textos ocultos se quedan dentro del área que se desplaza -->
+  <div class="grid-scroll position-relative" tabindex="0" aria-label="Mesas por hora">
+    <table class="table-grid">
+      <thead>
+        <tr>
+          <th scope="col" class="table-name">Mesa</th>
+          @for (time of times(); track time) {
+            <th scope="col">{{ time }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (cells of rows(); track cells[0].slot.mesa) {
           <tr>
-            <th scope="col" class="position-sticky start-0 z-1">Mesa</th>
-            @for (time of times(); track time) {
-              <th scope="col">{{ time }}</th>
+            <th scope="row" class="table-name">
+              <strong>{{ cells[0].slot.mesa }}</strong>
+              <span>{{ cells[0].slot.zona }}, {{ formatPeople(cells[0].slot.capacidad) }}</span>
+            </th>
+            @for (cell of cells; track cell.slot.hora) {
+              @if (cell.slot.codigo) {
+                <td [attr.colspan]="cell.span" [title]="cell.slot.codigo">
+                  <div class="block" [class]="statusColors[cell.slot.estado!]">
+                    <strong>{{ cell.slot.nombre_contacto }}</strong>
+                    {{ formatPeople(cell.slot.personas!) }}
+                  </div>
+                </td>
+              } @else if (cell.slot.bloqueada) {
+                <td [attr.colspan]="cell.span"><div class="block blocked">Bloqueada</div></td>
+              } @else {
+                <td><span class="visually-hidden">Libre</span></td>
+              }
             }
           </tr>
-        </thead>
-        <tbody>
-          @for (cells of rows(); track cells[0].slot.mesa) {
-            <tr>
-              <th scope="row" class="position-sticky start-0 z-1 text-nowrap">
-                {{ cells[0].slot.mesa }}
-                <span class="d-block fw-normal text-secondary"
-                  >{{ cells[0].slot.zona }} · {{ cells[0].slot.capacidad }}</span
-                >
-              </th>
-              @for (cell of cells; track cell.slot.hora) {
-                @if (cell.slot.codigo) {
-                  <td
-                    [attr.colspan]="cell.span"
-                    class="reserved"
-                    [class]="statusColors[cell.slot.estado!]"
-                    [title]="cell.slot.codigo"
-                  >
-                    <strong class="d-block">{{ cell.slot.nombre_contacto }}</strong>
-                    {{ formatPeople(cell.slot.personas!) }}
-                  </td>
-                } @else if (cell.slot.bloqueada) {
-                  <td [attr.colspan]="cell.span" class="blocked text-bg-dark">Bloqueada</td>
-                } @else {
-                  <td><span class="visually-hidden">Libre</span></td>
-                }
-              }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
-</section>
+        }
+      </tbody>
+    </table>
+  </div>
+}

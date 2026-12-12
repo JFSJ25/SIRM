@@ -28,7 +28,7 @@ describe('NewReservationPage', () => {
     fixture.detectChanges();
     page = fixture.nativeElement;
 
-    click('.search-form button');
+    click('.search-button');
     http
       .expectOne((request) => request.url === '/api/disponibilidad')
       .flush({ horarios: [{ hora: '19:00' }], otra_zona: null });

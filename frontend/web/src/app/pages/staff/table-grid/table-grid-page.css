@@ -1,0 +1,68 @@
+.grid-scroll {
+  overflow-x: auto;
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+table {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+thead th {
+  padding: 0.75rem 0 0.75rem 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+td,
+tbody th {
+  height: 56px;
+  padding: 3px;
+  border-top: 1px solid var(--color-line);
+}
+td {
+  border-left: 1px dashed #dfe8e5;
+}
+/* La columna de la mesa queda fija al desplazar las horas */
+.table-name {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  width: 148px;
+  background: var(--color-surface);
+}
+tr > .table-name {
+  padding-left: 1rem;
+  line-height: 1.2;
+}
+.table-name strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+.table-name span {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.block {
+  height: 100%;
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.block strong {
+  display: block;
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+}
+.blocked {
+  background: repeating-linear-gradient(135deg, #cbd8d4 0 6px, #dfe8e5 6px 12px);
+  color: var(--color-mangrove);
+}

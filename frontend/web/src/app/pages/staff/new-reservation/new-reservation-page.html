@@ -1,41 +1,35 @@
-<section class="container py-4">
-  <h1 class="page-title h2">Nueva reserva</h1>
-  <p class="text-secondary">
-    Para clientes que llaman o vienen al local. Queda pendiente hasta que la confirmes.
-  </p>
-
-  <div class="p-4 bg-white border">
-    @if (step() === 'search') {
-      <h2 class="page-title h4">Elige un horario</h2>
-      <app-availability-form [initial]="slot()" (slotSelected)="chooseSlot($event)" />
-    } @else if (step() === 'customer' && slot()) {
-      <button class="back-button btn btn-link p-0 mb-2" type="button" (click)="backToSearch()">
-        ← Cambiar horario
-      </button>
-      <p class="chosen-slot fw-bold">
-        {{ formatDate(slot()!.date) }} · {{ slot()!.time }} ·
-        {{ formatPeople(slot()!.partySize) }} · Zona: {{ slot()!.zone || 'sin preferencia' }}
+@if (step() === 'search') {
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Nueva reserva</h1>
+      <p class="page-intro">
+        Para clientes que llaman o vienen al local. Queda pendiente hasta que la confirmes.
       </p>
+    </div>
+  </header>
+  <div class="surface">
+    <app-availability-form [initial]="slot()" (slotSelected)="chooseSlot($event)" />
+  </div>
+} @else if (step() === 'customer' && slot()) {
+  <button class="back-button back-link btn btn-link p-0" type="button" (click)="backToSearch()">
+    <span class="material-symbol" aria-hidden="true">arrow_back</span> Cambiar horario
+  </button>
+  <h1 class="page-title mb-4">¿Para quién es?</h1>
 
-      <h2 class="page-title h4">¿Para quién es?</h2>
-      <div class="d-flex flex-wrap gap-2 mb-3">
-        <button
-          class="btn"
-          type="button"
-          [class]="hasAccount() ? 'btn-outline-primary' : 'btn-primary'"
-          [attr.aria-pressed]="!hasAccount()"
-          (click)="setHasAccount(false)"
-        >
-          Cliente sin cuenta
+  <div class="customer-step">
+    <app-chosen-slot title="Mesa elegida" [slot]="slot()!" />
+    <div class="surface">
+      <div class="segmented mb-4">
+        <button type="button" [attr.aria-pressed]="!hasAccount()" (click)="setHasAccount(false)">
+          Sin cuenta
         </button>
         <button
-          class="account-button btn"
+          class="account-button"
           type="button"
-          [class]="hasAccount() ? 'btn-primary' : 'btn-outline-primary'"
           [attr.aria-pressed]="hasAccount()"
           (click)="setHasAccount(true)"
         >
-          Cliente con cuenta
+          Con cuenta
         </button>
       </div>
 
@@ -60,9 +54,9 @@
                 [disabled]="item.estado === 'inactivo'"
                 (click)="customer.set(item)"
               >
-                {{ item.nombre }} · {{ item.telefono }}
+                <strong>{{ item.nombre }}</strong>, {{ item.telefono }}
                 @if (item.estado === 'inactivo') {
-                  · cuenta desactivada
+                  (cuenta desactivada)
                 }
               </button>
             } @empty {
@@ -98,9 +92,7 @@
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="observaciones"
-            >Observaciones <span class="text-secondary">(opcional)</span></label
-          >
+          <label class="form-label" for="observaciones">Observaciones (opcional)</label>
           <input class="form-control" id="observaciones" name="observaciones" maxlength="200" />
         </div>
         @if (error()) {
@@ -109,15 +101,18 @@
           </div>
         }
         <div class="col-12">
-          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          <button class="btn btn-primary btn-lg" type="submit" [disabled]="saving()">
             {{ saving() ? 'Guardando…' : 'Registrar reserva' }}
           </button>
         </div>
       </form>
-    } @else if (reservation()) {
-      <p class="alert alert-success" role="status">Reserva registrada.</p>
-      <app-reservation-summary [reservation]="reservation()!" />
-    }
+    </div>
   </div>
-  <a class="d-inline-block mt-3" routerLink="/personal">← Volver a las reservas</a>
-</section>
+} @else if (reservation()) {
+  <div class="mb-4" role="status">
+    <h1 class="page-title">Reserva registrada</h1>
+    <p class="page-intro">Está pendiente. Confírmala desde Reservas.</p>
+  </div>
+  <app-reservation-summary [reservation]="reservation()!" />
+  <a class="btn btn-primary mt-4" routerLink="/personal">Ir a las reservas</a>
+}

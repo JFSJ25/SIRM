@@ -1,0 +1,67 @@
+summary {
+  font-weight: 600;
+}
+.filters {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem 1rem;
+}
+.filters > div {
+  flex: 1 1 120px;
+}
+.filters > .date-filter {
+  flex: 1 1 260px;
+}
+.filters > .customer-filter {
+  flex: 2 1 240px;
+}
+.list-head {
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+/* La hora a la izquierda y sus reservas al lado */
+.hour {
+  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+.hour h3 {
+  margin: 0;
+  padding-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.hour h3 span {
+  display: block;
+  padding-right: 0.75rem;
+  color: var(--color-muted);
+  font-family: var(--bs-body-font-family);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.hour-list {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+app-staff-reservation-card + app-staff-reservation-card {
+  border-top: 1px solid var(--color-line);
+}
+app-staff-reservation-card {
+  display: block;
+}
+@media (max-width: 639px) {
+  .hour {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hour h3 {
+    padding: 0.5rem 0;
+  }
+}
