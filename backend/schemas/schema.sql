@@ -879,59 +879,42 @@ BEGIN
 END;
 $$;
 
-CREATE PROCEDURE public.sp_cancelar_reserva_cliente(IN p_usuario_id bigint, IN p_codigo text)
-    LANGUAGE plpgsql
-    AS $$
+
+-- 009: cancelación (RF-21, RF-34; RN-08, RN-09, BD-06)
+
+-- El motivo se guarda en auditoria.valor_nuevo. Es obligatorio para personal y administrador.
+CREATE OR REPLACE FUNCTION sp_cancelar_reserva(
+    p_actor_id bigint, p_codigo text, p_motivo text DEFAULT NULL
+) RETURNS json
+LANGUAGE plpgsql AS $$
 DECLARE
-    v_reserva record;
-    v_horas_limite integer;
+    v_rol     text := fn_rol_actor(p_actor_id);
+    v_motivo  text := nullif(btrim(p_motivo), '');
+    v_reserva reservas%ROWTYPE;
 BEGIN
-    SELECT r.id, r.estado, r.fecha, r.hora_inicio
-    INTO v_reserva
-    FROM reservas r
-    WHERE r.codigo = p_codigo AND r.usuario_id = p_usuario_id
-    FOR UPDATE;
+    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
 
-    IF NOT FOUND THEN
-        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'SIRM:RESERVATION_NOT_FOUND';
+    IF v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
+        RAISE EXCEPTION 'Solo se puede cancelar una reserva pendiente o confirmada.' USING DETAIL = 'RN-15';
+    END IF;
+    IF v_rol = 'cliente' THEN
+        PERFORM fn_validar_plazo_cliente(v_reserva.fecha, v_reserva.hora_inicio);
+    ELSIF v_motivo IS NULL THEN
+        RAISE EXCEPTION 'Indica el motivo de la cancelación.' USING DETAIL = 'RN-09';
     END IF;
 
-    IF v_reserva.estado NOT IN ('confirmada', 'pendiente') THEN
-        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'SIRM:RESERVATION_NOT_CANCELLABLE';
-    END IF;
+    UPDATE reservas SET estado = 'cancelada' WHERE id = v_reserva.id;
 
-    SELECT (c.valor #>> '{}')::integer
-    INTO v_horas_limite
-    FROM configuracion c
-    WHERE c.clave = 'limite_cambios_cliente_horas';
-
-    IF v_horas_limite IS NULL OR v_horas_limite < 1 THEN
-        RAISE EXCEPTION 'La configuración del plazo de cancelación no es válida.';
-    END IF;
-
-    IF (v_reserva.fecha + v_reserva.hora_inicio)
-       < timezone('America/Guayaquil', now()) + make_interval(hours => v_horas_limite) THEN
-        RAISE EXCEPTION USING
-            ERRCODE = 'P0001',
-            MESSAGE = format('SIRM:CANCELLATION_DEADLINE_PASSED:%s', v_horas_limite);
-    END IF;
-
-    UPDATE reservas SET estado = 'cancelada', actualizada_en = now()
-    WHERE id = v_reserva.id;
-
-    INSERT INTO auditoria (reserva_id, usuario_id, accion, valor_anterior, valor_nuevo)
-    VALUES (
-        v_reserva.id, p_usuario_id, 'reserva_cancelada',
+    PERFORM fn_auditar_reserva(v_reserva.id, p_actor_id, 'reserva_cancelada',
         jsonb_build_object('estado', v_reserva.estado),
-        jsonb_build_object('estado', 'cancelada')
-    );
-
-    INSERT INTO notificaciones (usuario_id, reserva_id, canal, asunto, contenido)
-    VALUES (
-        p_usuario_id, v_reserva.id, 'in_app',
-        'Reserva cancelada ' || p_codigo,
-        'Tu reserva ' || p_codigo || ' fue cancelada.'
-    );
+        jsonb_strip_nulls(jsonb_build_object('estado', 'cancelada', 'motivo', v_motivo)));
+    PERFORM fn_notificar_reserva(v_reserva.id,
+        format('Reserva cancelada %s', p_codigo),
+        format('%s para el %s a las %s.',
+            CASE WHEN v_rol = 'cliente' THEN 'Cancelaste tu reserva' ELSE 'El restaurante canceló tu reserva' END,
+            to_char(v_reserva.fecha, 'DD/MM/YYYY'), to_char(v_reserva.hora_inicio, 'HH24:MI')),
+        true);
+    RETURN fn_reserva_json(v_reserva.id)::json;
 END;
 $$;
 
