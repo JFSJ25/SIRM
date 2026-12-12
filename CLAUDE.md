@@ -27,12 +27,12 @@ SIRM/
     │   ├── datos_prueba.sql
     │   ├── pruebas/            pruebas de reglas de negocio (node:test)
     │   └── package.json        solo para ejecutar las pruebas (pg, dotenv)
-    ├── api-web/      Express, puerto 3000. Todos los roles + tarea de correos
+    ├── api-web/      Express, puerto 3000. Todos los roles + correos simulados
     └── api-mobile/   Express, puerto 3001. Solo cliente
 ```
 - Cada aplicación tiene su propio `package.json`. **Web y móvil no comparten API ni código**; solo comparten la base de datos.
 - `api-mobile` expone solo lo del cliente (sección 11.2): registro, ingreso, perfil, disponibilidad, sus reservas (crear, ver, modificar, cancelar) y notificaciones in-app. En el ingreso rechaza cuentas de personal y administrador. No envía correos.
-- `api-web` expone todo (sección 11.1) y es la única que ejecuta la tarea programada de correos y recordatorios.
+- `api-web` expone todo (sección 11.1) y es la única que ejecuta la tarea programada de correos y recordatorios. **Los correos son simulados:** se escriben como `.html` en `backend/api-web/correos-simulados/` (ignorada por Git) y se marca la notificación como `enviada`. No se usa SMTP, `nodemailer`, Mailtrap ni Ethereal, y no hace falta configurar nada en `.env` para correos.
 - `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Las pantallas del cliente ya usan `api-web` y Bootstrap (solo su CSS; colores en `src/styles.css`). El panel del personal (`core/staff`, `pages/staff`, ruta `/personal`) también lo usa el administrador para las reservas. El panel de administración (`core/admin`, `pages/admin`, ruta `/admin`) usa las rutas de la sección 11.1; desactivar, cerrar o bloquear con reservas futuras muestra `reservations-warning` y repite la petición con `confirmar: true` (RF-45).
 - `frontend/mobile` puede copiar modelos y lógica del flujo de reserva de la web, adaptados a componentes Ionic; no los importa.
 
@@ -49,7 +49,7 @@ SIRM/
   4. Migración y `schema.sql` en el mismo commit. Nunca se cambia la base sin migración, y ninguna API tiene migraciones propias.
 
 ## Estilo del backend (obligatorio en `api-web` y `api-mobile`)
-JavaScript con módulos ES (`"type": "module"`), sin TypeScript, sin ORM. Dependencias: `express` 5, `pg`, `dotenv`; agregar solo cuando haga falta `bcrypt`, `jsonwebtoken`, `cors`, y en `api-web` `nodemailer` y `node-cron`.
+JavaScript con módulos ES (`"type": "module"`), sin TypeScript, sin ORM. Dependencias: `express` 5, `pg`, `dotenv`; agregar solo cuando haga falta `bcrypt`, `jsonwebtoken`, `cors`, y en `api-web` `node-cron`.
 
 Capas: `src/routes/` → `src/controllers/` → `src/services/` → `src/repositories/` → `src/database/connection.js`. Un archivo por recurso (`reservas.routes.js`, `reservas.controller.js`, `reservas.service.js`, `reservas.repository.js`). Además: `src/middlewares/` (`autenticar.js`, `autorizar.js`) y `src/utils/errores.js`.
 
@@ -110,11 +110,12 @@ Reglas que mejoran el estilo base:
 - `.env.example` sin valores en cada API. **Nunca** leas, muestres ni subas archivos `.env`.
 
 ## Forma de trabajo
-1. Una fase por vez, en el orden de la sección 15 del alcance. Antes de escribir código de una fase, presenta un **plan** y espera aprobación.
-2. Una fase termina cuando cumple su "definición de terminado": corre las pruebas, haz commit (mensaje en español, un commit por tarea) y resume qué quedó y qué falta.
-3. No crees endpoints, tablas ni pantallas fuera del alcance.
-4. Si una decisión del alcance debe cambiar, avisa para actualizar `alcance_v4.md` (sección 18).
-5. Al terminar cada fase, agrega aquí abajo los comandos nuevos.
+1. Se trabaja por **bloques** (varias fases juntas). Presenta un plan breve **solo al inicio del bloque**; una vez aprobado, ejecútalo completo sin pedir confirmación entre tareas.
+2. Detente a preguntar únicamente si algo cambia el alcance, contradice este archivo o no tiene una opción razonable. Las dudas menores decídelas tú y anótalas en el resumen final.
+3. Haz commit al terminar cada tarea (mensaje en español) sin preguntar. Al cerrar el bloque: corre todas las pruebas y resume en pocas líneas qué quedó, qué decidiste y qué falta.
+4. No crees endpoints, tablas ni pantallas fuera del alcance.
+5. Si una decisión del alcance debe cambiar, avisa para actualizar `alcance_v4.md` (sección 18).
+6. Al terminar cada bloque, agrega aquí abajo los comandos nuevos.
 
 ## Comandos
 Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan los demás.

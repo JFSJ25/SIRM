@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.4 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.5 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -65,7 +65,7 @@ Diseñar, implementar y probar una aplicación web y una aplicación móvil para
 | OE-02 | Implementar `api-web` y `api-mobile` con la arquitectura por capas del proyecto de referencia. |
 | OE-03 | Implementar registro y autenticación con tres roles (cliente, personal, administrador). |
 | OE-04 | Implementar la consulta de disponibilidad por zona y el ciclo de vida de la reserva (crear, modificar, cancelar, confirmar, completar, no asistió). |
-| OE-05 | Implementar las notificaciones por correo y el centro de notificaciones en web y móvil. |
+| OE-05 | Implementar el centro de notificaciones en web y móvil y el envío **simulado** de correos. |
 | OE-06 | Implementar el panel del personal y la administración del local. |
 | OE-07 | Garantizar que no existan solapamientos ni capacidades insuficientes, incluso con solicitudes simultáneas desde las dos APIs. |
 | OE-08 | Implementar reportes, auditoría y control de acceso por rol. |
@@ -139,7 +139,7 @@ Un único restaurante, un solo local. Todos los valores son **configurables** (t
  │  routes → controllers │          │  routes → controllers  │
  │  → services →         │          │  → services →          │
  │  repositories         │          │  repositories          │
- │  + tarea de correos   │          │                        │
+ │  + correos simulados  │          │                        │
  └──────────┬────────────┘          └───────────┬────────────┘
             │  pg (consultas parametrizadas)    │
             └──────────────┬────────────────────┘
@@ -155,7 +155,7 @@ Un único restaurante, un solo local. Todos los valores son **configurables** (t
 1. **Las reglas de negocio viven en PostgreSQL.** Solapamientos, capacidad, horarios, turnos, anticipación, límites por cliente, plazos de cancelación, transiciones de estado, generación del código y auditoría se aplican en funciones y procedimientos. Así web y móvil se comportan igual aunque no compartan API (RNF-23).
 2. **Las APIs son delgadas.** Autentican (JWT), verifican el rol y la propiedad del recurso, validan el formato de la entrada, llaman a la rutina correspondiente y traducen los errores a respuestas HTTP.
 3. **La restricción de exclusión es la última defensa.** Aunque las rutinas validen, la tabla `reservas` rechaza cualquier solapamiento en la misma mesa (RN-01).
-4. **Una sola tarea de correos.** Las rutinas encolan las notificaciones en la tabla `notificaciones`. Solo `api-web` ejecuta la tarea programada que envía correos y genera recordatorios, para que no se dupliquen envíos.
+4. **Una sola tarea de correos.** Las rutinas encolan las notificaciones en la tabla `notificaciones`. Solo `api-web` ejecuta la tarea programada que procesa los correos y genera recordatorios, para que no se dupliquen. Los correos **no se envían de verdad**: se simulan (sección 6.4).
 
 **Estructura del proyecto (`SIRM/`)**
 
@@ -239,14 +239,16 @@ SIRM/
 
 ### 6.4 M4. Notificaciones
 
+**Correos simulados.** No se usa ningún servidor SMTP ni cuenta externa (ni Mailtrap ni Ethereal). "Enviar" un correo significa: guardarlo como archivo `.html` en `backend/api-web/correos-simulados/` (carpeta ignorada por Git) con destinatario, asunto, contenido y enlaces, escribir una línea en la consola y marcar la notificación como `enviada` en la tabla `notificaciones`. Así se demuestran el contenido, el recordatorio y su enlace sin configurar nada. El canal principal para el usuario es el centro de notificaciones in-app.
+
 | ID | Requisito | Prior. | Plataforma |
 |---|---|---|---|
 | RF-24 | Al crear, modificar o cancelar, se muestra un mensaje de confirmación en pantalla. | M | Web y Móvil |
 | RF-25 | Cada evento de reserva (creación, modificación, cancelación, cambio de estado) genera una notificación **in-app** para el cliente con cuenta. | M | Web y Móvil |
 | RF-26 | El cliente ve su centro de notificaciones y las marca como leídas. | M | Web y Móvil |
-| RF-27 | Se envía un correo de confirmación al crear la reserva. | S | Correo |
-| RF-28 | Se envía un correo cuando la reserva se modifica o cancela (por el cliente o por el restaurante). | S | Correo |
-| RF-29 | Se envía un recordatorio por correo 24 h antes, con enlace para confirmar asistencia o cancelar (respetando el plazo de 2 h). Confirmar pasa una reserva Pendiente a Confirmada. | S | Correo |
+| RF-27 | Se genera un correo simulado de confirmación al crear la reserva. | S | Correo (simulado) |
+| RF-28 | Se genera un correo simulado cuando la reserva se modifica o cancela (por el cliente o por el restaurante). | S | Correo (simulado) |
+| RF-29 | Se genera un recordatorio por correo simulado 24 h antes, con enlace para confirmar asistencia o cancelar (respetando el plazo de 2 h). Confirmar pasa una reserva Pendiente a Confirmada. | S | Correo |
 | RF-30 | Cada envío se registra (canal, destinatario, estado, intentos). Un fallo no afecta la reserva y se reintenta. | S | — |
 
 ### 6.5 M5. Panel del personal de sala (solo web)
@@ -353,7 +355,7 @@ Personal ─► Pendiente ─────┘        └──► Cancelada
 | ID | Exclusión | Justificación |
 |---|---|---|
 | NA-01 | Pagos, depósitos o anticipos | Requiere pasarelas y seguridad fuera del alcance académico |
-| NA-02 | SMS, WhatsApp y notificaciones push | Proveedores de pago o infraestructura adicional |
+| NA-02 | SMS, WhatsApp, notificaciones push y **envío real de correos** (SMTP, Mailtrap, Ethereal u otro proveedor) | Proveedores externos; los correos se simulan |
 | NA-03 | Recuperación de contraseña por correo | Eliminada en v3 |
 | NA-04 | Verificación del correo al registrarse | Solo se valida formato y unicidad |
 | NA-05 | Inicio de sesión con redes sociales | Integración externa |
@@ -415,7 +417,7 @@ Personal ─► Pendiente ─────┘        └──► Cancelada
 | RNF-06 | Funcionalidad (seguridad) | Datos personales mínimos; cada rol ve solo lo que le corresponde. Las respuestas de error 500 no exponen detalles internos. | M |
 | RNF-07 | Funcionalidad (exactitud) | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | M |
 | RNF-08 | Fiabilidad (madurez) | Crear y modificar reservas es atómico (una rutina = una transacción) y la BD tiene la restricción de exclusión. | M |
-| RNF-09 | Fiabilidad (tolerancia a fallos) | Un fallo del correo no cancela ni bloquea la reserva. | S |
+| RNF-09 | Fiabilidad (tolerancia a fallos) | Un fallo al generar el correo simulado no cancela ni bloquea la reserva. | S |
 | RNF-10 | Fiabilidad (recuperabilidad) | Respaldo con `pg_dump` y procedimiento de restauración documentado y probado una vez. | M |
 | RNF-11 | Usabilidad | Una reserva se completa en máximo 4 pasos desde el inicio de sesión. | M |
 | RNF-12 | Usabilidad | Un cliente reserva en menos de 2 min (prueba con ≥ 5 usuarios). | S |
@@ -589,7 +591,7 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
 | Aspecto | Convención |
 |---|---|
 | Lenguaje | JavaScript con módulos ES (`"type": "module"`), sin TypeScript |
-| Dependencias base | `express` 5, `pg`, `dotenv`. Se agregan solo: `bcrypt`, `jsonwebtoken`, `cors`; en `api-web` además `nodemailer` y `node-cron` |
+| Dependencias base | `express` 5, `pg`, `dotenv`. Se agregan solo: `bcrypt`, `jsonwebtoken`, `cors`; en `api-web` además `node-cron`. **No** se usa `nodemailer` (correos simulados) |
 | Scripts | `npm run dev` (`node --watch src/app.js`), `npm start`, `npm test` (`node --test`) |
 | Capas | `src/routes/` → `src/controllers/` → `src/services/` → `src/repositories/` → `src/database/connection.js` |
 | Archivos | Uno por recurso: `reservas.routes.js`, `reservas.controller.js`, `reservas.service.js`, `reservas.repository.js` |
@@ -632,7 +634,7 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
 | CA-06 | Un cliente no ve ni modifica reservas ajenas (probado por URL y por API directa). La API móvil rechaza cuentas de personal y administrador. |
 | CA-07 | El personal ve el día, registra reservas (con o sin cuenta), confirma, marca llegada e inasistencia y reasigna mesas. |
 | CA-08 | Los cambios del administrador en mesas, horarios, turnos, parámetros y bloqueos afectan la disponibilidad. |
-| CA-09 | El cliente recibe notificaciones in-app; los correos de confirmación y recordatorio llegan, y un fallo de envío no afecta a la reserva. |
+| CA-09 | El cliente recibe notificaciones in-app; los correos simulados de confirmación y recordatorio se generan en `correos-simulados/`, y un fallo al generarlos no afecta a la reserva. |
 | CA-10 | Toda acción sobre una reserva queda en la auditoría. |
 | CA-11 | Las contraseñas están con hash en la BD. |
 | CA-12 | La misma operación da el mismo resultado desde la web y desde la app. |
@@ -664,7 +666,7 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
 | CP-20 | Cliente con 3 inasistencias en 90 días. | Alerta visible; el cliente sigue activo |
 | CP-21 | Desactivar mesa con reservas futuras y luego eliminarla. | Advertencia; eliminación rechazada |
 | CP-22 | Bloquear una fecha completa. | Sin disponibilidad ese día |
-| CP-23 | Crear reserva con el servicio de correo caído. | Reserva creada; notificación `fallida` con reintento |
+| CP-23 | Crear reserva con la generación de correos fallando (p. ej., carpeta sin permiso de escritura). | Reserva creada; notificación `fallida` con reintento |
 | CP-24 | Confirmar desde el enlace del recordatorio. | Confirmada y auditada |
 | CP-25 | Modificar una reserva. | Auditoría con valor anterior y nuevo |
 | CP-26 | Registro con correo repetido (mayúsculas distintas). | Rechazo con mensaje claro |
@@ -677,7 +679,7 @@ Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backe
 ## 15. Plan de implementación con Claude Code
 
 ### 15.1 Forma de trabajo
-1. **Una fase por sesión** de Claude Code, en orden. No se empieza una fase sin cerrar la anterior.
+1. Se trabaja por **bloques** (una o varias fases juntas), en orden. El plan se aprueba al inicio del bloque y luego se ejecuta completo.
 2. Al inicio de cada sesión: Claude Code lee `CLAUDE.md` y este documento; se le pide **primero un plan** (modo plan) y se revisa antes de que escriba código.
 3. Cada fase termina con su **definición de terminado** verificada, un commit y una entrada en la bitácora de decisiones.
 4. Cualquier cosa que no esté en este alcance se rechaza o pasa por control de cambios (sección 18).
@@ -691,7 +693,7 @@ Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backe
 | **F2. `api-web` base** | Conexión, `utils/errores.js`, middlewares, auth (registro, ingreso, yo), perfil, disponibilidad, reservas del cliente, notificaciones in-app | Endpoints probados con Postman/REST Client; CP-15 pasa | 1 |
 | **F3. Web del cliente** | En `frontend/web/`: adaptar rutas de API, agregar modificar reserva, perfil y notificaciones | CA-01 en web | 2 |
 | **F4. Personal y administración** | Endpoints `/api/personal` y `/api/admin`; construir el panel del personal y conectar el panel de administración recuperado, con reportes y auditoría | CA-07, CA-08, CP-16, CP-18 a CP-22 | 2 |
-| **F5. Correos y recordatorios** | Tarea programada en `api-web` (`node-cron` + `nodemailer` con SMTP gratuito de pruebas), reintentos, enlace de respuesta | CA-09, CP-23, CP-24 | 3 |
+| **F5. Correos simulados y recordatorios** | Tarea programada en `api-web` (`node-cron`) que procesa `notificaciones` pendientes y escribe los correos simulados en `correos-simulados/`, reintentos, recordatorios y enlace de respuesta. Sin SMTP ni cuentas externas | CA-09, CP-23, CP-24 | 3 |
 | **F6. `api-mobile`** | En `backend/api-mobile/`: misma estructura de capas que `api-web` (sin copiar código compartido), solo endpoints de la sección 11.2, rechazo de roles no cliente; sin migraciones propias | CP-13, CP-17 | 3 |
 | **F7. App móvil** | En `frontend/mobile/`, Ionic + Angular + Capacitor: ingreso, registro, disponibilidad, reservar, mis reservas, modificar, cancelar, notificaciones, perfil; APK de prueba | CA-01 y CA-12 en Android | 3 |
 | **F8. Cierre** | GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, ensayo de la demo | CA-01 a CA-13 | 4 |
@@ -714,7 +716,7 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | R-04 | Las dos APIs divergen en comportamiento | Media | Alto | Reglas solo en la BD; APIs delgadas; CA-12 |
 | R-05 | Esfuerzo de web + móvil + dos APIs supera al equipo | Alta | Alto | `api-mobile` es un subconjunto pequeño; móvil reutiliza Angular; MoSCoW |
 | R-06 | Lógica en PL/pgSQL difícil de depurar para el equipo | Media | Medio | Rutinas pequeñas, mensajes claros, pruebas por regla y comentarios en `schema.sql` |
-| R-07 | Fallos del SMTP gratuito en la demo | Media | Medio | Notificación in-app como canal principal; reintentos; servicio de pruebas tipo Mailtrap/Ethereal |
+| R-07 | Dependencia de servicios de correo externos | Baja | Medio | Correos simulados en archivos; notificación in-app como canal principal |
 | R-08 | Errores de zona horaria | Media | Medio | `fn_ahora_local()` única; zona configurada |
 | R-09 | Pérdida del código otra vez | Media | Alto | Repositorio remoto en GitHub desde F0 y push al cerrar cada fase |
 | R-10 | Desbalance de carga en el equipo | Media | Medio | Kanban con límite de trabajo en curso y retrospectivas |
@@ -756,3 +758,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.2 | 11-dic-2026 | F2: `sp_eliminar_cuenta` para RF-07 (10.3); respuestas 400 por formato, 401 y 403 (13); la zona se envía por nombre (11) | *(equipo)* |
 | 4.3 | 11-dic-2026 | F4: `/api/personal/clientes` (sin él no se puede registrar a un cliente con cuenta, RF-32) y `/api/personal/reservas/:codigo/mesas-disponibles` (el personal no tiene otra forma de ver las mesas, RF-37) (11.1) | *(equipo)* |
 | 4.4 | 12-dic-2026 | F4: reportes y auditoría pasan de F8 a F4; `/api/personal/cuadricula` (RF-41); advertencia con `confirmar` (RF-45), también al cerrar una fecha; contraseña opcional al editar al personal (RF-51); rango permitido de cada parámetro (RF-48); rutinas nuevas (10.3) | *(equipo)* |
+| 4.5 | 12-dic-2026 | Correos simulados en archivos `.html`; sin SMTP, `nodemailer` ni cuentas externas (OE-05, 5, 6.4, NA-02, RNF-09, 13, CA-09, CP-23, F5, R-07). Trabajo por bloques de fases (15.1) | *(equipo)* |
