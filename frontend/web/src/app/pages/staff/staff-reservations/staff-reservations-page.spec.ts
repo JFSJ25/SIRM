@@ -76,6 +76,22 @@ describe('StaffReservationsPage', () => {
     expect(page.textContent).toContain('No hay reservas con esos filtros');
   });
 
+  it('drops the previous list and its pending request when a filter changes', () => {
+    load([reservation]);
+    const search = page.querySelector('#filtro-cliente') as HTMLInputElement;
+    search.value = 'Ana';
+    search.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    // Mientras llega la lista nueva no se puede actuar sobre la anterior
+    expect(page.querySelector('.reservation-card')).toBeNull();
+
+    const pending = http.match(() => true);
+    search.value = 'Olga';
+    search.dispatchEvent(new Event('change'));
+    expect(pending.every((request) => request.cancelled)).toBe(true);
+    expect(load([reservation])).toContain('cliente=Olga');
+  });
+
   it('shows the no-show alert next to the customer (CP-20)', () => {
     load([reservation, { ...reservation, codigo: 'RES-2', usuario_id: null }], [alert]);
     expect(page.querySelector('.no-show-alerts')?.textContent).toContain('3 inasistencias');

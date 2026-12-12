@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, type Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../../core/api-error';
 import {
   DaySummary,
@@ -20,6 +20,7 @@ import { StaffReservationCard } from '../staff-reservation-card/staff-reservatio
 })
 export class StaffReservationsPage {
   private readonly staff = inject(StaffService);
+  private request?: Subscription;
   protected readonly filters = signal<ReservationFilters>({
     fecha: todayInputValue(),
     estado: 'todas',
@@ -42,6 +43,8 @@ export class StaffReservationsPage {
     const value = (event.target as HTMLInputElement | HTMLSelectElement).value;
     this.filters.update((filters) => ({ ...filters, [filter]: value }));
     this.notice.set('');
+    // Vacía la lista: sus botones actuarían sobre reservas de la búsqueda anterior
+    this.reservations.set([]);
     this.load();
   }
 
@@ -56,9 +59,11 @@ export class StaffReservationsPage {
 
   // Pide las tres cosas juntas: cambiar una reserva también cambia el resumen y las alertas
   private load(): void {
+    // Si la consulta anterior no terminó, se descarta para que no reemplace a esta
+    this.request?.unsubscribe();
     this.loading.set(true);
     this.error.set('');
-    forkJoin({
+    this.request = forkJoin({
       reservations: this.staff.getReservations(this.filters()),
       summary: this.staff.getDaySummary(),
       alerts: this.staff.getNoShowAlerts(),

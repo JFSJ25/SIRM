@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import type { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../../core/api-error';
 import { TableSlot } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
@@ -17,6 +18,7 @@ interface Cell {
 })
 export class TableGridPage {
   private readonly staff = inject(StaffService);
+  private request?: Subscription;
   protected readonly date = signal(todayInputValue());
   protected readonly slots = signal<TableSlot[]>([]);
   protected readonly loading = signal(true);
@@ -51,8 +53,11 @@ export class TableGridPage {
   }
 
   private load(): void {
+    // Si la consulta anterior no terminó, se descarta para que no reemplace a esta
+    this.request?.unsubscribe();
+    this.loading.set(true);
     this.error.set('');
-    this.staff.getTableGrid(this.date()).subscribe({
+    this.request = this.staff.getTableGrid(this.date()).subscribe({
       next: (slots) => {
         this.slots.set(slots);
         this.loading.set(false);
