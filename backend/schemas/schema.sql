@@ -1117,20 +1117,23 @@ BEGIN
     WHERE dia::date NOT IN (SELECT fecha FROM fechas_cerradas);
 
     RETURN QUERY
-    SELECT to_char(make_time(x.hora, 0, 0), 'HH24:MI'),
-           count(DISTINCT (r.fecha, r.mesa_id))::integer,
-           coalesce(round(100.0 * count(DISTINCT (r.fecha, r.mesa_id)) / nullif(v_mesas * v_dias, 0), 1), 0)
-    FROM generate_series(
-        (SELECT extract(hour FROM min(hora_apertura))::integer FROM horarios_atencion),
-        -- Si se cierra a las 22:30, la última franja es la de las 22:00
-        (SELECT extract(hour FROM max(hora_cierre) - interval '1 minute')::integer FROM horarios_atencion)) x(hora)
-    LEFT JOIN reservas r
-        ON r.fecha BETWEEN p_desde AND p_hasta
-       AND r.estado IN ('pendiente', 'confirmada', 'completada')
-       AND r.hora_inicio < make_time(x.hora, 59, 59)
-       AND r.hora_fin > make_time(x.hora, 0, 0)
-    GROUP BY x.hora
-    ORDER BY x.hora;
+    SELECT to_char(make_time(o.hora, 0, 0), 'HH24:MI'), o.ocupadas,
+           coalesce(round(100.0 * o.ocupadas / nullif(v_mesas * v_dias, 0), 1), 0)
+    FROM (
+        -- Sin el FILTER, una franja sin reservas contaría como una mesa ocupada
+        SELECT x.hora, (count(DISTINCT (r.fecha, r.mesa_id)) FILTER (WHERE r.id IS NOT NULL))::integer AS ocupadas
+        FROM generate_series(
+            (SELECT extract(hour FROM min(hora_apertura))::integer FROM horarios_atencion),
+            -- Si se cierra a las 22:30, la última franja es la de las 22:00
+            (SELECT extract(hour FROM max(hora_cierre) - interval '1 minute')::integer FROM horarios_atencion)) x(hora)
+        LEFT JOIN reservas r
+            ON r.fecha BETWEEN p_desde AND p_hasta
+           AND r.estado IN ('pendiente', 'confirmada', 'completada')
+           AND r.hora_inicio < make_time(x.hora, 59, 59)
+           AND r.hora_fin > make_time(x.hora, 0, 0)
+        GROUP BY x.hora
+    ) o
+    ORDER BY o.hora;
 END;
 $$;
 

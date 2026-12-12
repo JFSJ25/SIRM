@@ -66,8 +66,9 @@ caso('RF-41: la cuadrícula marca cada franja libre, reservada o bloqueada', asy
   assert.equal((await bd.query("SELECT * FROM fn_cuadricula_mesas('2027-03-15')")).rows.length, 0)
 })
 
-caso('RF-54: la ocupación incluye la última franja aunque se cierre a la media hora', async (bd) => {
+caso('RF-54: la ocupación incluye la última franja y no cuenta las vacías', async (bd) => {
   await bd.query("UPDATE horarios_atencion SET hora_cierre = '22:30' WHERE hora_cierre IS NOT NULL")
   const { rows } = await bd.query('SELECT * FROM fn_reporte_ocupacion($1, $1)', [JUEVES])
   assert.equal(rows.at(-1).franja, '22:00')
+  assert.ok(rows.every((f) => f.mesas_ocupadas === 0)) // todavía no hay reservas
 })
