@@ -23,8 +23,7 @@ LANGUAGE sql STABLE AS $$
            OR (p_estado = 'activas' AND d.estado IN ('pendiente', 'confirmada')))
       AND (p_zona IS NULL OR p_zona = 'todas' OR d.zona = p_zona)
       AND (p_busqueda IS NULL
-           OR position(lower(btrim(p_busqueda))
-                       IN lower(concat_ws(' ', d.nombre_contacto, d.telefono_contacto, d.codigo))) > 0)
+           OR concat_ws(' ', d.nombre_contacto, d.telefono_contacto, d.codigo) ILIKE '%' || p_busqueda || '%')
     ORDER BY d.fecha, d.hora_inicio, d.mesa;
 $$;
 
@@ -57,11 +56,8 @@ LANGUAGE sql STABLE AS $$
     ORDER BY count(*) DESC, u.nombre;
 $$;
 
--- RF-45: reservas activas que todavía no empiezan. Para un bloqueo se puede acotar el rango de fechas;
--- p_mesa_id NULL = todo el restaurante.
-CREATE OR REPLACE FUNCTION fn_reservas_futuras_mesa(
-    p_mesa_id bigint, p_desde date DEFAULT NULL, p_hasta date DEFAULT NULL
-) RETURNS TABLE (
+-- RF-45: reservas activas que todavía no empiezan. p_mesa_id NULL = todo el restaurante.
+CREATE OR REPLACE FUNCTION fn_reservas_futuras_mesa(p_mesa_id bigint) RETURNS TABLE (
     codigo text, nombre_contacto text, telefono_contacto text, fecha text, hora text, personas integer, mesa integer, estado text
 )
 LANGUAGE sql STABLE AS $$
@@ -71,7 +67,5 @@ LANGUAGE sql STABLE AS $$
     WHERE (p_mesa_id IS NULL OR d.mesa_id = p_mesa_id)
       AND d.estado IN ('pendiente', 'confirmada')
       AND d.fecha + d.hora_inicio > fn_ahora_local()
-      AND (p_desde IS NULL OR d.fecha >= p_desde)
-      AND (p_hasta IS NULL OR d.fecha <= p_hasta)
     ORDER BY d.fecha, d.hora_inicio, d.mesa;
 $$;

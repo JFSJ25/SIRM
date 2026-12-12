@@ -14,7 +14,8 @@ DECLARE
     v_motivo  text := nullif(btrim(p_motivo), '');
     v_reserva reservas%ROWTYPE;
 BEGIN
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
         RAISE EXCEPTION 'Solo se puede cancelar una reserva pendiente o confirmada.' USING DETAIL = 'RN-15';

@@ -261,21 +261,18 @@ $$;
 
 -- 003: código único legible RES-AAAAMMDD-NNNN (BD-04, RN-19)
 
--- Contador por fecha. El bloqueo dura hasta el fin de la transacción y evita códigos repetidos.
+-- Toma el último número usado en esa fecha y suma 1
 CREATE OR REPLACE FUNCTION fn_generar_codigo_reserva(p_fecha date) RETURNS text
 LANGUAGE plpgsql AS $$
 DECLARE
     v_prefijo text := 'RES-' || to_char(p_fecha, 'YYYYMMDD') || '-';
-    v_numero integer;
+    v_ultimo  integer;
 BEGIN
-    PERFORM pg_advisory_xact_lock(hashtext('sirm_codigo_reserva'), p_fecha - DATE '2000-01-01');
+    SELECT coalesce(max(right(codigo, 4)::integer), 0) INTO v_ultimo
+    FROM reservas
+    WHERE codigo LIKE v_prefijo || '%';
 
-    SELECT coalesce(max(substr(r.codigo, length(v_prefijo) + 1)::integer), 0) + 1
-    INTO v_numero
-    FROM reservas r
-    WHERE starts_with(r.codigo, v_prefijo);
-
-    RETURN v_prefijo || lpad(v_numero::text, greatest(4, length(v_numero::text)), '0');
+    RETURN v_prefijo || lpad((v_ultimo + 1)::text, 4, '0');
 END;
 $$;
 
@@ -438,20 +435,6 @@ BEGIN
 END;
 $$;
 
--- RN-22: la zona es opcional, pero si viene debe existir y estar activa. Devuelve su nombre.
-CREATE OR REPLACE FUNCTION fn_validar_zona(p_zona_id bigint) RETURNS text
-LANGUAGE plpgsql STABLE AS $$
-DECLARE
-    v_nombre text;
-BEGIN
-    SELECT z.nombre INTO v_nombre FROM zonas z WHERE z.id = p_zona_id AND z.activa;
-    IF p_zona_id IS NOT NULL AND v_nombre IS NULL THEN
-        RAISE EXCEPTION 'La zona indicada no existe.' USING DETAIL = 'RN-22';
-    END IF;
-    RETURN v_nombre;
-END;
-$$;
-
 -- Mesas activas, sin bloqueo y libres en el intervalo, de menor a mayor capacidad (RN-02, RN-17, RN-22).
 -- Una reserva completada sigue ocupando su mesa hasta hora_fin: el cliente está sentado.
 CREATE OR REPLACE FUNCTION fn_mesas_libres(
@@ -482,64 +465,39 @@ LANGUAGE sql STABLE AS $$
     ORDER BY m.capacidad, m.numero;
 $$;
 
--- Devuelve { horarios: [{hora}], zonas: [{id, nombre, horarios: ["12:00"]}], mensaje }.
--- "horarios" respeta la zona pedida; "zonas" muestra todas las que tienen lugar (RF-11).
+-- Una fila por cada horario y zona con al menos una mesa libre.
+-- Sin p_zona_id devuelve todas las zonas: así la API puede sugerir la otra zona (RF-11).
 CREATE OR REPLACE FUNCTION fn_horarios_disponibles(
     p_fecha date, p_personas integer, p_zona_id bigint DEFAULT NULL
-) RETURNS json
+) RETURNS TABLE (hora text, zona_id bigint, zona text)
 LANGUAGE plpgsql STABLE AS $$
 DECLARE
-    v_mensaje  text;
-    v_horarios json;
-    v_zonas    json;
-    v_zona     text := fn_validar_zona(p_zona_id);
-    v_otras    text;
+    v_motivo record;
 BEGIN
-    SELECT n.mensaje INTO v_mensaje FROM fn_motivo_no_reservable(p_fecha, NULL, p_personas) n;
-    IF v_mensaje IS NOT NULL THEN
-        RETURN json_build_object('horarios', '[]'::json, 'zonas', '[]'::json, 'mensaje', v_mensaje);
+    -- Día cerrado, fecha fuera de rango o grupo muy grande: se avisa el motivo
+    SELECT * INTO v_motivo FROM fn_motivo_no_reservable(p_fecha, NULL, p_personas);
+    IF FOUND THEN
+        RAISE EXCEPTION '%', v_motivo.mensaje USING DETAIL = v_motivo.codigo;
     END IF;
 
-    WITH candidatos AS (
-        SELECT (time '00:00' + make_interval(mins => g))::time AS hora
-        FROM generate_series(0, 1439, fn_config('intervalo_horarios_minutos')::integer) g
-    ),
-    validos AS (
-        SELECT c.hora FROM candidatos c
-        WHERE NOT EXISTS (SELECT 1 FROM fn_motivo_no_reservable(p_fecha, c.hora, p_personas))
-    ),
-    libres AS (
-        SELECT DISTINCT v.hora, l.zona_id
-        FROM validos v
-        CROSS JOIN LATERAL fn_mesas_libres(
-            p_fecha, v.hora, (v.hora + fn_duracion_reserva(p_personas))::time, p_personas) l
-    ),
-    por_zona AS (
-        SELECT z.id, z.nombre, json_agg(to_char(l.hora, 'HH24:MI') ORDER BY l.hora) AS horarios
-        FROM libres l JOIN zonas z ON z.id = l.zona_id
-        GROUP BY z.id, z.nombre
-    )
-    SELECT (SELECT coalesce(json_agg(json_build_object('hora', to_char(h.hora, 'HH24:MI')) ORDER BY h.hora), '[]'::json)
-            FROM (SELECT DISTINCT l.hora FROM libres l WHERE p_zona_id IS NULL OR l.zona_id = p_zona_id) h),
-           (SELECT coalesce(json_agg(json_build_object('id', p.id, 'nombre', p.nombre, 'horarios', p.horarios) ORDER BY p.id), '[]'::json)
-            FROM por_zona p),
-           (SELECT string_agg(p.nombre, ', ' ORDER BY p.id) FROM por_zona p)
-    INTO v_horarios, v_zonas, v_otras;
-
-    IF json_array_length(v_horarios) = 0 THEN
-        v_mensaje := CASE
-            WHEN v_otras IS NOT NULL THEN format('No hay horarios en %s, pero sí en %s.', v_zona, v_otras)
-            ELSE 'No hay horarios disponibles para esa fecha y número de personas.' END;
-    END IF;
-
-    RETURN json_build_object('horarios', v_horarios, 'zonas', v_zonas, 'mensaje', v_mensaje);
+    RETURN QUERY
+    SELECT DISTINCT to_char(h.inicio, 'HH24:MI'), z.id, z.nombre::text
+    FROM (
+        -- Todas las horas del día, cada 30 minutos (o el intervalo configurado)
+        SELECT (time '00:00' + make_interval(mins => minuto))::time AS inicio
+        FROM generate_series(0, 1439, fn_config('intervalo_horarios_minutos')::integer) minuto
+    ) h
+    CROSS JOIN LATERAL fn_mesas_libres(
+        p_fecha, h.inicio, (h.inicio + fn_duracion_reserva(p_personas))::time, p_personas, p_zona_id) libre
+    JOIN zonas z ON z.id = libre.zona_id
+    WHERE NOT EXISTS (SELECT 1 FROM fn_motivo_no_reservable(p_fecha, h.inicio, p_personas))
+    ORDER BY 1, 2;
 END;
 $$;
 
 
 -- 006: validación del cliente (RN-11, RN-25)
 
--- Bloquea la fila del cliente: dos solicitudes simultáneas del mismo cliente se atienden una tras otra.
 -- El límite cuenta solo las reservas activas que todavía no terminaron.
 CREATE OR REPLACE FUNCTION fn_validar_cliente_reserva(
     p_usuario_id bigint, p_fecha date, p_hora_inicio time, p_hora_fin time,
@@ -552,8 +510,7 @@ DECLARE
 BEGIN
     SELECT u.* INTO v_cliente
     FROM usuarios u
-    WHERE u.id = p_usuario_id AND u.rol = 'cliente' AND u.estado = 'activo'
-    FOR NO KEY UPDATE;
+    WHERE u.id = p_usuario_id AND u.rol = 'cliente' AND u.estado = 'activo';
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'La cuenta del cliente no existe o está inactiva.' USING DETAIL = 'RN-16';
@@ -600,13 +557,6 @@ BEGIN
 END;
 $$;
 
--- Atiende de una en una las asignaciones de mesa de una misma fecha (RN-01).
--- Orden de bloqueos en todas las rutinas: reserva, cliente, fecha.
-CREATE OR REPLACE FUNCTION fn_bloquear_fecha(p_fecha date) RETURNS void
-LANGUAGE sql AS $$
-    SELECT pg_advisory_xact_lock(hashtext('sirm_reservas'), p_fecha - DATE '2000-01-01');
-$$;
-
 CREATE OR REPLACE FUNCTION fn_reserva_json(p_reserva_id bigint) RETURNS jsonb
 LANGUAGE sql STABLE AS $$
     SELECT jsonb_build_object(
@@ -633,20 +583,33 @@ LANGUAGE sql AS $$
             p_nuevo - 'nombre_contacto' - 'telefono_contacto');
 $$;
 
--- RN-24: sin cuenta no hay notificaciones. La in-app queda disponible al instante;
--- el correo queda pendiente para la tarea programada de api-web.
+-- Guarda la notificación de la app y, si se pide, deja el correo pendiente para la tarea de api-web.
+-- RN-24: las reservas sin cuenta no se notifican.
 CREATE OR REPLACE FUNCTION fn_notificar_reserva(
     p_reserva_id bigint, p_asunto text, p_contenido text, p_con_correo boolean
 ) RETURNS void
-LANGUAGE sql AS $$
-    INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido, estado, enviada_en)
-    SELECT u.id, r.id, 'in_app', NULL, p_asunto, p_contenido, 'enviada', now()
-    FROM reservas r JOIN usuarios u ON u.id = r.usuario_id
-    WHERE r.id = p_reserva_id
-    UNION ALL
-    SELECT u.id, r.id, 'correo', u.correo, p_asunto, p_contenido, 'pendiente', NULL
-    FROM reservas r JOIN usuarios u ON u.id = r.usuario_id
-    WHERE r.id = p_reserva_id AND p_con_correo;
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_usuario_id bigint;
+    v_correo     text;
+BEGIN
+    SELECT u.id, u.correo INTO v_usuario_id, v_correo
+    FROM reservas r
+    JOIN usuarios u ON u.id = r.usuario_id
+    WHERE r.id = p_reserva_id;
+
+    IF v_usuario_id IS NULL THEN
+        RETURN;
+    END IF;
+
+    INSERT INTO notificaciones (usuario_id, reserva_id, canal, asunto, contenido, estado, enviada_en)
+    VALUES (v_usuario_id, p_reserva_id, 'in_app', p_asunto, p_contenido, 'enviada', now());
+
+    IF p_con_correo THEN
+        INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido)
+        VALUES (v_usuario_id, p_reserva_id, 'correo', v_correo, p_asunto, p_contenido);
+    END IF;
+END;
 $$;
 
 -- Con cuenta (p_usuario_id), el nombre y el teléfono salen de la cuenta.
@@ -667,6 +630,10 @@ DECLARE
     v_id            bigint;
     v_reserva       jsonb;
 BEGIN
+    -- RN-01: las reservas se procesan de una en una. Si llegan dos a la vez, la segunda
+    -- espera a que termine la primera y ya encuentra la mesa ocupada.
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+
     IF p_hora IS NULL THEN
         RAISE EXCEPTION 'Indica la hora de la reserva.' USING DETAIL = 'RN-03';
     END IF;
@@ -680,7 +647,6 @@ BEGIN
         RAISE EXCEPTION 'Las observaciones admiten un máximo de % caracteres.', v_maximo USING DETAIL = 'RN-23';
     END IF;
 
-    PERFORM fn_validar_zona(p_zona_id);
     v_hora_fin := p_hora + fn_duracion_reserva(p_personas);
 
     IF p_usuario_id IS NOT NULL THEN
@@ -692,8 +658,7 @@ BEGIN
         RAISE EXCEPTION 'La reserva necesita un nombre y un teléfono de contacto.' USING DETAIL = 'RN-24';
     END IF;
 
-    PERFORM fn_bloquear_fecha(p_fecha);
-
+    -- RF-15: la mesa libre de menor capacidad suficiente
     SELECT l.mesa_id INTO v_mesa_id
     FROM fn_mesas_libres(p_fecha, p_hora, v_hora_fin, p_personas, p_zona_id) l
     ORDER BY l.capacidad, l.numero
@@ -767,16 +732,15 @@ $$;
 
 -- 008: modificación de reservas (RF-20, RF-34; RN-08, RN-09, RN-20)
 
--- Busca la reserva y bloquea su fila. Para un cliente, la de otra persona "no existe" (RN-16).
-CREATE OR REPLACE FUNCTION fn_bloquear_reserva(p_codigo text, p_actor_id bigint, p_rol text) RETURNS reservas
+-- Busca la reserva por su código. Para un cliente, la de otra persona "no existe" (RN-16).
+CREATE OR REPLACE FUNCTION fn_buscar_reserva(p_codigo text, p_actor_id bigint, p_rol text) RETURNS reservas
 LANGUAGE plpgsql AS $$
 DECLARE
     v_reserva reservas%ROWTYPE;
 BEGIN
     SELECT r.* INTO v_reserva
     FROM reservas r
-    WHERE r.codigo = p_codigo AND (p_rol <> 'cliente' OR r.usuario_id = p_actor_id)
-    FOR UPDATE;
+    WHERE r.codigo = p_codigo AND (p_rol <> 'cliente' OR r.usuario_id = p_actor_id);
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Reserva no encontrada.' USING DETAIL = 'NO_ENCONTRADA';
@@ -814,7 +778,8 @@ DECLARE
     v_anterior    jsonb;
     v_nuevo       jsonb;
 BEGIN
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
         RAISE EXCEPTION 'Solo se puede modificar una reserva pendiente o confirmada.' USING DETAIL = 'RN-15';
@@ -824,37 +789,28 @@ BEGIN
     ELSIF v_reserva.fecha + v_reserva.hora_fin <= fn_ahora_local() THEN
         RAISE EXCEPTION 'No se puede modificar una reserva que ya terminó.' USING DETAIL = 'RN-05';
     END IF;
-    IF p_hora IS NULL THEN
-        RAISE EXCEPTION 'Indica la hora de la reserva.' USING DETAIL = 'RN-03';
+    IF p_fecha IS NULL OR p_hora IS NULL THEN
+        RAISE EXCEPTION 'Indica la fecha y la hora de la reserva.' USING DETAIL = 'RN-03';
     END IF;
 
     v_anterior := fn_reserva_json(v_reserva.id);
     v_mismo_turno := p_fecha = v_reserva.fecha AND p_hora = v_reserva.hora_inicio;
 
-    IF v_mismo_turno AND p_personas = v_reserva.numero_personas
-       AND p_zona_id IS NOT DISTINCT FROM v_reserva.zona_preferida_id THEN
-        RETURN v_anterior::json;
-    END IF;
-
     -- Sin cambio de fecha ni hora no se exige anticipación (RN-09)
-    SELECT * INTO v_motivo FROM fn_motivo_no_reservable(p_fecha, p_hora, p_personas, NOT coalesce(v_mismo_turno, false));
+    SELECT * INTO v_motivo FROM fn_motivo_no_reservable(p_fecha, p_hora, p_personas, NOT v_mismo_turno);
     IF FOUND THEN
         RAISE EXCEPTION '%', v_motivo.mensaje USING DETAIL = v_motivo.codigo;
     END IF;
 
-    PERFORM fn_validar_zona(p_zona_id);
     v_hora_fin := p_hora + fn_duracion_reserva(p_personas);
 
     IF v_reserva.usuario_id IS NOT NULL THEN
         PERFORM fn_validar_cliente_reserva(v_reserva.usuario_id, p_fecha, p_hora, v_hora_fin, v_reserva.id);
     END IF;
 
-    PERFORM fn_bloquear_fecha(p_fecha);
-
-    -- A igual capacidad conserva la mesa que ya tenía
     SELECT l.mesa_id INTO v_mesa_id
     FROM fn_mesas_libres(p_fecha, p_hora, v_hora_fin, p_personas, p_zona_id, v_reserva.id) l
-    ORDER BY l.capacidad, (l.mesa_id = v_reserva.mesa_id) DESC, l.numero
+    ORDER BY l.capacidad, l.numero
     LIMIT 1;
 
     IF v_mesa_id IS NULL THEN
@@ -892,7 +848,8 @@ DECLARE
     v_motivo  text := nullif(btrim(p_motivo), '');
     v_reserva reservas%ROWTYPE;
 BEGIN
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
         RAISE EXCEPTION 'Solo se puede cancelar una reserva pendiente o confirmada.' USING DETAIL = 'RN-15';
@@ -921,9 +878,7 @@ $$;
 
 -- 010: cambios de estado (RF-33, RF-35, RF-36; RN-13, RN-15, RN-18; sección 7.1)
 
--- Transiciones: pendiente -> confirmada, no_asistio | confirmada -> completada, no_asistio
--- Correcciones: completada -> confirmada, no_asistio | no_asistio -> completada
--- Cancelada es final; cancelar usa las reglas de sp_cancelar_reserva.
+-- Cancelar usa las reglas de sp_cancelar_reserva.
 -- El cliente solo puede confirmar su propia reserva pendiente (RF-29).
 CREATE OR REPLACE FUNCTION sp_actualizar_estado_reserva(
     p_actor_id bigint, p_codigo text, p_estado text, p_motivo text DEFAULT NULL
@@ -934,28 +889,31 @@ DECLARE
     v_reserva    reservas%ROWTYPE;
     v_ahora      timestamp := fn_ahora_local();
     v_tolerancia integer := fn_config('tolerancia_llegada_minutos')::integer;
+    v_permitidos text[];
 BEGIN
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+
     IF p_estado = 'cancelada' THEN
         RETURN sp_cancelar_reserva(p_actor_id, p_codigo, p_motivo);
     END IF;
 
     v_rol := fn_rol_actor(p_actor_id);
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_rol = 'cliente' AND NOT (v_reserva.estado = 'pendiente' AND p_estado = 'confirmada') THEN
         RAISE EXCEPTION 'Solo el personal puede cambiar el estado de la reserva.' USING DETAIL = 'RN-16';
     END IF;
 
-    IF (v_reserva.estado, p_estado) NOT IN (
-        ('pendiente', 'confirmada'), ('pendiente', 'no_asistio'),
-        ('confirmada', 'completada'), ('confirmada', 'no_asistio'),
-        ('completada', 'confirmada'), ('completada', 'no_asistio'),
-        ('no_asistio', 'completada')
-    ) IS NOT FALSE THEN
-        RAISE EXCEPTION 'Una reserva en estado "%" no puede pasar a "%".',
-            replace(v_reserva.estado, 'no_asistio', 'no asistió'),
-            replace(coalesce(p_estado, ''), 'no_asistio', 'no asistió')
-            USING DETAIL = 'RN-15';
+    -- Estados a los que puede pasar según el actual (sección 7.1)
+    v_permitidos := CASE v_reserva.estado
+        WHEN 'pendiente'  THEN ARRAY['confirmada', 'no_asistio']
+        WHEN 'confirmada' THEN ARRAY['completada', 'no_asistio']
+        WHEN 'completada' THEN ARRAY['confirmada', 'no_asistio']
+        WHEN 'no_asistio' THEN ARRAY['completada']
+        ELSE ARRAY[]::text[]
+    END;
+    IF p_estado IS NULL OR p_estado <> ALL (v_permitidos) THEN
+        RAISE EXCEPTION 'La reserva no puede pasar a ese estado.' USING DETAIL = 'RN-15';
     END IF;
 
     IF p_estado = 'completada' AND v_reserva.fecha <> v_ahora::date THEN
@@ -997,21 +955,19 @@ DECLARE
     v_anterior jsonb;
     v_nuevo    jsonb;
 BEGIN
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+
     IF v_rol = 'cliente' THEN
         RAISE EXCEPTION 'Solo el personal puede reasignar la mesa.' USING DETAIL = 'RN-16';
     END IF;
 
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
         RAISE EXCEPTION 'Solo se puede reasignar una reserva pendiente o confirmada.' USING DETAIL = 'RN-15';
     END IF;
 
     v_anterior := fn_reserva_json(v_reserva.id);
-    IF v_reserva.mesa_id = p_mesa_id THEN
-        RETURN v_anterior::json;
-    END IF;
-
     SELECT m.* INTO v_mesa FROM mesas m WHERE m.id = p_mesa_id;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Mesa no encontrada.' USING DETAIL = 'NO_ENCONTRADA';
@@ -1023,8 +979,6 @@ BEGIN
     IF v_mesa.zona_id <> v_reserva.zona_preferida_id THEN
         RAISE EXCEPTION 'La mesa % no está en la zona que eligió el cliente.', v_mesa.numero USING DETAIL = 'RN-22';
     END IF;
-
-    PERFORM fn_bloquear_fecha(v_reserva.fecha);
 
     IF NOT EXISTS (
         SELECT 1 FROM fn_mesas_libres(v_reserva.fecha, v_reserva.hora_inicio, v_reserva.hora_fin,
@@ -1068,8 +1022,7 @@ LANGUAGE sql STABLE AS $$
            OR (p_estado = 'activas' AND d.estado IN ('pendiente', 'confirmada')))
       AND (p_zona IS NULL OR p_zona = 'todas' OR d.zona = p_zona)
       AND (p_busqueda IS NULL
-           OR position(lower(btrim(p_busqueda))
-                       IN lower(concat_ws(' ', d.nombre_contacto, d.telefono_contacto, d.codigo))) > 0)
+           OR concat_ws(' ', d.nombre_contacto, d.telefono_contacto, d.codigo) ILIKE '%' || p_busqueda || '%')
     ORDER BY d.fecha, d.hora_inicio, d.mesa;
 $$;
 
@@ -1102,11 +1055,8 @@ LANGUAGE sql STABLE AS $$
     ORDER BY count(*) DESC, u.nombre;
 $$;
 
--- RF-45: reservas activas que todavía no empiezan. Para un bloqueo se puede acotar el rango de fechas;
--- p_mesa_id NULL = todo el restaurante.
-CREATE OR REPLACE FUNCTION fn_reservas_futuras_mesa(
-    p_mesa_id bigint, p_desde date DEFAULT NULL, p_hasta date DEFAULT NULL
-) RETURNS TABLE (
+-- RF-45: reservas activas que todavía no empiezan. p_mesa_id NULL = todo el restaurante.
+CREATE OR REPLACE FUNCTION fn_reservas_futuras_mesa(p_mesa_id bigint) RETURNS TABLE (
     codigo text, nombre_contacto text, telefono_contacto text, fecha text, hora text, personas integer, mesa integer, estado text
 )
 LANGUAGE sql STABLE AS $$
@@ -1116,161 +1066,100 @@ LANGUAGE sql STABLE AS $$
     WHERE (p_mesa_id IS NULL OR d.mesa_id = p_mesa_id)
       AND d.estado IN ('pendiente', 'confirmada')
       AND d.fecha + d.hora_inicio > fn_ahora_local()
-      AND (p_desde IS NULL OR d.fecha >= p_desde)
-      AND (p_hasta IS NULL OR d.fecha <= p_hasta)
     ORDER BY d.fecha, d.hora_inicio, d.mesa;
 $$;
 
 
 -- 013: reportes del administrador (RF-53 a RF-55)
 
-CREATE OR REPLACE FUNCTION fn_validar_rango_reporte(p_desde date, p_hasta date) RETURNS void
-LANGUAGE plpgsql IMMUTABLE AS $$
-BEGIN
-    IF p_desde IS NULL OR p_hasta IS NULL OR p_desde > p_hasta THEN
-        RAISE EXCEPTION 'Indica un rango de fechas válido.' USING DETAIL = 'RF-53';
-    END IF;
-END;
-$$;
-
--- RF-53: una fila por día o por semana (lunes), también si no hubo reservas
+-- RF-53: reservas por día o por semana (la semana se identifica por su lunes)
 CREATE OR REPLACE FUNCTION fn_reporte_reservas(p_desde date, p_hasta date, p_agrupar text DEFAULT 'dia')
-RETURNS TABLE (periodo text, total integer, personas integer, pendientes integer, confirmadas integer,
-               completadas integer, no_asistio integer, canceladas integer)
-LANGUAGE plpgsql STABLE AS $$
-DECLARE
-    v_unidad text := CASE p_agrupar WHEN 'dia' THEN 'day' WHEN 'semana' THEN 'week' END;
-BEGIN
-    PERFORM fn_validar_rango_reporte(p_desde, p_hasta);
-    IF v_unidad IS NULL THEN
-        RAISE EXCEPTION 'El reporte se agrupa por día o por semana.' USING DETAIL = 'RF-53';
-    END IF;
-
-    RETURN QUERY
-    SELECT to_char(date_trunc(v_unidad, g.dia), 'YYYY-MM-DD'),
-           count(r.id)::integer,
-           coalesce(sum(r.numero_personas) FILTER (WHERE r.estado <> 'cancelada'), 0)::integer,
-           (count(*) FILTER (WHERE r.estado = 'pendiente'))::integer,
-           (count(*) FILTER (WHERE r.estado = 'confirmada'))::integer,
-           (count(*) FILTER (WHERE r.estado = 'completada'))::integer,
-           (count(*) FILTER (WHERE r.estado = 'no_asistio'))::integer,
-           (count(*) FILTER (WHERE r.estado = 'cancelada'))::integer
-    FROM generate_series(p_desde::timestamp, p_hasta::timestamp, interval '1 day') g(dia)
-    LEFT JOIN reservas r ON r.fecha = g.dia::date
+RETURNS TABLE (periodo text, total integer, personas integer, completadas integer, no_asistio integer, canceladas integer)
+LANGUAGE sql STABLE AS $$
+    SELECT to_char(date_trunc(CASE WHEN p_agrupar = 'semana' THEN 'week' ELSE 'day' END, fecha::timestamp), 'YYYY-MM-DD'),
+           count(*)::integer,
+           sum(numero_personas)::integer,
+           (count(*) FILTER (WHERE estado = 'completada'))::integer,
+           (count(*) FILTER (WHERE estado = 'no_asistio'))::integer,
+           (count(*) FILTER (WHERE estado = 'cancelada'))::integer
+    FROM reservas
+    WHERE fecha BETWEEN p_desde AND p_hasta
     GROUP BY 1
     ORDER BY 1;
-END;
 $$;
 
--- RF-54: por franja, porcentaje = mesas ocupadas / (mesas activas x días abiertos en esa franja).
--- No cuentan las canceladas ni las inasistencias.
+-- RF-54: por cada hora, porcentaje = mesas ocupadas / (mesas activas x días que se atendió).
+-- La hora pico es la de mayor porcentaje.
 CREATE OR REPLACE FUNCTION fn_reporte_ocupacion(p_desde date, p_hasta date)
-RETURNS TABLE (franja text, reservas integer, mesas_ocupadas integer, porcentaje_ocupacion numeric, hora_pico boolean)
+RETURNS TABLE (franja text, mesas_ocupadas integer, porcentaje_ocupacion numeric)
 LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_mesas integer;
+    v_dias  integer;
 BEGIN
-    PERFORM fn_validar_rango_reporte(p_desde, p_hasta);
+    SELECT count(*) INTO v_mesas FROM mesas WHERE activa;
+
+    SELECT count(*) INTO v_dias
+    FROM generate_series(p_desde::timestamp, p_hasta::timestamp, interval '1 day') dia
+    JOIN horarios_atencion h ON h.dia_semana = extract(dow FROM dia) AND h.hora_apertura IS NOT NULL
+    WHERE dia::date NOT IN (SELECT fecha FROM fechas_cerradas);
 
     RETURN QUERY
-    WITH parametros AS (
-        SELECT fn_config('intervalo_horarios_minutos')::integer AS intervalo,
-               (SELECT count(*) FROM mesas WHERE activa) AS mesas
-    ),
-    franjas AS (
-        SELECT g.dia::date AS dia, (time '00:00' + make_interval(mins => m))::time AS inicio,
-               g.dia + make_interval(mins => m) AS desde,
-               g.dia + make_interval(mins => m + p.intervalo) AS hasta
-        FROM parametros p
-        CROSS JOIN generate_series(p_desde::timestamp, p_hasta::timestamp, interval '1 day') g(dia)
-        JOIN horarios_atencion h ON h.dia_semana = extract(dow FROM g.dia) AND h.hora_apertura IS NOT NULL
-        CROSS JOIN LATERAL generate_series(0, 1439, p.intervalo) m
-        WHERE g.dia + make_interval(mins => m) >= g.dia + h.hora_apertura
-          AND g.dia + make_interval(mins => m) < g.dia + h.hora_cierre
-          AND NOT EXISTS (SELECT 1 FROM fechas_cerradas f WHERE f.fecha = g.dia::date)
-    ),
-    por_franja AS (
-        SELECT f.inicio,
-               (count(r.id) FILTER (WHERE r.fecha + r.hora_inicio >= f.desde))::integer AS empiezan,
-               count(r.id)::integer AS ocupadas,
-               round(100.0 * count(r.id) / nullif(min(p.mesas) * count(DISTINCT f.dia), 0), 1) AS porcentaje
-        FROM franjas f
-        CROSS JOIN parametros p
-        LEFT JOIN reservas r ON r.fecha = f.dia
-            AND r.estado IN ('pendiente', 'confirmada', 'completada')
-            AND r.fecha + r.hora_inicio < f.hasta
-            AND r.fecha + r.hora_fin > f.desde
-        GROUP BY f.inicio
-    )
-    SELECT to_char(x.inicio, 'HH24:MI'), x.empiezan, x.ocupadas, coalesce(x.porcentaje, 0),
-           x.ocupadas > 0 AND x.porcentaje = max(x.porcentaje) OVER ()
-    FROM por_franja x
-    ORDER BY x.inicio;
+    SELECT to_char(make_time(x.hora, 0, 0), 'HH24:MI'),
+           count(DISTINCT (r.fecha, r.mesa_id))::integer,
+           coalesce(round(100.0 * count(DISTINCT (r.fecha, r.mesa_id)) / nullif(v_mesas * v_dias, 0), 1), 0)
+    FROM generate_series(
+        (SELECT extract(hour FROM min(hora_apertura))::integer FROM horarios_atencion),
+        (SELECT extract(hour FROM max(hora_cierre))::integer - 1 FROM horarios_atencion)) x(hora)
+    LEFT JOIN reservas r
+        ON r.fecha BETWEEN p_desde AND p_hasta
+       AND r.estado IN ('pendiente', 'confirmada', 'completada')
+       AND r.hora_inicio < make_time(x.hora, 59, 59)
+       AND r.hora_fin > make_time(x.hora, 0, 0)
+    GROUP BY x.hora
+    ORDER BY x.hora;
 END;
 $$;
 
--- RF-55: una fila por día que tuvo reservas
+-- RF-55: cancelaciones e inasistencias por día
 CREATE OR REPLACE FUNCTION fn_reporte_cancelaciones(p_desde date, p_hasta date)
-RETURNS TABLE (fecha text, total integer, canceladas integer, no_asistio integer,
-               porcentaje_canceladas numeric, porcentaje_no_asistio numeric)
-LANGUAGE plpgsql STABLE AS $$
-BEGIN
-    PERFORM fn_validar_rango_reporte(p_desde, p_hasta);
-
-    RETURN QUERY
-    SELECT to_char(x.dia, 'YYYY-MM-DD'), x.total, x.canceladas, x.inasistencias,
-           round(100.0 * x.canceladas / x.total, 1), round(100.0 * x.inasistencias / x.total, 1)
-    FROM (
-        SELECT r.fecha AS dia, count(*)::integer AS total,
-               (count(*) FILTER (WHERE r.estado = 'cancelada'))::integer AS canceladas,
-               (count(*) FILTER (WHERE r.estado = 'no_asistio'))::integer AS inasistencias
-        FROM reservas r
-        WHERE r.fecha BETWEEN p_desde AND p_hasta
-        GROUP BY r.fecha
-    ) x
-    ORDER BY x.dia;
-END;
+RETURNS TABLE (fecha text, total integer, canceladas integer, no_asistio integer)
+LANGUAGE sql STABLE AS $$
+    SELECT to_char(r.fecha, 'YYYY-MM-DD'),
+           count(*)::integer,
+           (count(*) FILTER (WHERE r.estado = 'cancelada'))::integer,
+           (count(*) FILTER (WHERE r.estado = 'no_asistio'))::integer
+    FROM reservas r
+    WHERE r.fecha BETWEEN p_desde AND p_hasta
+    GROUP BY r.fecha
+    ORDER BY r.fecha;
 $$;
 
 
 -- 014: recordatorios por correo (RF-29)
 
--- La llama solo la tarea programada de api-web. Devuelve cuántos recordatorios encoló.
--- La constancia queda en auditoria para no repetirlos; si la reserva se modifica después, se recuerda de nuevo.
--- No recuerda reservas creadas o modificadas cuando ya faltaba menos que el plazo: acaban de recibir su correo.
+-- La llama la tarea programada de api-web. Encola un recordatorio por cada reserva que empieza
+-- dentro de las próximas 24 horas (configurable) y todavía no tiene uno. Devuelve cuántos encoló.
 CREATE OR REPLACE FUNCTION fn_encolar_recordatorios() RETURNS integer
 LANGUAGE plpgsql AS $$
 DECLARE
-    v_ahora   timestamp := fn_ahora_local();
-    v_zona    text := fn_config('zona_horaria') #>> '{}';
-    v_plazo   interval := fn_config('recordatorio_horas_antes')::numeric * interval '1 hour';
-    v_total   integer := 0;
-    v_reserva record;
+    v_ahora timestamp := fn_ahora_local();
+    v_limite timestamp := v_ahora + fn_config('recordatorio_horas_antes')::numeric * interval '1 hour';
+    v_total integer;
 BEGIN
-    FOR v_reserva IN
-        SELECT r.id, r.codigo, r.fecha, r.hora_inicio, u.id AS usuario_id, u.correo
-        FROM reservas r
-        JOIN usuarios u ON u.id = r.usuario_id AND u.estado = 'activo'
-        CROSS JOIN LATERAL (
-            SELECT greatest(r.creada_en, max(a.fecha_hora)) AS momento
-            FROM auditoria a
-            WHERE a.reserva_id = r.id AND a.accion = 'reserva_modificada'
-        ) cambio
-        WHERE r.estado IN ('pendiente', 'confirmada')
-          AND r.fecha + r.hora_inicio > v_ahora
-          AND r.fecha + r.hora_inicio <= v_ahora + v_plazo
-          AND cambio.momento AT TIME ZONE v_zona <= r.fecha + r.hora_inicio - v_plazo
-          AND NOT EXISTS (
-              SELECT 1 FROM auditoria a
-              WHERE a.reserva_id = r.id AND a.accion = 'recordatorio_encolado' AND a.fecha_hora >= cambio.momento)
-        FOR UPDATE OF r SKIP LOCKED
-    LOOP
-        INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido)
-        VALUES (v_reserva.usuario_id, v_reserva.id, 'correo', v_reserva.correo,
-                format('Recordatorio de reserva %s', v_reserva.codigo),
-                format('Te esperamos el %s a las %s.',
-                       to_char(v_reserva.fecha, 'DD/MM/YYYY'), to_char(v_reserva.hora_inicio, 'HH24:MI')));
-        PERFORM fn_auditar_reserva(v_reserva.id, NULL, 'recordatorio_encolado', NULL, NULL);
-        v_total := v_total + 1;
-    END LOOP;
+    INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido)
+    SELECT u.id, r.id, 'correo', u.correo,
+           'Recordatorio de reserva ' || r.codigo,
+           format('Te esperamos el %s a las %s.', to_char(r.fecha, 'DD/MM/YYYY'), to_char(r.hora_inicio, 'HH24:MI'))
+    FROM reservas r
+    JOIN usuarios u ON u.id = r.usuario_id
+    WHERE r.estado IN ('pendiente', 'confirmada')
+      AND r.fecha + r.hora_inicio BETWEEN v_ahora AND v_limite
+      AND NOT EXISTS (
+          SELECT 1 FROM notificaciones n
+          WHERE n.reserva_id = r.id AND n.asunto LIKE 'Recordatorio%');
+
+    GET DIAGNOSTICS v_total = ROW_COUNT;
     RETURN v_total;
 END;
 $$;

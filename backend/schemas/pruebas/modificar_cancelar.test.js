@@ -7,8 +7,8 @@ import {
 
 let base
 before(async () => { base = await crearBase() })
-after(() => base.cerrar())
-const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base.pool, prueba))
+after(() => base.end())
+const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base, prueba))
 
 const ultimaAuditoria = async (bd, id) =>
   (await bd.query('SELECT * FROM auditoria WHERE reserva_id = $1 ORDER BY id DESC LIMIT 1', [id])).rows[0]

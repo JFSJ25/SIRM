@@ -103,20 +103,6 @@ BEGIN
 END;
 $$;
 
--- RN-22: la zona es opcional, pero si viene debe existir y estar activa. Devuelve su nombre.
-CREATE OR REPLACE FUNCTION fn_validar_zona(p_zona_id bigint) RETURNS text
-LANGUAGE plpgsql STABLE AS $$
-DECLARE
-    v_nombre text;
-BEGIN
-    SELECT z.nombre INTO v_nombre FROM zonas z WHERE z.id = p_zona_id AND z.activa;
-    IF p_zona_id IS NOT NULL AND v_nombre IS NULL THEN
-        RAISE EXCEPTION 'La zona indicada no existe.' USING DETAIL = 'RN-22';
-    END IF;
-    RETURN v_nombre;
-END;
-$$;
-
 -- Mesas activas, sin bloqueo y libres en el intervalo, de menor a mayor capacidad (RN-02, RN-17, RN-22).
 -- Una reserva completada sigue ocupando su mesa hasta hora_fin: el cliente está sentado.
 CREATE OR REPLACE FUNCTION fn_mesas_libres(
@@ -147,56 +133,32 @@ LANGUAGE sql STABLE AS $$
     ORDER BY m.capacidad, m.numero;
 $$;
 
--- Devuelve { horarios: [{hora}], zonas: [{id, nombre, horarios: ["12:00"]}], mensaje }.
--- "horarios" respeta la zona pedida; "zonas" muestra todas las que tienen lugar (RF-11).
+-- Una fila por cada horario y zona con al menos una mesa libre.
+-- Sin p_zona_id devuelve todas las zonas: así la API puede sugerir la otra zona (RF-11).
 CREATE OR REPLACE FUNCTION fn_horarios_disponibles(
     p_fecha date, p_personas integer, p_zona_id bigint DEFAULT NULL
-) RETURNS json
+) RETURNS TABLE (hora text, zona_id bigint, zona text)
 LANGUAGE plpgsql STABLE AS $$
 DECLARE
-    v_mensaje  text;
-    v_horarios json;
-    v_zonas    json;
-    v_zona     text := fn_validar_zona(p_zona_id);
-    v_otras    text;
+    v_motivo record;
 BEGIN
-    SELECT n.mensaje INTO v_mensaje FROM fn_motivo_no_reservable(p_fecha, NULL, p_personas) n;
-    IF v_mensaje IS NOT NULL THEN
-        RETURN json_build_object('horarios', '[]'::json, 'zonas', '[]'::json, 'mensaje', v_mensaje);
+    -- Día cerrado, fecha fuera de rango o grupo muy grande: se avisa el motivo
+    SELECT * INTO v_motivo FROM fn_motivo_no_reservable(p_fecha, NULL, p_personas);
+    IF FOUND THEN
+        RAISE EXCEPTION '%', v_motivo.mensaje USING DETAIL = v_motivo.codigo;
     END IF;
 
-    WITH candidatos AS (
-        SELECT (time '00:00' + make_interval(mins => g))::time AS hora
-        FROM generate_series(0, 1439, fn_config('intervalo_horarios_minutos')::integer) g
-    ),
-    validos AS (
-        SELECT c.hora FROM candidatos c
-        WHERE NOT EXISTS (SELECT 1 FROM fn_motivo_no_reservable(p_fecha, c.hora, p_personas))
-    ),
-    libres AS (
-        SELECT DISTINCT v.hora, l.zona_id
-        FROM validos v
-        CROSS JOIN LATERAL fn_mesas_libres(
-            p_fecha, v.hora, (v.hora + fn_duracion_reserva(p_personas))::time, p_personas) l
-    ),
-    por_zona AS (
-        SELECT z.id, z.nombre, json_agg(to_char(l.hora, 'HH24:MI') ORDER BY l.hora) AS horarios
-        FROM libres l JOIN zonas z ON z.id = l.zona_id
-        GROUP BY z.id, z.nombre
-    )
-    SELECT (SELECT coalesce(json_agg(json_build_object('hora', to_char(h.hora, 'HH24:MI')) ORDER BY h.hora), '[]'::json)
-            FROM (SELECT DISTINCT l.hora FROM libres l WHERE p_zona_id IS NULL OR l.zona_id = p_zona_id) h),
-           (SELECT coalesce(json_agg(json_build_object('id', p.id, 'nombre', p.nombre, 'horarios', p.horarios) ORDER BY p.id), '[]'::json)
-            FROM por_zona p),
-           (SELECT string_agg(p.nombre, ', ' ORDER BY p.id) FROM por_zona p)
-    INTO v_horarios, v_zonas, v_otras;
-
-    IF json_array_length(v_horarios) = 0 THEN
-        v_mensaje := CASE
-            WHEN v_otras IS NOT NULL THEN format('No hay horarios en %s, pero sí en %s.', v_zona, v_otras)
-            ELSE 'No hay horarios disponibles para esa fecha y número de personas.' END;
-    END IF;
-
-    RETURN json_build_object('horarios', v_horarios, 'zonas', v_zonas, 'mensaje', v_mensaje);
+    RETURN QUERY
+    SELECT DISTINCT to_char(h.inicio, 'HH24:MI'), z.id, z.nombre::text
+    FROM (
+        -- Todas las horas del día, cada 30 minutos (o el intervalo configurado)
+        SELECT (time '00:00' + make_interval(mins => minuto))::time AS inicio
+        FROM generate_series(0, 1439, fn_config('intervalo_horarios_minutos')::integer) minuto
+    ) h
+    CROSS JOIN LATERAL fn_mesas_libres(
+        p_fecha, h.inicio, (h.inicio + fn_duracion_reserva(p_personas))::time, p_personas, p_zona_id) libre
+    JOIN zonas z ON z.id = libre.zona_id
+    WHERE NOT EXISTS (SELECT 1 FROM fn_motivo_no_reservable(p_fecha, h.inicio, p_personas))
+    ORDER BY 1, 2;
 END;
 $$;

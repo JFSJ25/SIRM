@@ -190,7 +190,7 @@ SIRM/
   2. Se aplica a la base.
   3. Se actualiza `backend/schemas/schema.sql` para que, ejecutado en una base vacía, produzca exactamente la base actual (extensiones, tablas, índices, restricciones, vistas, funciones, procedimientos, configuración base y permisos).
   4. Migración y `schema.sql` van en el mismo commit.
-- El proyecto **no se despliega a producción**: no hace falta herramienta de migraciones ni tabla de control de versiones; las migraciones se aplican con `psql`.
+- El proyecto **no se despliega a producción**: no hace falta herramienta de migraciones ni tabla de control de versiones; las migraciones se aplican en pgAdmin o con `psql`.
 
 ---
 
@@ -313,7 +313,7 @@ SIRM/
 | RN-08 | El cliente modifica o cancela hasta 2 h antes; después, solo el personal o el administrador. | Rutinas de modificación y cancelación |
 | RN-09 | El personal y el administrador modifican o cancelan en cualquier momento; cancelar exige motivo. | Rutinas del personal |
 | RN-10 | Máximo 10 personas por reserva en cualquier canal; cada reserva ocupa exactamente una mesa. | `CHECK` en tabla + rutinas |
-| RN-11 | Máximo 3 reservas activas por cliente, en cualquier canal. Solo cuentan las que todavía no terminaron. | `fn_validar_cliente_reserva` (bloquea la fila del cliente) |
+| RN-11 | Máximo 3 reservas activas por cliente, en cualquier canal. Solo cuentan las que todavía no terminaron. | `fn_validar_cliente_reserva` |
 | RN-12 | Las reservas Canceladas o No asistió liberan la mesa. Una Completada la ocupa hasta su hora de fin. | Restricción de exclusión (activas) + `fn_mesas_libres` (activas y completadas) |
 | RN-13 | "No asistió" solo se marca al vencer la tolerancia de 15 min. | `sp_actualizar_estado_reserva` |
 | RN-14 | 3 inasistencias en 90 días generan una alerta; desactivar al cliente es decisión manual. | `fn_alertas_inasistencia` |
@@ -448,7 +448,7 @@ La base `sirm` ya está creada en PostgreSQL con las tablas `zonas`, `usuarios`,
 | BD-01 | La restricción `EXCLUDE ... mesa_id WITH =` necesita la extensión `btree_gist`. Está instalada en la base, pero la instrucción no quedó en el script. | Incluir `CREATE EXTENSION IF NOT EXISTS btree_gist;` al inicio de `schema.sql` para que funcione en una base vacía. |
 | BD-02 | La FK compuesta `(mesa_id, zona_preferida_id) → mesas(id, zona_id)` **no se verifica cuando `zona_preferida_id` es NULL** ("sin preferencia"), así que `mesa_id` podría apuntar a una mesa inexistente. | Agregar también `FOREIGN KEY (mesa_id) REFERENCES mesas(id)`. |
 | BD-03 | `actualizada_en` no se actualiza sola. | Trigger `BEFORE UPDATE` en `reservas`. |
-| BD-04 | No hay mecanismo para generar el código `RES-AAAAMMDD-NNNN` sin colisiones. | `fn_generar_codigo_reserva(fecha)` con contador por fecha protegido por bloqueo (`pg_advisory_xact_lock`). |
+| BD-04 | No hay mecanismo para generar el código `RES-AAAAMMDD-NNNN` sin colisiones. | `fn_generar_codigo_reserva(fecha)` con contador por fecha. Las rutinas que cambian reservas se procesan de una en una (`LOCK TABLE reservas`), así que no se repite. |
 | BD-05 | `periodo` usa `tsrange` sin zona horaria; las comparaciones con "ahora" pueden fallar si el servidor no está en Ecuador. | Clave `zona_horaria` en `configuracion` y usar `now() AT TIME ZONE` esa zona en todas las rutinas. |
 | BD-06 | No hay tabla para el motivo de cancelación. | Guardarlo en `auditoria.valor_nuevo` (decisión: no se cambia la tabla). |
 | BD-07 | No hay un script completo y al día de la base. | `backend/schemas/schema.sql` completo + migraciones numeradas (sección 5). |
@@ -462,8 +462,8 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `fn_config(clave)` | Función | Lee un parámetro de `configuracion` con su tipo |
 | `fn_ahora_local()` | Función | Fecha y hora actuales en la zona del restaurante |
 | `fn_generar_codigo_reserva(fecha)` | Función | Código único legible |
-| `fn_horarios_disponibles(fecha, personas, zona_id)` | Función | Horarios disponibles y zonas con disponibilidad (RN-03 a RN-07, RN-17) |
-| `fn_validar_cliente_reserva(usuario_id, …)` | Función | Cliente activo, límite de 3 y sin solapamiento propio; bloquea la fila del cliente |
+| `fn_horarios_disponibles(fecha, personas, zona_id)` | Función | Una fila por horario y zona disponibles (RN-03 a RN-07, RN-17) |
+| `fn_validar_cliente_reserva(usuario_id, …)` | Función | Cliente activo, límite de 3 y sin solapamiento propio |
 | `fn_crear_reserva_interna(…)` | Función | Asigna la mesa de menor capacidad suficiente, inserta, audita y devuelve JSON |
 | `sp_crear_reserva_cliente(…)` | Procedimiento/función | Crea reserva Confirmada + notificaciones in-app y correo |
 | `sp_crear_reserva_personal(…)` | Procedimiento/función | Crea reserva Pendiente (con o sin cuenta) |
@@ -696,7 +696,7 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 |---|---|---|---|---|
 | R-01 | Ampliar el alcance durante el desarrollo | Alta | Alto | Sección 8 y control de cambios; Claude Code instruido para no salir del alcance |
 | R-02 | Errores en disponibilidad y solapamientos | Media | Alto | F1 primero, con pruebas automáticas antes de cualquier API |
-| R-03 | Doble reserva por solicitudes simultáneas desde dos APIs | Media | Alto | Restricción de exclusión, bloqueo de fila del cliente y CP-13 |
+| R-03 | Doble reserva por solicitudes simultáneas desde dos APIs | Media | Alto | Restricción de exclusión, reservas procesadas de una en una (`LOCK TABLE`) y CP-13 |
 | R-04 | Las dos APIs divergen en comportamiento | Media | Alto | Reglas solo en la BD; APIs delgadas; CA-12 |
 | R-05 | Esfuerzo de web + móvil + dos APIs supera al equipo | Alta | Alto | `api-mobile` es un subconjunto pequeño; móvil reutiliza Angular; MoSCoW |
 | R-06 | Lógica en PL/pgSQL difícil de depurar para el equipo | Media | Medio | Rutinas pequeñas, mensajes claros, pruebas por regla y comentarios en `schema.sql` |
@@ -738,4 +738,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 2.0 | *(completar)* | Realineado al Plan: web y móvil, tres roles, zonas, turnos, ISO/IEC 9126 | *(equipo)* |
 | 3.0 | 25-oct-2026 | Máximo 10 sin unión de mesas; sin push ni recuperación de contraseña; volumen reducido; `mesa_id` en reservas | *(equipo)* |
 | 4.0 | 11-dic-2026 | Estructura `frontend/{web,mobile}` y `backend/{schemas,api-web,api-mobile}`; migraciones; APIs separadas para web y móvil; reglas en PostgreSQL; Ionic; estilo `backend-HR`; correcciones de BD; frontend recuperado; plan con Claude Code | *(equipo)* |
-| 4.1 | 11-dic-2026 | Aclaraciones de F1: anticipación para todos los roles, qué cuenta para el límite de 3, mesa ocupada por una Completada y correcciones de estado (RF-32, RN-05, RN-11, RN-12, 7.1); estado real de la base (10.1) | *(equipo)* |
+| 4.1 | 11-dic-2026 | Aclaraciones de F1: anticipación para todos los roles, qué cuenta para el límite de 3, mesa ocupada por una Completada y correcciones de estado (RF-32, RN-05, RN-11, RN-12, 7.1); estado real de la base (10.1); simplificación de las rutinas | *(equipo)* |

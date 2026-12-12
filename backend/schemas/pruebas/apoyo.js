@@ -9,7 +9,7 @@ const carpeta = path.join(import.meta.dirname, '..')
 dotenv.config({ path: path.join(carpeta, '.env'), quiet: true })
 
 const base = process.env.DB_DATABASE_PRUEBAS ?? ''
-if (!/^[a-z0-9_]+_pruebas$/.test(base)) {
+if (!base.endsWith('_pruebas')) {
   throw new Error('DB_DATABASE_PRUEBAS debe terminar en "_pruebas": las pruebas borran y recrean esa base')
 }
 
@@ -39,24 +39,15 @@ export const crearBase = async ({ relojFijo = true } = {}) => {
   await servidor.query(`CREATE DATABASE ${base} TEMPLATE template0`)
   await servidor.end()
 
-  const duenio = new pg.Pool({ ...conexion, database: base })
-  await duenio.query(await leerSql('schema.sql'))
+  const pool = new pg.Pool({ ...conexion, database: base })
+  await pool.query(await leerSql('schema.sql'))
   if (relojFijo) {
-    await duenio.query(`
+    await pool.query(`
       CREATE OR REPLACE FUNCTION fn_ahora_local() RETURNS timestamp LANGUAGE sql STABLE AS $$
         SELECT coalesce(nullif(current_setting('sirm.ahora_prueba', true), ''), '${AHORA}')::timestamp
       $$`)
   }
-  // Las pruebas actúan con los permisos de sirm_app, igual que las APIs
-  const pool = new pg.Pool({ ...conexion, database: base, max: 15, options: '-c role=sirm_app' })
-  return {
-    pool,
-    duenio,
-    cerrar: async () => {
-      await pool.end()
-      await duenio.end()
-    }
-  }
+  return pool
 }
 
 // Ejecuta la prueba en una transacción que siempre se deshace
@@ -113,11 +104,11 @@ export const cambiarEstado = async (bd, actor, codigo, estado, motivo = null) =>
   return rows[0].reserva
 }
 
-// Devuelve { horas: ['12:00', ...], zonas, mensaje }
+// Horas disponibles, sin repetir: ['12:00', '12:30', ...]
 export const horarios = async (bd, fecha, personas, zona = null) => {
-  const { rows } = await bd.query('SELECT fn_horarios_disponibles($1, $2, $3) AS r', [fecha, personas, zona])
-  const { horarios: lista, zonas, mensaje } = rows[0].r
-  return { horas: lista.map((h) => h.hora), zonas, mensaje }
+  const { rows } = await bd.query('SELECT DISTINCT hora FROM fn_horarios_disponibles($1, $2, $3) ORDER BY hora',
+    [fecha, personas, zona])
+  return rows.map((fila) => fila.hora)
 }
 
 export const filaReserva = async (bd, codigo) =>

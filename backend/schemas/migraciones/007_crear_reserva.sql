@@ -20,13 +20,6 @@ BEGIN
 END;
 $$;
 
--- Atiende de una en una las asignaciones de mesa de una misma fecha (RN-01).
--- Orden de bloqueos en todas las rutinas: reserva, cliente, fecha.
-CREATE OR REPLACE FUNCTION fn_bloquear_fecha(p_fecha date) RETURNS void
-LANGUAGE sql AS $$
-    SELECT pg_advisory_xact_lock(hashtext('sirm_reservas'), p_fecha - DATE '2000-01-01');
-$$;
-
 CREATE OR REPLACE FUNCTION fn_reserva_json(p_reserva_id bigint) RETURNS jsonb
 LANGUAGE sql STABLE AS $$
     SELECT jsonb_build_object(
@@ -53,20 +46,33 @@ LANGUAGE sql AS $$
             p_nuevo - 'nombre_contacto' - 'telefono_contacto');
 $$;
 
--- RN-24: sin cuenta no hay notificaciones. La in-app queda disponible al instante;
--- el correo queda pendiente para la tarea programada de api-web.
+-- Guarda la notificación de la app y, si se pide, deja el correo pendiente para la tarea de api-web.
+-- RN-24: las reservas sin cuenta no se notifican.
 CREATE OR REPLACE FUNCTION fn_notificar_reserva(
     p_reserva_id bigint, p_asunto text, p_contenido text, p_con_correo boolean
 ) RETURNS void
-LANGUAGE sql AS $$
-    INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido, estado, enviada_en)
-    SELECT u.id, r.id, 'in_app', NULL, p_asunto, p_contenido, 'enviada', now()
-    FROM reservas r JOIN usuarios u ON u.id = r.usuario_id
-    WHERE r.id = p_reserva_id
-    UNION ALL
-    SELECT u.id, r.id, 'correo', u.correo, p_asunto, p_contenido, 'pendiente', NULL
-    FROM reservas r JOIN usuarios u ON u.id = r.usuario_id
-    WHERE r.id = p_reserva_id AND p_con_correo;
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_usuario_id bigint;
+    v_correo     text;
+BEGIN
+    SELECT u.id, u.correo INTO v_usuario_id, v_correo
+    FROM reservas r
+    JOIN usuarios u ON u.id = r.usuario_id
+    WHERE r.id = p_reserva_id;
+
+    IF v_usuario_id IS NULL THEN
+        RETURN;
+    END IF;
+
+    INSERT INTO notificaciones (usuario_id, reserva_id, canal, asunto, contenido, estado, enviada_en)
+    VALUES (v_usuario_id, p_reserva_id, 'in_app', p_asunto, p_contenido, 'enviada', now());
+
+    IF p_con_correo THEN
+        INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido)
+        VALUES (v_usuario_id, p_reserva_id, 'correo', v_correo, p_asunto, p_contenido);
+    END IF;
+END;
 $$;
 
 -- Con cuenta (p_usuario_id), el nombre y el teléfono salen de la cuenta.
@@ -87,6 +93,10 @@ DECLARE
     v_id            bigint;
     v_reserva       jsonb;
 BEGIN
+    -- RN-01: las reservas se procesan de una en una. Si llegan dos a la vez, la segunda
+    -- espera a que termine la primera y ya encuentra la mesa ocupada.
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+
     IF p_hora IS NULL THEN
         RAISE EXCEPTION 'Indica la hora de la reserva.' USING DETAIL = 'RN-03';
     END IF;
@@ -100,7 +110,6 @@ BEGIN
         RAISE EXCEPTION 'Las observaciones admiten un máximo de % caracteres.', v_maximo USING DETAIL = 'RN-23';
     END IF;
 
-    PERFORM fn_validar_zona(p_zona_id);
     v_hora_fin := p_hora + fn_duracion_reserva(p_personas);
 
     IF p_usuario_id IS NOT NULL THEN
@@ -112,8 +121,7 @@ BEGIN
         RAISE EXCEPTION 'La reserva necesita un nombre y un teléfono de contacto.' USING DETAIL = 'RN-24';
     END IF;
 
-    PERFORM fn_bloquear_fecha(p_fecha);
-
+    -- RF-15: la mesa libre de menor capacidad suficiente
     SELECT l.mesa_id INTO v_mesa_id
     FROM fn_mesas_libres(p_fecha, p_hora, v_hora_fin, p_personas, p_zona_id) l
     ORDER BY l.capacidad, l.numero

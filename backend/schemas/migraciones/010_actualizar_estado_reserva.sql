@@ -4,9 +4,7 @@ SET client_encoding = 'UTF8';
 DROP PROCEDURE IF EXISTS sp_actualizar_estado_reserva(bigint, text, bigint, boolean);
 
 -- >>> schema.sql
--- Transiciones: pendiente -> confirmada, no_asistio | confirmada -> completada, no_asistio
--- Correcciones: completada -> confirmada, no_asistio | no_asistio -> completada
--- Cancelada es final; cancelar usa las reglas de sp_cancelar_reserva.
+-- Cancelar usa las reglas de sp_cancelar_reserva.
 -- El cliente solo puede confirmar su propia reserva pendiente (RF-29).
 CREATE OR REPLACE FUNCTION sp_actualizar_estado_reserva(
     p_actor_id bigint, p_codigo text, p_estado text, p_motivo text DEFAULT NULL
@@ -17,28 +15,31 @@ DECLARE
     v_reserva    reservas%ROWTYPE;
     v_ahora      timestamp := fn_ahora_local();
     v_tolerancia integer := fn_config('tolerancia_llegada_minutos')::integer;
+    v_permitidos text[];
 BEGIN
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+
     IF p_estado = 'cancelada' THEN
         RETURN sp_cancelar_reserva(p_actor_id, p_codigo, p_motivo);
     END IF;
 
     v_rol := fn_rol_actor(p_actor_id);
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_rol = 'cliente' AND NOT (v_reserva.estado = 'pendiente' AND p_estado = 'confirmada') THEN
         RAISE EXCEPTION 'Solo el personal puede cambiar el estado de la reserva.' USING DETAIL = 'RN-16';
     END IF;
 
-    IF (v_reserva.estado, p_estado) NOT IN (
-        ('pendiente', 'confirmada'), ('pendiente', 'no_asistio'),
-        ('confirmada', 'completada'), ('confirmada', 'no_asistio'),
-        ('completada', 'confirmada'), ('completada', 'no_asistio'),
-        ('no_asistio', 'completada')
-    ) IS NOT FALSE THEN
-        RAISE EXCEPTION 'Una reserva en estado "%" no puede pasar a "%".',
-            replace(v_reserva.estado, 'no_asistio', 'no asistió'),
-            replace(coalesce(p_estado, ''), 'no_asistio', 'no asistió')
-            USING DETAIL = 'RN-15';
+    -- Estados a los que puede pasar según el actual (sección 7.1)
+    v_permitidos := CASE v_reserva.estado
+        WHEN 'pendiente'  THEN ARRAY['confirmada', 'no_asistio']
+        WHEN 'confirmada' THEN ARRAY['completada', 'no_asistio']
+        WHEN 'completada' THEN ARRAY['confirmada', 'no_asistio']
+        WHEN 'no_asistio' THEN ARRAY['completada']
+        ELSE ARRAY[]::text[]
+    END;
+    IF p_estado IS NULL OR p_estado <> ALL (v_permitidos) THEN
+        RAISE EXCEPTION 'La reserva no puede pasar a ese estado.' USING DETAIL = 'RN-15';
     END IF;
 
     IF p_estado = 'completada' AND v_reserva.fecha <> v_ahora::date THEN

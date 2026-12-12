@@ -7,6 +7,12 @@ Idioma de código, comentarios, mensajes al usuario y commits: **español**.
 - `alcance_v4.md` (en la raíz) es la única versión vigente del alcance. Léelo completo antes de planificar.
 - No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
 
+## Simplicidad primero
+Proyecto académico: no va a producción y el equipo debe poder explicar cada parte al profesor.
+- Elegir siempre la solución más simple que cumpla el alcance. Sin scripts, capas ni mecanismos pensados para producción.
+- La base es local: lo que se pueda hacer en pgAdmin no necesita herramientas propias.
+- Antes de agregar una función auxiliar o una dependencia, comprobar que de verdad hace falta.
+
 ## Estructura
 ```
 SIRM/
@@ -38,7 +44,7 @@ SIRM/
 - Las rutinas lanzan `RAISE EXCEPTION` con mensaje en español apto para el usuario y el código de la regla en `DETAIL` (ej. `RN-11`).
 - **Todo cambio en la base es una migración:**
   1. Crear `backend/schemas/migraciones/NNN_descripcion.sql` (correlativo de 3 dígitos; `IF NOT EXISTS` / `CREATE OR REPLACE` cuando se pueda).
-  2. Aplicarla con `psql`.
+  2. Aplicarla en pgAdmin (o con `psql`).
   3. Actualizar `backend/schemas/schema.sql` para que en una base vacía produzca exactamente la base actual (extensiones, tablas, índices, restricciones, vistas, funciones, configuración base, permisos para `sirm_app`).
   4. Migración y `schema.sql` en el mismo commit. Nunca se cambia la base sin migración, y ninguna API tiene migraciones propias.
 
@@ -113,17 +119,11 @@ Reglas que mejoran el estilo base:
 ## Comandos
 Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan los demás.
 
-**Base de datos** (desde `backend/schemas`; conexión en su `.env`, con el usuario dueño `postgres`)
-```
-npm install
-node bd.js psql -1 -v ON_ERROR_STOP=1 -f migraciones/NNN_descripcion.sql   # aplicar una migración
-node bd.js psql -d postgres -c "CREATE DATABASE otra"                      # base nueva...
-node bd.js psql -d otra -v ON_ERROR_STOP=1 -f schema.sql                   # ...desde schema.sql
-node bd.js psql -d otra -v ON_ERROR_STOP=1 -f datos_prueba.sql             # solo si no tiene usuarios
-node bd.js pg_dump -Fc -f ../../respaldos/sirm.backup                      # respaldo (crear respaldos/ antes; no se sube)
-npm test                                                                   # borra y recrea DB_DATABASE_PRUEBAS
-```
-- `bd.js` pasa la clave de `.env` a `psql` y `pg_dump` sin mostrarla. Si PostgreSQL no está en la ruta por defecto, definir `PG_BIN`.
-- SQL con tildes: siempre con `-f archivo`, no con `-c` (la consola de Windows las daña). Nunca redirigir `pg_dump` con `>`; usar `-f`.
+**Base de datos** (carpeta `backend/schemas`), con pgAdmin:
+- Aplicar una migración: abrir `migraciones/NNN_descripcion.sql` en el Query Tool de la base `sirm` y ejecutar.
+- Crear la base desde cero: crear una base vacía, ejecutar `schema.sql` y luego `datos_prueba.sql`.
+- Respaldo: clic derecho en la base, Backup.
+
+**Pruebas de la base** (desde `backend/schemas`): `npm install` y `npm test`. Borran y recrean la base `sirm_pruebas`, nunca `sirm`. El `.env` de esa carpeta se usa solo para las pruebas.
 
 **Frontend web** (desde `frontend/web`): `npm ci`, `npm start`, `npm run build`, `npm test -- --watch=false`

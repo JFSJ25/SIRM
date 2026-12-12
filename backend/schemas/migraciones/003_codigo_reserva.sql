@@ -2,20 +2,17 @@
 SET client_encoding = 'UTF8';
 
 -- >>> schema.sql
--- Contador por fecha. El bloqueo dura hasta el fin de la transacción y evita códigos repetidos.
+-- Toma el último número usado en esa fecha y suma 1
 CREATE OR REPLACE FUNCTION fn_generar_codigo_reserva(p_fecha date) RETURNS text
 LANGUAGE plpgsql AS $$
 DECLARE
     v_prefijo text := 'RES-' || to_char(p_fecha, 'YYYYMMDD') || '-';
-    v_numero integer;
+    v_ultimo  integer;
 BEGIN
-    PERFORM pg_advisory_xact_lock(hashtext('sirm_codigo_reserva'), p_fecha - DATE '2000-01-01');
+    SELECT coalesce(max(right(codigo, 4)::integer), 0) INTO v_ultimo
+    FROM reservas
+    WHERE codigo LIKE v_prefijo || '%';
 
-    SELECT coalesce(max(substr(r.codigo, length(v_prefijo) + 1)::integer), 0) + 1
-    INTO v_numero
-    FROM reservas r
-    WHERE starts_with(r.codigo, v_prefijo);
-
-    RETURN v_prefijo || lpad(v_numero::text, greatest(4, length(v_numero::text)), '0');
+    RETURN v_prefijo || lpad((v_ultimo + 1)::text, 4, '0');
 END;
 $$;

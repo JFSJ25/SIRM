@@ -11,21 +11,19 @@ DECLARE
     v_anterior jsonb;
     v_nuevo    jsonb;
 BEGIN
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+
     IF v_rol = 'cliente' THEN
         RAISE EXCEPTION 'Solo el personal puede reasignar la mesa.' USING DETAIL = 'RN-16';
     END IF;
 
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
         RAISE EXCEPTION 'Solo se puede reasignar una reserva pendiente o confirmada.' USING DETAIL = 'RN-15';
     END IF;
 
     v_anterior := fn_reserva_json(v_reserva.id);
-    IF v_reserva.mesa_id = p_mesa_id THEN
-        RETURN v_anterior::json;
-    END IF;
-
     SELECT m.* INTO v_mesa FROM mesas m WHERE m.id = p_mesa_id;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Mesa no encontrada.' USING DETAIL = 'NO_ENCONTRADA';
@@ -37,8 +35,6 @@ BEGIN
     IF v_mesa.zona_id <> v_reserva.zona_preferida_id THEN
         RAISE EXCEPTION 'La mesa % no está en la zona que eligió el cliente.', v_mesa.numero USING DETAIL = 'RN-22';
     END IF;
-
-    PERFORM fn_bloquear_fecha(v_reserva.fecha);
 
     IF NOT EXISTS (
         SELECT 1 FROM fn_mesas_libres(v_reserva.fecha, v_reserva.hora_inicio, v_reserva.hora_fin,

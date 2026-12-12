@@ -4,7 +4,6 @@ SET client_encoding = 'UTF8';
 DROP FUNCTION IF EXISTS fn_validar_cliente_reserva(bigint, integer);
 
 -- >>> schema.sql
--- Bloquea la fila del cliente: dos solicitudes simultáneas del mismo cliente se atienden una tras otra.
 -- El límite cuenta solo las reservas activas que todavía no terminaron.
 CREATE OR REPLACE FUNCTION fn_validar_cliente_reserva(
     p_usuario_id bigint, p_fecha date, p_hora_inicio time, p_hora_fin time,
@@ -17,8 +16,7 @@ DECLARE
 BEGIN
     SELECT u.* INTO v_cliente
     FROM usuarios u
-    WHERE u.id = p_usuario_id AND u.rol = 'cliente' AND u.estado = 'activo'
-    FOR NO KEY UPDATE;
+    WHERE u.id = p_usuario_id AND u.rol = 'cliente' AND u.estado = 'activo';
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'La cuenta del cliente no existe o está inactiva.' USING DETAIL = 'RN-16';

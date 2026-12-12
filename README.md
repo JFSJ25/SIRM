@@ -14,20 +14,16 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 Node.js 24 y PostgreSQL 14 o superior.
 
 ## Base de datos
-1. En `backend/schemas`, ejecuta `npm install`.
-2. Copia `.env.example` como `.env` y completa los valores. Usa el usuario `postgres`, la base `sirm` y, para las pruebas, `sirm_pruebas`.
-3. Crea la base y carga el esquema y los datos de prueba:
+En pgAdmin:
+1. Crea una base vacía llamada `sirm`.
+2. Abre el Query Tool de esa base y ejecuta `backend/schemas/schema.sql`.
+3. Ejecuta `backend/schemas/datos_prueba.sql`. Las cuentas de prueba están al inicio del archivo.
 
-   ```
-   node bd.js psql -d postgres -c "CREATE DATABASE sirm"
-   node bd.js psql -v ON_ERROR_STOP=1 -f schema.sql
-   node bd.js psql -v ON_ERROR_STOP=1 -f datos_prueba.sql
-   ```
+`schema.sql` crea el usuario `sirm_app` sin contraseña si no existe. Asígnale una para que las APIs puedan conectarse.
 
-   `schema.sql` crea el usuario `sirm_app` sin contraseña si no existe. Asígnale una para que las APIs puedan conectarse.
-4. Ejecuta las pruebas con `npm test`. Borran y recrean `sirm_pruebas`; nunca tocan `sirm`.
-
-Las cuentas de prueba están al inicio de `datos_prueba.sql`.
+### Pruebas
+1. En `backend/schemas`, copia `.env.example` como `.env` y completa los valores. Usa el usuario `postgres` y `sirm_pruebas` como base de pruebas.
+2. Ejecuta `npm install` y `npm test`. Borran y recrean `sirm_pruebas`; nunca tocan `sirm`.
 
 ## Frontend web
 En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).

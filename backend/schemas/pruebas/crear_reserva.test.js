@@ -7,8 +7,8 @@ import {
 
 let base
 before(async () => { base = await crearBase() })
-after(() => base.cerrar())
-const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base.pool, prueba))
+after(() => base.end())
+const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base, prueba))
 
 caso('CP-01: confirmada, con la menor mesa suficiente y código único', async (bd) => {
   const a = await reservar(bd, await crearUsuario(bd), JUEVES, '13:00', 4)
@@ -46,7 +46,7 @@ caso('CP-03: solapamiento parcial con la única mesa apta', async (bd) => {
   await reservar(bd, await crearUsuario(bd), JUEVES, '18:00', 8)
   const otro = await crearUsuario(bd)
   await rechaza(bd, 'RN-01', /No hay mesas/, () => reservar(bd, otro, JUEVES, '19:00', 8))
-  assert.deepEqual((await horarios(bd, JUEVES, 8)).horas.filter((h) => h >= '18:00'), ['20:00'])
+  assert.deepEqual((await horarios(bd, JUEVES, 8)).filter((h) => h >= '18:00'), ['20:00'])
   // Contigua: empieza cuando termina la otra
   await reservar(bd, otro, JUEVES, '20:00', 8)
 })
@@ -54,7 +54,7 @@ caso('CP-03: solapamiento parcial con la única mesa apta', async (bd) => {
 caso('CP-04: 11 personas se rechaza con el máximo, por cualquier canal', async (bd) => {
   const cliente = await crearUsuario(bd)
   const personal = await crearUsuario(bd, 'personal')
-  assert.match((await horarios(bd, JUEVES, 11)).mensaje, /máximo es de 10 personas.*contacta al restaurante/)
+  await rechaza(bd, 'RN-10', /máximo es de 10 personas.*contacta al restaurante/, () => horarios(bd, JUEVES, 11))
   await rechaza(bd, 'RN-10', /máximo es de 10/, () => reservar(bd, cliente, JUEVES, '13:00', 11))
   await rechaza(bd, 'RN-10', /máximo es de 10/, () => reservarPersonal(bd, personal, JUEVES, '13:00', 11))
 })
@@ -92,11 +92,9 @@ caso('RN-25: el cliente no tiene dos reservas solapadas', async (bd) => {
   await rechaza(bd, 'RN-25', /otra reserva activa/, () => reservar(bd, cliente, JUEVES, '19:00', 2))
 })
 
-caso('RN-16, RN-22 y RN-23: cuenta inactiva, zona inexistente y observaciones largas', async (bd) => {
+caso('RN-16 y RN-23: cuenta inactiva y observaciones largas', async (bd) => {
   const cliente = await crearUsuario(bd)
   await rechaza(bd, 'RN-23', /máximo de 200/, () => reservar(bd, cliente, JUEVES, '13:00', 2, null, 'x'.repeat(201)))
-  await rechaza(bd, 'RN-22', /zona indicada no existe/, () => horarios(bd, JUEVES, 2, 99))
-  await rechaza(bd, 'RN-22', /zona indicada no existe/, () => reservar(bd, cliente, JUEVES, '13:00', 2, 99))
   await bd.query("UPDATE usuarios SET estado = 'inactivo' WHERE id = $1", [cliente])
   await rechaza(bd, 'RN-16', /inactiva/, () => reservar(bd, cliente, JUEVES, '13:00', 2))
 })
@@ -119,16 +117,9 @@ caso('RN-12: una reserva completada ocupa la mesa hasta su fin; la inasistencia 
   const { codigo } = await reservar(bd, await crearUsuario(bd), MIERCOLES, '18:00', 8)
   await fijarHora(bd, '2027-03-10 16:30')
   await cambiarEstado(bd, personal, codigo, 'completada')
-  assert.ok(!(await horarios(bd, MIERCOLES, 8)).horas.includes('19:00'))
+  assert.ok(!(await horarios(bd, MIERCOLES, 8)).includes('19:00'))
   await fijarHora(bd, '2027-03-10 18:20')
   await cambiarEstado(bd, personal, codigo, 'no_asistio')
   await fijarHora(bd, '2027-03-10 16:30')
-  assert.ok((await horarios(bd, MIERCOLES, 8)).horas.includes('19:00'))
-})
-
-caso('BD-04: el contador sigue después de 9999 sin repetir', async (bd) => {
-  const { codigo } = await reservar(bd, await crearUsuario(bd), JUEVES, '13:00', 2)
-  await bd.query("UPDATE reservas SET codigo = 'RES-20270311-9999' WHERE codigo = $1", [codigo])
-  assert.equal((await reservar(bd, await crearUsuario(bd), JUEVES, '13:00', 2)).codigo, 'RES-20270311-10000')
-  assert.equal((await reservar(bd, await crearUsuario(bd), JUEVES, '13:00', 2)).codigo, 'RES-20270311-10001')
+  assert.ok((await horarios(bd, MIERCOLES, 8)).includes('19:00'))
 })

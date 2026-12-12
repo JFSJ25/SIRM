@@ -6,14 +6,6 @@ SET client_encoding = 'UTF8';
 
 BEGIN;
 
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM usuarios) THEN
-        RAISE EXCEPTION 'La base ya tiene usuarios: datos_prueba.sql solo se aplica en una base sin datos.';
-    END IF;
-END;
-$$;
-
 INSERT INTO usuarios (nombre, correo, telefono, contrasena_hash, rol)
 SELECT d.nombre, d.correo, d.telefono, '$2b$10$jIh1uIurKgaVOoKHOhtZhO8si4dpjzVyAmhQOtDPBlN9hH9jjCROa', d.rol
 FROM (VALUES
@@ -37,112 +29,72 @@ FROM (VALUES
     ('Olga Suárez',      'cliente15@sirm.test', '0991000015', 'cliente')
 ) AS d (nombre, correo, telefono, rol);
 
--- Historial: se inserta directamente porque las rutinas no aceptan fechas pasadas
+-- Historial: 3 reservas por día de las últimas 4 semanas y de hoy.
+-- Se insertan directamente porque las rutinas no aceptan fechas pasadas.
 DO $$
 DECLARE
-    v_hoy      date := fn_ahora_local()::date;
-    v_zona     text := fn_config('zona_horaria') #>> '{}';
-    v_personal bigint := (SELECT id FROM usuarios WHERE correo = 'personal1@sirm.test');
-    v_horas    time[] := ARRAY['12:30', '13:00', '14:30', '18:30', '19:00', '20:00']::time[];
-    v_grupos   integer[] := ARRAY[2, 4, 3, 6, 2, 8, 5, 4, 1, 2, 7];
-    v_estados  text[] := ARRAY['completada', 'completada', 'completada', 'cancelada', 'completada', 'no_asistio', 'completada'];
-    v_fecha    date;
-    v_hora     time;
-    v_fin      time;
-    v_personas integer;
-    v_estado   text;
-    v_cliente  usuarios%ROWTYPE;
-    v_mesa     bigint;
-    v_id       bigint;
-    v_creada   timestamptz;
-    n          integer := 0;
-    v_faltas   integer := 0;
+    v_hoy     date := fn_ahora_local()::date;
+    v_fecha   date;
+    v_cliente usuarios%ROWTYPE;
+    v_id      bigint;
+    v_estados text[] := ARRAY['completada', 'completada', 'cancelada', 'completada', 'completada', 'no_asistio', 'completada'];
+    v_estado  text;
+    -- Tres horarios con mesas distintas: nunca se solapan
+    v_horas   time[]    := ARRAY['13:00', '18:30', '20:00'];
+    v_mesas   integer[] := ARRAY[7, 1, 15];
+    v_grupos  integer[] := ARRAY[4, 2, 5];
+    n         integer := 0;
 BEGIN
-    FOR v_fecha IN
-        SELECT g::date FROM generate_series(v_hoy - 28, v_hoy - 1, interval '1 day') g
-        JOIN horarios_atencion h ON h.dia_semana = extract(dow FROM g) AND h.hora_apertura IS NOT NULL
-        ORDER BY 1
-    LOOP
+    FOR v_fecha IN SELECT generate_series(v_hoy - 28, v_hoy, interval '1 day')::date LOOP
+        CONTINUE WHEN extract(dow FROM v_fecha) = 1;   -- lunes cerrado
+
         FOR i IN 1..3 LOOP
             n := n + 1;
-            v_hora := v_horas[1 + (n * 2 + i) % 6];
-            v_personas := v_grupos[1 + n % 11];
-            v_estado := v_estados[1 + n % 7];
-            v_fin := v_hora + fn_duracion_reserva(v_personas);
-            v_cliente := NULL;
+            v_estado := CASE WHEN v_fecha = v_hoy THEN 'confirmada' ELSE v_estados[1 + n % 7] END;
+            SELECT * INTO v_cliente FROM usuarios
+            WHERE correo = 'cliente' || lpad((1 + n % 14)::text, 2, '0') || '@sirm.test';
 
-            -- Una de cada cinco es telefónica, de un cliente sin cuenta
-            IF n % 5 <> 0 THEN
-                SELECT u.* INTO v_cliente FROM usuarios u
-                WHERE u.correo = format('cliente%s@sirm.test', lpad((1 + n % 14)::text, 2, '0'));
-            END IF;
-            IF i = 1 AND v_faltas < 3 THEN
-                SELECT u.* INTO v_cliente FROM usuarios u WHERE u.correo = 'cliente15@sirm.test';
-                v_estado := 'no_asistio';
-                v_faltas := v_faltas + 1;
-            END IF;
-
-            SELECT l.mesa_id INTO v_mesa FROM fn_mesas_libres(v_fecha, v_hora, v_fin, v_personas) l
-            ORDER BY l.capacidad, l.numero LIMIT 1;
-            CONTINUE WHEN v_mesa IS NULL;
-
-            v_creada := (v_fecha - 3 + v_hora) AT TIME ZONE v_zona;
-            INSERT INTO reservas (codigo, usuario_id, nombre_contacto, telefono_contacto, mesa_id, fecha, hora_inicio,
-                                  hora_fin, numero_personas, estado, origen, creada_en, actualizada_en)
-            VALUES (fn_generar_codigo_reserva(v_fecha), v_cliente.id,
-                    coalesce(v_cliente.nombre, 'Cliente telefónico ' || n),
-                    coalesce(v_cliente.telefono, '0987' || lpad(n::text, 6, '0')),
-                    v_mesa, v_fecha, v_hora, v_fin, v_personas, v_estado,
-                    CASE WHEN v_cliente.id IS NULL THEN 'telefono' ELSE 'cliente' END, v_creada, v_creada)
+            INSERT INTO reservas (codigo, usuario_id, nombre_contacto, telefono_contacto, mesa_id, fecha,
+                                  hora_inicio, hora_fin, numero_personas, estado, origen)
+            SELECT fn_generar_codigo_reserva(v_fecha), v_cliente.id, v_cliente.nombre, v_cliente.telefono, m.id, v_fecha,
+                   v_horas[i], v_horas[i] + interval '90 minutes', v_grupos[i], v_estado, 'cliente'
+            FROM mesas m WHERE m.numero = v_mesas[i]
             RETURNING id INTO v_id;
 
-            INSERT INTO auditoria (reserva_id, usuario_id, accion, valor_anterior, valor_nuevo, fecha_hora) VALUES
-                (v_id, coalesce(v_cliente.id, v_personal), 'reserva_creada', NULL,
-                 jsonb_build_object('estado', 'confirmada'), v_creada),
-                (v_id, v_personal,
-                 CASE WHEN v_estado = 'cancelada' THEN 'reserva_cancelada' ELSE 'estado_reserva_actualizado' END,
-                 jsonb_build_object('estado', 'confirmada'),
-                 jsonb_strip_nulls(jsonb_build_object('estado', v_estado,
-                     'motivo', CASE WHEN v_estado = 'cancelada' THEN 'El cliente llamó para cancelar' END)),
-                 CASE WHEN v_estado = 'cancelada' THEN v_creada + interval '1 day'
-                      ELSE (v_fecha + v_hora + interval '20 minutes') AT TIME ZONE v_zona END);
+            INSERT INTO auditoria (reserva_id, usuario_id, accion, valor_nuevo)
+            VALUES (v_id, v_cliente.id, 'reserva_creada', jsonb_build_object('estado', v_estado));
         END LOOP;
     END LOOP;
 END;
 $$;
 
--- Próximas: se crean con las mismas rutinas que usan las APIs. Dos por cliente como máximo
+-- cliente15 recibe 3 inasistencias del historial
+UPDATE reservas r
+SET usuario_id = u.id, nombre_contacto = u.nombre, telefono_contacto = u.telefono
+FROM usuarios u
+WHERE u.correo = 'cliente15@sirm.test'
+  AND r.id IN (SELECT id FROM reservas WHERE estado = 'no_asistio' ORDER BY id LIMIT 3);
+
+-- Próximas: 2 por día durante dos semanas, con las mismas rutinas que usan las APIs.
+-- Una de cada cuatro la registra el personal, para un cliente sin cuenta.
 DO $$
 DECLARE
-    v_hoy      date := fn_ahora_local()::date;
-    v_personal bigint := (SELECT id FROM usuarios WHERE correo = 'personal2@sirm.test');
-    v_grupos   integer[] := ARRAY[2, 4, 6, 3, 8, 2, 5];
-    v_cliente  bigint;
+    v_personal bigint := (SELECT id FROM usuarios WHERE correo = 'personal1@sirm.test');
     v_fecha    date;
     v_hora     time;
-    v_personas integer;
-    v_libres   json;
-    v_reserva  json;
 BEGIN
-    FOR n IN 0..27 LOOP
-        v_fecha := v_hoy + n / 2;
-        v_personas := v_grupos[1 + n % 7];
-        v_libres := fn_horarios_disponibles(v_fecha, v_personas) -> 'horarios';
-        CONTINUE WHEN json_array_length(v_libres) = 0;
-        v_hora := (v_libres -> ((n * 5) % json_array_length(v_libres)) ->> 'hora')::time;
+    FOR n IN 1..26 LOOP
+        v_fecha := fn_ahora_local()::date + (n + 1) / 2;
+        CONTINUE WHEN extract(dow FROM v_fecha) = 1;
+        v_hora := CASE WHEN n % 2 = 0 THEN '13:00' ELSE '19:00' END;
 
-        IF n % 4 = 3 THEN
-            v_reserva := sp_crear_reserva_personal(v_personal, NULL, 'Cliente sin cuenta ' || n,
-                '0986' || lpad(n::text, 6, '0'), v_fecha, v_hora, v_personas, NULL, NULL,
-                CASE WHEN n % 8 = 3 THEN 'telefono' ELSE 'presencial' END);
-            IF n % 8 = 7 THEN
-                PERFORM sp_actualizar_estado_reserva(v_personal, v_reserva ->> 'codigo', 'confirmada');
-            END IF;
+        IF n % 4 = 0 THEN
+            PERFORM sp_crear_reserva_personal(v_personal, NULL, 'Cliente telefónico ' || n, '0987654321',
+                                              v_fecha, v_hora, 3);
         ELSE
-            SELECT u.id INTO v_cliente FROM usuarios u
-            WHERE u.correo = format('cliente%s@sirm.test', lpad((1 + n % 14)::text, 2, '0'));
-            PERFORM sp_crear_reserva_cliente(v_cliente, v_fecha, v_hora, v_personas, NULL,
-                CASE WHEN n % 6 = 0 THEN 'Celebración de cumpleaños' END);
+            PERFORM sp_crear_reserva_cliente(
+                (SELECT id FROM usuarios WHERE correo = 'cliente' || lpad((1 + n % 14)::text, 2, '0') || '@sirm.test'),
+                v_fecha, v_hora, 1 + n % 6);
         END IF;
     END LOOP;
 END;

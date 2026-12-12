@@ -7,8 +7,8 @@ import {
 
 let base
 before(async () => { base = await crearBase() })
-after(() => base.cerrar())
-const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base.pool, prueba))
+after(() => base.end())
+const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base, prueba))
 
 caso('CP-19: "No asistió" a los 10 min se rechaza y a los 16 se acepta', async (bd) => {
   const personal = await crearUsuario(bd, 'personal')
@@ -26,16 +26,16 @@ caso('7.1: transiciones y correcciones permitidas y prohibidas', async (bd) => {
   const { codigo } = await reservarPersonal(bd, personal, MIERCOLES, '13:00', 2)
   const pasar = (estado, motivo) => cambiarEstado(bd, personal, codigo, estado, motivo)
 
-  await rechaza(bd, 'RN-15', /no puede pasar/, () => pasar('completada'))
-  await rechaza(bd, 'RN-15', /no puede pasar/, () => pasar('inventado'))
-  await rechaza(bd, 'RN-15', /no puede pasar/, () => pasar(null))
+  await rechaza(bd, 'RN-15', /no puede pasar a ese estado/, () => pasar('completada'))
+  await rechaza(bd, 'RN-15', /no puede pasar a ese estado/, () => pasar('inventado'))
+  await rechaza(bd, 'RN-15', /no puede pasar a ese estado/, () => pasar(null))
   await pasar('confirmada')
   await pasar('completada')
   await pasar('confirmada')
   await rechaza(bd, 'RN-09', /motivo/, () => pasar('cancelada'))
   await pasar('cancelada', 'El cliente llamó')
   for (const estado of ['pendiente', 'confirmada', 'completada', 'no_asistio']) {
-    await rechaza(bd, 'RN-15', /no puede pasar/, () => pasar(estado))
+    await rechaza(bd, 'RN-15', /no puede pasar a ese estado/, () => pasar(estado))
   }
 })
 

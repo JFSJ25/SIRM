@@ -2,16 +2,15 @@
 SET client_encoding = 'UTF8';
 
 -- >>> schema.sql
--- Busca la reserva y bloquea su fila. Para un cliente, la de otra persona "no existe" (RN-16).
-CREATE OR REPLACE FUNCTION fn_bloquear_reserva(p_codigo text, p_actor_id bigint, p_rol text) RETURNS reservas
+-- Busca la reserva por su código. Para un cliente, la de otra persona "no existe" (RN-16).
+CREATE OR REPLACE FUNCTION fn_buscar_reserva(p_codigo text, p_actor_id bigint, p_rol text) RETURNS reservas
 LANGUAGE plpgsql AS $$
 DECLARE
     v_reserva reservas%ROWTYPE;
 BEGIN
     SELECT r.* INTO v_reserva
     FROM reservas r
-    WHERE r.codigo = p_codigo AND (p_rol <> 'cliente' OR r.usuario_id = p_actor_id)
-    FOR UPDATE;
+    WHERE r.codigo = p_codigo AND (p_rol <> 'cliente' OR r.usuario_id = p_actor_id);
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Reserva no encontrada.' USING DETAIL = 'NO_ENCONTRADA';
@@ -49,7 +48,8 @@ DECLARE
     v_anterior    jsonb;
     v_nuevo       jsonb;
 BEGIN
-    v_reserva := fn_bloquear_reserva(p_codigo, p_actor_id, v_rol);
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+    v_reserva := fn_buscar_reserva(p_codigo, p_actor_id, v_rol);
 
     IF v_reserva.estado NOT IN ('pendiente', 'confirmada') THEN
         RAISE EXCEPTION 'Solo se puede modificar una reserva pendiente o confirmada.' USING DETAIL = 'RN-15';
@@ -59,37 +59,28 @@ BEGIN
     ELSIF v_reserva.fecha + v_reserva.hora_fin <= fn_ahora_local() THEN
         RAISE EXCEPTION 'No se puede modificar una reserva que ya terminó.' USING DETAIL = 'RN-05';
     END IF;
-    IF p_hora IS NULL THEN
-        RAISE EXCEPTION 'Indica la hora de la reserva.' USING DETAIL = 'RN-03';
+    IF p_fecha IS NULL OR p_hora IS NULL THEN
+        RAISE EXCEPTION 'Indica la fecha y la hora de la reserva.' USING DETAIL = 'RN-03';
     END IF;
 
     v_anterior := fn_reserva_json(v_reserva.id);
     v_mismo_turno := p_fecha = v_reserva.fecha AND p_hora = v_reserva.hora_inicio;
 
-    IF v_mismo_turno AND p_personas = v_reserva.numero_personas
-       AND p_zona_id IS NOT DISTINCT FROM v_reserva.zona_preferida_id THEN
-        RETURN v_anterior::json;
-    END IF;
-
     -- Sin cambio de fecha ni hora no se exige anticipación (RN-09)
-    SELECT * INTO v_motivo FROM fn_motivo_no_reservable(p_fecha, p_hora, p_personas, NOT coalesce(v_mismo_turno, false));
+    SELECT * INTO v_motivo FROM fn_motivo_no_reservable(p_fecha, p_hora, p_personas, NOT v_mismo_turno);
     IF FOUND THEN
         RAISE EXCEPTION '%', v_motivo.mensaje USING DETAIL = v_motivo.codigo;
     END IF;
 
-    PERFORM fn_validar_zona(p_zona_id);
     v_hora_fin := p_hora + fn_duracion_reserva(p_personas);
 
     IF v_reserva.usuario_id IS NOT NULL THEN
         PERFORM fn_validar_cliente_reserva(v_reserva.usuario_id, p_fecha, p_hora, v_hora_fin, v_reserva.id);
     END IF;
 
-    PERFORM fn_bloquear_fecha(p_fecha);
-
-    -- A igual capacidad conserva la mesa que ya tenía
     SELECT l.mesa_id INTO v_mesa_id
     FROM fn_mesas_libres(p_fecha, p_hora, v_hora_fin, p_personas, p_zona_id, v_reserva.id) l
-    ORDER BY l.capacidad, (l.mesa_id = v_reserva.mesa_id) DESC, l.numero
+    ORDER BY l.capacidad, l.numero
     LIMIT 1;
 
     IF v_mesa_id IS NULL THEN
