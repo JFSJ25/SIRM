@@ -23,6 +23,14 @@ export function statusLabel(status: ReservationStatus): string {
   return labels[status];
 }
 
+// Hoy como "2026-12-15", el formato de los campos de fecha
+export function todayInputValue(): string {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${today.getFullYear()}-${month}-${day}`;
+}
+
 // Fecha y hora de la API (UTC) en la hora del navegador
 export function formatDateTime(value: string): string {
   return new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeStyle: 'short' }).format(

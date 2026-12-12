@@ -44,7 +44,12 @@ export class SignInPage {
   }
 }
 
-const customerRoutes = ['/reservar', '/mis-reservas', '/perfil', '/notificaciones'];
+// Páginas a las que cada rol puede volver después de ingresar
+const allowedRoutes: Record<UserRole, string[]> = {
+  cliente: ['/reservar', '/mis-reservas', '/perfil', '/notificaciones'],
+  personal: ['/personal'],
+  administrador: ['/admin', '/personal'],
+};
 
 export function getPostLoginUrl(role: UserRole, returnUrl: string | null): string {
   const path = returnUrl?.split(/[?#]/, 1)[0];
@@ -56,15 +61,12 @@ export function getPostLoginUrl(role: UserRole, returnUrl: string | null): strin
 
   if (returnUrl && path && isInternalPath) {
     if (path === '/') return returnUrl;
-    if (role === 'administrador' && isRouteWithin(path, '/admin')) return returnUrl;
-    if (role === 'cliente' && customerRoutes.some((route) => isRouteWithin(path, route))) {
-      return returnUrl;
-    }
+    if (allowedRoutes[role].some((route) => isRouteWithin(path, route))) return returnUrl;
   }
 
   if (role === 'administrador') return '/admin';
-  if (role === 'cliente') return '/mis-reservas';
-  return '/';
+  if (role === 'personal') return '/personal';
+  return '/mis-reservas';
 }
 
 function isRouteWithin(path: string, route: string): boolean {

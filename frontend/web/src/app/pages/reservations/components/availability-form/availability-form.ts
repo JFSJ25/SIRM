@@ -5,6 +5,7 @@ import {
   Reservation,
 } from '../../../../core/reservations/reservation.models';
 import { ReservationsService } from '../../../../core/reservations/reservations.service';
+import { todayInputValue } from '../../../../shared/format';
 import { ReservationCriteria, SelectedSlot } from '../../reservation.models';
 import { TimeSlotList } from '../time-slot-list/time-slot-list';
 
@@ -23,7 +24,7 @@ export class AvailabilityForm implements OnInit {
   readonly current = input<Reservation | null>(null);
   readonly slotSelected = output<SelectedSlot>();
 
-  protected readonly minimumDate = this.toDateInputValue(new Date());
+  protected readonly minimumDate = todayInputValue();
   protected readonly date = signal(this.minimumDate);
   protected readonly partySize = signal(2);
   protected readonly zone = signal('');
@@ -94,12 +95,5 @@ export class AvailabilityForm implements OnInit {
     this.message.set('');
     this.times.set([]);
     this.otherZone.set(null);
-  }
-
-  private toDateInputValue(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
   }
 }

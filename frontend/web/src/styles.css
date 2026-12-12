@@ -51,6 +51,20 @@
   font-family: 'Playfair Display', Georgia, serif;
 }
 
+/* En tablet y móvil, controles fáciles de tocar (RNF-14) */
+@media (pointer: coarse) {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn,
+  .form-control,
+  .form-select {
+    min-height: 44px;
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }
