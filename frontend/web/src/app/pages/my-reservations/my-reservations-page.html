@@ -1,6 +1,23 @@
-<section class="container py-5">
-  <h1 class="page-title">Mis reservas</h1>
-  <p class="text-secondary">Consulta tus próximas visitas y las que ya disfrutaste.</p>
+<section class="page">
+  <header class="page-head">
+    <h1 class="page-title mb-0">Mis reservas</h1>
+    <div class="segmented">
+      <button
+        type="button"
+        [attr.aria-pressed]="activeTab() === 'upcoming'"
+        (click)="selectTab('upcoming')"
+      >
+        Próximas
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="activeTab() === 'history'"
+        (click)="selectTab('history')"
+      >
+        Historial
+      </button>
+    </div>
+  </header>
 
   @if (error()) {
     <p class="alert alert-danger" role="alert">{{ error() }}</p>
@@ -9,60 +26,47 @@
     <p class="alert alert-success" role="status">{{ notice() }}</p>
   }
 
-  <ul class="nav nav-tabs mb-3">
-    <li class="nav-item">
-      <button
-        class="nav-link"
-        type="button"
-        [class.active]="activeTab() === 'upcoming'"
-        [attr.aria-pressed]="activeTab() === 'upcoming'"
-        (click)="selectTab('upcoming')"
-      >
-        Próximas
-      </button>
-    </li>
-    <li class="nav-item">
-      <button
-        class="nav-link"
-        type="button"
-        [class.active]="activeTab() === 'history'"
-        [attr.aria-pressed]="activeTab() === 'history'"
-        (click)="selectTab('history')"
-      >
-        Historial
-      </button>
-    </li>
-  </ul>
-
   @for (reservation of visibleReservations(); track reservation.codigo) {
-    <article class="reservation-card mb-3 p-3 bg-white border">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <h2 class="page-title h5 mb-0">{{ formatDate(reservation.fecha) }}</h2>
-        <span class="badge text-bg-light border">{{ statusLabel(reservation.estado) }}</span>
+    @let date = dateParts(reservation.fecha);
+    <article class="reservation-card" [class.past]="!reservation.proxima">
+      <div class="date" aria-hidden="true">
+        {{ date.weekday }}<strong>{{ date.day }}</strong
+        >{{ date.month }}
       </div>
-      <p class="my-2">
-        {{ reservation.hora }} a {{ reservation.hora_fin }} ·
-        {{ formatPeople(reservation.personas) }} · Mesa {{ reservation.mesa }},
-        {{ reservation.zona }}
-      </p>
-      <p class="small text-secondary">Código {{ reservation.codigo }}</p>
-      <div class="d-flex flex-wrap gap-2">
+      <div class="info">
+        <h2>
+          <span class="visually-hidden">{{ formatDate(reservation.fecha) }},</span>
+          {{ reservation.hora }} a {{ reservation.hora_fin }}
+        </h2>
+        <p>
+          {{ formatPeople(reservation.personas) }} en la mesa {{ reservation.mesa }},
+          {{ reservation.zona }}
+        </p>
+        <p class="code">
+          <span class="badge" [class]="statusColors[reservation.estado]">{{
+            statusLabel(reservation.estado)
+          }}</span>
+          {{ reservation.codigo }}
+        </p>
+      </div>
+      <div class="actions">
         <a
-          class="btn btn-sm btn-outline-primary"
+          class="btn btn-outline-primary"
           [routerLink]="['/mis-reservas', reservation.codigo]"
-          >Ver detalle</a
+          [attr.aria-label]="'Ver la reserva ' + reservation.codigo"
+          >Ver</a
         >
         @if (reservation.proxima) {
           <a
-            class="btn btn-sm btn-outline-primary"
+            class="btn btn-outline-primary"
             [routerLink]="['/mis-reservas', reservation.codigo, 'modificar']"
             >Modificar</a
           >
           <button
-            class="cancel-button btn btn-sm btn-outline-danger"
+            class="cancel-button btn btn-outline-danger"
             type="button"
             [disabled]="cancellingCode() === reservation.codigo"
-            (click)="cancel(reservation.codigo)"
+            (click)="askCancel(reservation)"
           >
             {{ cancellingCode() === reservation.codigo ? 'Cancelando…' : 'Cancelar' }}
           </button>
@@ -73,10 +77,15 @@
     @if (loading()) {
       <p role="status">Cargando tus reservas…</p>
     } @else if (!error()) {
-      <div class="p-5 bg-white border text-center">
-        <p>No hay reservas en esta sección.</p>
-        <a class="btn btn-primary" routerLink="/reservar">Hacer una reserva</a>
+      <div class="empty">
+        @if (activeTab() === 'upcoming') {
+          <p>No tienes reservas próximas.</p>
+          <a class="btn btn-primary" routerLink="/reservar">Reservar mesa</a>
+        } @else {
+          <p class="mb-0">Aquí verás las reservas que ya pasaron o que cancelaste.</p>
+        }
       </div>
     }
   }
 </section>
+<app-confirm-dialog />

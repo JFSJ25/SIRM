@@ -1,19 +1,19 @@
-<section class="container py-5">
-  <h1 class="page-title">Recordatorio de tu reserva</h1>
+<section class="page">
+  <h1 class="page-title">{{ reservation() ? 'Gracias por responder' : '¿Nos acompañas?' }}</h1>
   @if (error()) {
-    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+    <p class="alert alert-danger mt-4" role="alert">{{ error() }}</p>
   }
 
   @if (reservation(); as reservation) {
-    <p class="alert alert-success" role="status">{{ notice() }}</p>
-    <div class="my-4 p-4 bg-white border">
-      <app-reservation-summary [reservation]="reservation" />
-    </div>
+    <p class="mb-4" role="status">{{ notice() }}</p>
+    <app-reservation-summary [reservation]="reservation" />
   } @else if (token) {
-    <p>¿Nos acompañas? Elige una opción para responder.</p>
-    <div class="d-flex flex-wrap gap-2 mb-4">
+    <p class="page-intro mb-4">
+      Tienes una reserva en Hermos Restobar. Cuéntanos si vienes para tener tu mesa lista.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
       <button
-        class="confirm-button btn btn-primary"
+        class="confirm-button btn btn-primary btn-lg"
         type="button"
         [disabled]="sending()"
         (click)="answer('confirmar')"
@@ -21,18 +21,19 @@
         Confirmar asistencia
       </button>
       <button
-        class="cancel-button btn btn-outline-danger"
+        class="cancel-button btn btn-outline-danger btn-lg"
         type="button"
         [disabled]="sending()"
-        (click)="answer('cancelar')"
+        (click)="askCancel()"
       >
         Cancelar reserva
       </button>
     </div>
   } @else {
-    <p class="alert alert-danger" role="alert">
+    <p class="alert alert-danger mt-4" role="alert">
       El enlace está incompleto. Ábrelo desde el correo del recordatorio.
     </p>
   }
-  <a routerLink="/">← Ir al inicio</a>
+  <p class="mt-4 mb-0"><a class="back-link" routerLink="/">Ir al inicio</a></p>
 </section>
+<app-confirm-dialog />

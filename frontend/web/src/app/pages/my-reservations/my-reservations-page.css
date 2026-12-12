@@ -1,0 +1,65 @@
+.reservation-card {
+  margin-bottom: 0.875rem;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 1.5rem;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.date {
+  align-self: stretch;
+  padding: 1rem 0.5rem;
+  display: grid;
+  align-content: center;
+  background: var(--color-gold);
+  text-align: center;
+}
+.date strong {
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.past .date {
+  background: #dfe6e3;
+}
+.info {
+  padding-block: 1.125rem;
+}
+h2 {
+  margin-bottom: 0.125rem;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+.info p {
+  margin: 0;
+}
+.info .code {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+.code .badge {
+  margin-right: 0.5rem;
+}
+.actions {
+  padding-right: 1.5rem;
+  display: flex;
+  gap: 0.5rem;
+}
+@media (max-width: 767px) {
+  .reservation-card {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+  .actions {
+    grid-column: 1 / -1;
+    padding: 0.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

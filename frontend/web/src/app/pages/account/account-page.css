@@ -1,3 +1,33 @@
-.account-card {
-  max-width: 470px;
+.account {
+  min-height: calc(100vh - 76px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--color-surface);
+}
+.account-art {
+  display: grid;
+  place-items: center;
+  background: var(--color-gold);
+}
+app-table-mark {
+  width: min(70%, 420px);
+}
+.account-form {
+  width: 100%;
+  max-width: 520px;
+  padding: 3rem clamp(1.125rem, 4vw, 3.5rem);
+  align-self: center;
+}
+@media (max-width: 800px) {
+  .account {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-art {
+    display: none;
+  }
+  .account-form {
+    margin-inline: auto;
+    padding-block: 2rem 3rem;
+  }
 }

@@ -1,17 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthUser } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 // Datos de la cuenta, contraseña y eliminar cuenta (RF-05 a RF-07)
 @Component({
   selector: 'app-profile-page',
+  imports: [ConfirmDialog],
   templateUrl: './profile-page.html',
 })
 export class ProfilePage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly dialog = viewChild.required(ConfirmDialog);
   protected readonly user = signal<AuthUser | null>(null);
   protected readonly notice = signal('');
   protected readonly error = signal('');
@@ -61,8 +64,18 @@ export class ProfilePage {
     });
   }
 
-  protected deleteAccount(): void {
-    if (!confirm('¿Eliminar tu cuenta? No se puede deshacer.')) return;
+  protected askDelete(): void {
+    this.dialog().ask(
+      {
+        title: '¿Eliminar tu cuenta?',
+        text: 'Se borran tus datos personales. No se puede deshacer.',
+        action: 'Eliminar mi cuenta',
+      },
+      () => this.deleteAccount(),
+    );
+  }
+
+  private deleteAccount(): void {
     this.start();
     this.auth.deleteAccount().subscribe({
       next: () => void this.router.navigateByUrl('/'),

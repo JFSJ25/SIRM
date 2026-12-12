@@ -1,8 +1,8 @@
 <section class="confirmation">
-  <div class="alert alert-success" role="status">
-    <h2 class="page-title h4 mb-1">{{ title() }}</h2>
-    Te esperamos en Hermos Restobar.
+  <div class="mb-4" role="status">
+    <h1 class="page-title">{{ title() }}</h1>
+    <p class="page-intro">Te esperamos. Si cambian los planes, puedes modificarla o cancelarla.</p>
   </div>
   <app-reservation-summary [reservation]="reservation()" />
-  <a class="btn btn-primary mt-3" routerLink="/mis-reservas">Ver mis reservas</a>
+  <a class="btn btn-primary mt-4" routerLink="/mis-reservas">Ver mis reservas</a>
 </section>

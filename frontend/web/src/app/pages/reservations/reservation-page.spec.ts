@@ -52,7 +52,11 @@ describe('ReservationPage', () => {
   }
 
   function search(response: object, options = {}): string {
-    click('.search-form button');
+    click('.search-button');
+    return answer(response, options);
+  }
+
+  function answer(response: object, options = {}): string {
     const request = http.expectOne((req) => req.url === '/api/disponibilidad');
     request.flush(response, options);
     fixture.detectChanges();
@@ -105,13 +109,13 @@ describe('ReservationPage', () => {
   });
 
   it('suggests the other zone and changes it only when the customer picks one of its times', () => {
-    change('#zona', 'Interior');
+    click('#zona-interior');
     search({
       mensaje: 'No hay horarios disponibles',
       horarios: [],
       otra_zona: { zona: 'Terraza', horarios: [{ hora: '18:00' }] },
     });
-    expect((page.querySelector('#zona') as HTMLSelectElement).value).toBe('Interior');
+    expect((page.querySelector('#zona-interior') as HTMLInputElement).checked).toBe(true);
     expect(page.textContent).toContain('No hay horarios disponibles');
     expect(page.textContent).toContain('En Terraza sí hay horarios');
 
@@ -127,11 +131,14 @@ describe('ReservationPage', () => {
     );
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('El máximo es de 10');
 
+    // Después de la primera búsqueda, cambiar un dato vuelve a consultar
     change('#personas', '4');
-    search({ horarios: [{ hora: '19:00' }], otra_zona: null });
+    answer({ horarios: [{ hora: '19:00' }], otra_zona: null });
     click('.time-option');
     click('.back-button');
     expect((page.querySelector('#personas') as HTMLInputElement).value).toBe('4');
+    answer({ horarios: [{ hora: '19:00' }], otra_zona: null });
+    expect(times()).toEqual(['19:00']);
   });
 });
 

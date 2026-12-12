@@ -1,47 +1,11 @@
-.booking-card {
-  max-width: 930px;
-}
-.booking-steps {
-  margin-bottom: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-}
-.booking-steps > span:not(.step-line) {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-.booking-steps b {
-  width: 25px;
-  height: 25px;
+.review {
   display: grid;
-  place-items: center;
-  border: 1px solid #bec5bd;
-  border-radius: 50%;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
 }
-.booking-steps > .current {
-  font-weight: 700;
-}
-.booking-steps .current b,
-.booking-steps .complete b {
-  border-color: var(--color-forest);
-  background: var(--color-forest);
-  color: #fff;
-}
-.step-line {
-  width: 40px;
-  height: 1px;
-  background: #d8d9d2;
-}
-@media (max-width: 550px) {
-  .booking-steps {
-    gap: 7px;
-  }
-  .step-line {
-    width: 12px;
+@media (max-width: 767px) {
+  .review {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

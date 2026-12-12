@@ -1,65 +1,45 @@
 <form class="search-form" (submit)="search($event)">
-  <!-- Mientras consulta no se puede cambiar la búsqueda -->
-  <fieldset class="row g-3 align-items-end" [disabled]="loading()">
-    <div class="col-sm-6 col-lg-3">
-      <label class="form-label" for="fecha">Día</label>
-      <input
-        class="form-control"
-        id="fecha"
-        type="date"
-        [min]="minimumDate"
-        [value]="date()"
-        (change)="updateDate($event)"
-        required
-      />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <label class="form-label" for="personas">Personas</label>
-      <input
-        class="form-control"
-        id="personas"
-        type="number"
-        min="1"
-        step="1"
-        [value]="partySize()"
-        (change)="updatePartySize($event)"
-        required
-      />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <label class="form-label" for="zona">Zona</label>
-      <select class="form-select" id="zona" (change)="updateZone($event)">
-        <option value="" [selected]="zone() === ''">Sin preferencia</option>
-        <option value="Interior" [selected]="zone() === 'Interior'">Interior</option>
-        <option value="Terraza" [selected]="zone() === 'Terraza'">Terraza</option>
-      </select>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <button class="btn btn-primary w-100" type="submit">
-        {{ loading() ? 'Consultando…' : 'Ver horarios' }}
-      </button>
-    </div>
-  </fieldset>
+  <div class="fields">
+    <app-search-fields
+      [date]="date()"
+      [partySize]="partySize()"
+      [zone]="zone()"
+      (dateChange)="date.set($event); criteriaChanged()"
+      (partySizeChange)="partySize.set($event); criteriaChanged()"
+      (zoneChange)="zone.set($event); criteriaChanged()"
+    />
+    <app-table-mark class="lively" [people]="partySize()" [round]="zone() !== 'Interior'" />
+  </div>
+  @if (!searched()) {
+    <button class="search-button btn btn-primary btn-lg mt-4" type="submit">Ver horarios</button>
+  }
 </form>
 
-@if (error()) {
-  <p class="alert alert-danger mt-4 mb-0" role="alert">{{ error() }}</p>
-}
-@if (message()) {
-  <p class="alert alert-warning mt-4 mb-0" role="status">{{ message() }}</p>
-}
-@if (times().length > 0) {
-  <app-time-slot-list
-    title="Horarios para elegir"
-    [times]="times()"
-    (selected)="choose($event, zone())"
-  />
-}
-<!-- RF-11: se sugiere la otra zona; el cambio ocurre solo si el cliente elige una de sus horas -->
-@if (otherZone(); as other) {
-  <app-time-slot-list
-    [title]="'En ' + other.zona + ' sí hay horarios'"
-    [times]="toTimes(other.horarios)"
-    (selected)="choose($event, other.zona)"
-  />
+@if (searched()) {
+  <section class="results" aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="mb-0">Buscando horarios…</p>
+    }
+    @if (error()) {
+      <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p class="alert alert-warning">{{ message() }}</p>
+    }
+    @if (times().length > 0) {
+      <app-time-slot-list
+        title="Elige la hora"
+        [times]="times()"
+        (selected)="choose($event, zone())"
+      />
+    }
+    <!-- RF-11: se sugiere la otra zona; el cambio ocurre solo si el cliente elige una de sus horas -->
+    @if (otherZone(); as other) {
+      <app-time-slot-list
+        [title]="'En ' + other.zona + ' sí hay horarios'"
+        [times]="toTimes(other.horarios)"
+        (selected)="choose($event, other.zona)"
+      />
+    }
+  </section>
 }

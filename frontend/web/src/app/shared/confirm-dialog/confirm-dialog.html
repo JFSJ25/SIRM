@@ -1,0 +1,13 @@
+<!-- El navegador encierra el foco y cierra con Escape -->
+<dialog #dialog aria-labelledby="dialog-title">
+  @if (question(); as question) {
+    <h2 class="section-title" id="dialog-title">{{ question.title }}</h2>
+    <p>{{ question.text }}</p>
+    <div class="d-flex flex-wrap justify-content-end gap-2">
+      <button class="btn btn-outline-primary" type="button" (click)="close()">Volver</button>
+      <button class="accept-button btn btn-danger" type="button" (click)="accept()">
+        {{ question.action }}
+      </button>
+    </div>
+  }
+</dialog>

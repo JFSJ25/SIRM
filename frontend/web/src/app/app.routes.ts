@@ -74,6 +74,7 @@ export const routes: Routes = [
   {
     path: 'personal',
     canActivate: [staffGuard],
+    loadComponent: () => import('./pages/panel/panel-layout').then((page) => page.PanelLayout),
     children: [
       {
         path: '',
@@ -110,7 +111,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [adminGuard],
-    loadComponent: () => import('./pages/admin/admin-layout').then((page) => page.AdminLayout),
+    loadComponent: () => import('./pages/panel/panel-layout').then((page) => page.PanelLayout),
     children: [
       {
         path: '',

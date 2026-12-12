@@ -40,8 +40,8 @@ describe('EditReservationPage', () => {
       (page.querySelector(selector) as HTMLElement).click();
       fixture.detectChanges();
     };
+    // La página consulta sola los horarios de la reserva actual
     const search = (hours: string[]) => {
-      click('.search-form button');
       const request = http.expectOne((req) => req.url === '/api/disponibilidad');
       request.flush({ mensaje: '', horarios: hours.map((hora) => ({ hora })), otra_zona: null });
       fixture.detectChanges();
@@ -73,7 +73,7 @@ describe('EditReservationPage', () => {
 
   it('keeps the preferred zone', () => {
     const { page, search } = open({ ...reservation, zona_preferida_id: 2 });
-    expect((page.querySelector('#zona') as HTMLSelectElement).value).toBe('Terraza');
+    expect((page.querySelector('#zona-terraza') as HTMLInputElement).checked).toBe(true);
     expect(search([]).get('zona')).toBe('Terraza');
   });
 });

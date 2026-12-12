@@ -1,4 +1,5 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
+import type { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../../../core/api-error';
 import {
   AvailabilityResponse,
@@ -6,28 +7,32 @@ import {
 } from '../../../../core/reservations/reservation.models';
 import { ReservationsService } from '../../../../core/reservations/reservations.service';
 import { todayInputValue } from '../../../../shared/format';
+import { TableMark } from '../../../../shared/table-mark/table-mark';
 import { ReservationCriteria, SelectedSlot } from '../../reservation.models';
+import { SearchFields } from '../search-fields/search-fields';
 import { TimeSlotList } from '../time-slot-list/time-slot-list';
 
 // Busca horarios y avisa cuál eligió el cliente. Lo usan crear y modificar.
 @Component({
   selector: 'app-availability-form',
-  imports: [TimeSlotList],
+  imports: [SearchFields, TableMark, TimeSlotList],
   templateUrl: './availability-form.html',
+  styleUrl: './availability-form.css',
 })
 export class AvailabilityForm implements OnInit {
   private readonly reservations = inject(ReservationsService);
-  // Búsqueda con la que empieza el formulario
+  private request?: Subscription;
+  // Búsqueda con la que empieza el formulario: se consulta sola, sin pulsar el botón
   readonly initial = input<ReservationCriteria | null>(null);
   // Al modificar: la reserva actual. La API cuenta su mesa como ocupada, así que su
   // hora podría no aparecer; se agrega a las opciones si el día no cambia.
   readonly current = input<Reservation | null>(null);
   readonly slotSelected = output<SelectedSlot>();
 
-  protected readonly minimumDate = todayInputValue();
-  protected readonly date = signal(this.minimumDate);
+  protected readonly date = signal(todayInputValue());
   protected readonly partySize = signal(2);
   protected readonly zone = signal('');
+  protected readonly searched = signal(false);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly message = signal('');
@@ -40,39 +45,17 @@ export class AvailabilityForm implements OnInit {
     this.date.set(initial.date);
     this.partySize.set(initial.partySize);
     this.zone.set(initial.zone);
-  }
-
-  protected updateDate(event: Event): void {
-    this.date.set((event.target as HTMLInputElement).value);
-    this.clearResults();
-  }
-
-  protected updatePartySize(event: Event): void {
-    this.partySize.set((event.target as HTMLInputElement).valueAsNumber);
-    this.clearResults();
-  }
-
-  protected updateZone(event: Event): void {
-    this.zone.set((event.target as HTMLSelectElement).value);
-    this.clearResults();
+    this.load();
   }
 
   protected search(event: Event): void {
     event.preventDefault();
-    this.clearResults();
-    this.loading.set(true);
-    this.reservations.getAvailability(this.date(), this.partySize(), this.zone()).subscribe({
-      next: (result) => {
-        this.loading.set(false);
-        this.times.set(this.withCurrentTime(this.toTimes(result.horarios)));
-        this.otherZone.set(result.otra_zona);
-        if (result.horarios.length === 0) this.message.set(`${result.mensaje}.`);
-      },
-      error: (error: unknown) => {
-        this.loading.set(false);
-        this.error.set(apiErrorMessage(error));
-      },
-    });
+    this.load();
+  }
+
+  // Después de la primera búsqueda, cada cambio vuelve a consultar
+  protected criteriaChanged(): void {
+    if (this.searched()) this.load();
   }
 
   protected choose(time: string, zone: string): void {
@@ -89,11 +72,28 @@ export class AvailabilityForm implements OnInit {
     return [...times, current.hora].sort();
   }
 
-  // Los horarios mostrados solo valen para la búsqueda que los pidió
-  private clearResults(): void {
+  private load(): void {
+    // Si la consulta anterior no terminó, se descarta para que no reemplace a esta
+    this.request?.unsubscribe();
+    this.searched.set(true);
     this.error.set('');
     this.message.set('');
     this.times.set([]);
     this.otherZone.set(null);
+    this.loading.set(true);
+    this.request = this.reservations
+      .getAvailability(this.date(), this.partySize(), this.zone())
+      .subscribe({
+        next: (result) => {
+          this.loading.set(false);
+          this.times.set(this.withCurrentTime(this.toTimes(result.horarios)));
+          this.otherZone.set(result.otra_zona);
+          if (result.horarios.length === 0) this.message.set(`${result.mensaje}.`);
+        },
+        error: (error: unknown) => {
+          this.loading.set(false);
+          this.error.set(apiErrorMessage(error));
+        },
+      });
   }
 }

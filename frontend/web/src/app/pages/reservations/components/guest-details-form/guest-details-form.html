@@ -1,24 +1,20 @@
 <form class="details-form" (submit)="submit($event)">
   <p>
-    Reserva a nombre de <strong>{{ user()?.nombre }}</strong>, teléfono {{ user()?.telefono }}.
+    A nombre de <strong>{{ user()?.nombre }}</strong>, teléfono {{ user()?.telefono }}.
     <a routerLink="/perfil">Cambiar mis datos</a>
   </p>
-  <div class="mb-3">
-    <label class="form-label" for="observaciones">
-      Algo que debamos saber <span class="text-secondary">(opcional)</span>
-    </label>
-    <textarea
-      class="form-control"
-      id="observaciones"
-      rows="3"
-      maxlength="200"
-      [value]="notes()"
-      (input)="updateNotes($event)"
-      placeholder="Alergias, silla para niño u otra nota"
-    ></textarea>
-    <div class="form-text text-end">{{ notes().length }}/200</div>
-  </div>
-  <button class="btn btn-primary" type="submit" [disabled]="submitting()">
-    {{ submitting() ? 'Guardando reserva…' : 'Confirmar reserva' }}
+  <label class="form-label" for="observaciones">¿Algo que debamos saber? (opcional)</label>
+  <textarea
+    class="form-control"
+    id="observaciones"
+    rows="3"
+    maxlength="200"
+    [value]="notes()"
+    (input)="updateNotes($event)"
+    placeholder="Alergias, silla para niño u otra nota"
+  ></textarea>
+  <p class="form-text text-end mb-3">{{ notes().length }} de 200</p>
+  <button class="btn btn-primary btn-lg" type="submit" [disabled]="submitting()">
+    {{ submitting() ? 'Guardando…' : 'Confirmar reserva' }}
   </button>
 </form>

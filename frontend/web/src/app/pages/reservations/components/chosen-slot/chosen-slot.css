@@ -1,0 +1,29 @@
+.chosen-slot {
+  padding: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  border-radius: 16px;
+  background: var(--color-gold);
+}
+.chosen-slot > div {
+  flex: 1 1 180px;
+}
+app-table-mark {
+  width: 120px;
+}
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.time {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+p {
+  margin: 0;
+}

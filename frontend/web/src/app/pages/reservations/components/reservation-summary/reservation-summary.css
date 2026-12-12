@@ -1,0 +1,56 @@
+.ticket {
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.ticket-table {
+  padding: 1.5rem;
+  display: grid;
+  place-items: center;
+  background: var(--color-gold);
+}
+app-table-mark {
+  width: 100%;
+  max-width: 190px;
+}
+.summary {
+  margin: 0;
+  padding: 1.75rem clamp(1.125rem, 3vw, 2rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.125rem 1.5rem;
+}
+.when,
+.notes {
+  grid-column: 1 / -1;
+}
+.when strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+dt {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+dd {
+  margin: 0;
+  font-weight: 500;
+}
+@media (max-width: 575px) {
+  .ticket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  app-table-mark {
+    max-width: 130px;
+  }
+  .ticket-table {
+    padding: 1rem;
+  }
+}

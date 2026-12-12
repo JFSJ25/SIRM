@@ -1,0 +1,86 @@
+:host {
+  display: grid;
+  gap: 1.5rem;
+}
+.stepper {
+  width: fit-content;
+  display: flex;
+  border: 1px solid #8fa8a2;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+.stepper button {
+  width: 52px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+}
+.stepper button:hover:not(:disabled) {
+  background: var(--color-mangrove-soft);
+}
+.stepper button:disabled {
+  opacity: 0.35;
+}
+.stepper input {
+  width: 56px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.days button {
+  min-height: 62px;
+  padding: 0.375rem 0;
+  border: 1px solid #8fa8a2;
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: inherit;
+  line-height: 1.2;
+}
+.days button:hover {
+  background: var(--color-mangrove-soft);
+}
+.days button[aria-pressed='true'] {
+  border-color: var(--color-mangrove);
+  background: var(--color-mangrove);
+  color: #fff;
+}
+.days span {
+  display: block;
+  font-size: 0.875rem;
+}
+.days strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+.other-day {
+  margin-top: 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.other-day input {
+  width: 170px;
+}

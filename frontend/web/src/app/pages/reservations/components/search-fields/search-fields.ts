@@ -1,0 +1,41 @@
+import { Component, computed, input, model } from '@angular/core';
+import { dateParts, formatDate, todayInputValue } from '../../../../shared/format';
+
+// Personas, día y zona. Los usan el inicio y la búsqueda de horarios
+@Component({
+  selector: 'app-search-fields',
+  templateUrl: './search-fields.html',
+  styleUrl: './search-fields.css',
+})
+export class SearchFields {
+  readonly date = model.required<string>();
+  readonly partySize = model.required<number>();
+  readonly zone = model.required<string>();
+  // El inicio muestra las personas en el título, con sus propios botones
+  readonly showPeople = input(true);
+
+  protected readonly today = todayInputValue();
+  // Los próximos 7 días como botones; los demás, con el campo de fecha
+  protected readonly days = Array.from({ length: 7 }, (_, index) => {
+    const value = todayInputValue(index);
+    return { value, label: formatDate(value), ...dateParts(value) };
+  });
+  protected readonly zones = [
+    { value: '', id: 'zona-cualquiera', label: 'Sin preferencia' },
+    { value: 'Interior', id: 'zona-interior', label: 'Interior' },
+    { value: 'Terraza', id: 'zona-terraza', label: 'Terraza' },
+  ];
+  protected readonly dateLabel = computed(() => (this.date() ? formatDate(this.date()) : ''));
+
+  protected changePeople(difference: number): void {
+    this.partySize.update((people) => Math.max(1, (people || 0) + difference));
+  }
+
+  protected updateDate(event: Event): void {
+    this.date.set((event.target as HTMLInputElement).value);
+  }
+
+  protected updatePartySize(event: Event): void {
+    this.partySize.set((event.target as HTMLInputElement).valueAsNumber);
+  }
+}

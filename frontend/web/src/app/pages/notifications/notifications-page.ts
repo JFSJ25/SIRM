@@ -11,6 +11,7 @@ import { formatDateTime } from '../../shared/format';
   selector: 'app-notifications-page',
   imports: [RouterLink],
   templateUrl: './notifications-page.html',
+  styleUrl: './notifications-page.css',
 })
 export class NotificationsPage {
   private readonly service = inject(NotificationsService);

@@ -3,10 +3,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import type { UserRole } from '../../core/auth/auth.models';
+import { TableMark } from '../../shared/table-mark/table-mark';
 
 @Component({
   selector: 'app-sign-in-page',
-  imports: [RouterLink],
+  imports: [RouterLink, TableMark],
   templateUrl: './sign-in-page.html',
   styleUrl: './account-page.css',
 })
@@ -18,6 +19,9 @@ export class SignInPage {
   protected readonly error = signal('');
   // Lo agrega el interceptor cuando la API rechaza el token
   protected readonly expired = this.route.snapshot.queryParamMap.has('expired');
+  protected readonly fromReservation = this.route.snapshot.queryParamMap
+    .get('returnUrl')
+    ?.startsWith('/reservar');
 
   protected submit(event: Event): void {
     event.preventDefault();

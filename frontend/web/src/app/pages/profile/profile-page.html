@@ -1,5 +1,5 @@
-<section class="container py-5">
-  <h1 class="page-title">Mi perfil</h1>
+<section class="page">
+  <h1 class="page-title mb-4">Mi perfil</h1>
 
   @if (error()) {
     <p class="alert alert-danger" role="alert">{{ error() }}</p>
@@ -9,10 +9,10 @@
   }
 
   @if (user(); as user) {
-    <div class="row g-4 mt-0">
+    <div class="row g-4">
       <div class="col-lg-6">
-        <form class="profile-form h-100 p-4 bg-white border" (submit)="saveProfile($event)">
-          <h2 class="page-title h4">Mis datos</h2>
+        <form class="profile-form surface h-100" (submit)="saveProfile($event)">
+          <h2 class="section-title">Mis datos</h2>
           <div class="mb-3">
             <label class="form-label" for="correo">Correo electrónico</label>
             <input
@@ -56,8 +56,8 @@
       </div>
 
       <div class="col-lg-6">
-        <form class="password-form h-100 p-4 bg-white border" (submit)="changePassword($event)">
-          <h2 class="page-title h4">Cambiar contraseña</h2>
+        <form class="password-form surface h-100" (submit)="changePassword($event)">
+          <h2 class="section-title">Cambiar contraseña</h2>
           <div class="mb-3">
             <label class="form-label" for="actual">Contraseña actual</label>
             <input
@@ -101,9 +101,9 @@
       </div>
     </div>
 
-    <div class="mt-4 p-4 bg-white border">
-      <h2 class="page-title h4">Eliminar mi cuenta</h2>
-      <p>
+    <section class="mt-5">
+      <h2 class="section-title">Eliminar mi cuenta</h2>
+      <p class="page-intro mb-3">
         Cancela antes tus próximas reservas. Tus datos personales se borran y tu historial queda sin
         tu nombre.
       </p>
@@ -111,12 +111,13 @@
         class="delete-button btn btn-outline-danger"
         type="button"
         [disabled]="saving()"
-        (click)="deleteAccount()"
+        (click)="askDelete()"
       >
         Eliminar mi cuenta
       </button>
-    </div>
+    </section>
   } @else if (!error()) {
     <p role="status">Cargando tu perfil…</p>
   }
 </section>
+<app-confirm-dialog />

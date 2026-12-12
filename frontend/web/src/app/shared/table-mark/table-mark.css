@@ -1,0 +1,59 @@
+/* Los colores se cambian desde fuera con estas variables */
+:host {
+  display: block;
+}
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.top,
+.chair {
+  fill: var(--table-color, var(--color-mangrove));
+}
+.chair {
+  fill: var(--chair-color, var(--table-color, var(--color-mangrove)));
+}
+.plate {
+  fill: #fff;
+}
+.plate-rim {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1.5;
+}
+.cutlery {
+  stroke: var(--cutlery-color, #9fc4bc);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.center {
+  fill: var(--color-shrimp);
+}
+.label {
+  fill: var(--label-color, #fff);
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Con la clase "lively", las sillas se acomodan y cada puesto nuevo aparece */
+:host(.lively) .seat,
+:host(.lively) .top {
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1),
+    r 0.35s,
+    x 0.35s,
+    width 0.35s;
+}
+:host(.lively) .setting {
+  animation: lay 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes lay {
+  from {
+    transform: translateY(26px) scale(0.5);
+    opacity: 0;
+  }
+}

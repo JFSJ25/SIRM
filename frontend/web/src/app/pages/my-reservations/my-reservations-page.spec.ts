@@ -2,11 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { vi } from 'vitest';
+import { enableDialogs } from '../../shared/confirm-dialog/confirm-dialog.testing';
 import { MyReservationsPage } from './my-reservations-page';
 
 describe('MyReservationsPage', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  beforeEach(enableDialogs);
 
   it('separates upcoming and past reservations with "proxima" and cancels after confirming', () => {
     TestBed.configureTestingModule({
@@ -27,14 +27,12 @@ describe('MyReservationsPage', () => {
     expect(page.querySelectorAll('.reservation-card')).toHaveLength(1);
     expect(page.textContent).toContain('RES-20261215-0001');
 
-    const answer = vi.fn().mockReturnValue(false);
-    vi.stubGlobal('confirm', answer);
-    const cancelButton = page.querySelector('.cancel-button') as HTMLButtonElement;
-    cancelButton.click();
+    (page.querySelector('.cancel-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(page.querySelector('dialog')?.textContent).toContain('15 de diciembre de 2026');
     http.expectNone('/api/reservas/RES-20261215-0001/cancelar');
 
-    answer.mockReturnValue(true);
-    cancelButton.click();
+    (page.querySelector('.accept-button') as HTMLButtonElement).click();
     const request = http.expectOne('/api/reservas/RES-20261215-0001/cancelar');
     expect(request.request.method).toBe('PATCH');
     request.flush({});
@@ -42,6 +40,24 @@ describe('MyReservationsPage', () => {
     fixture.detectChanges();
     expect(page.querySelector('[role="status"]')?.textContent).toContain('fue cancelada');
     http.verify();
+  });
+
+  it('shows the closest upcoming reservation first', () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(MyReservationsPage);
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/reservas/mias')
+      .flush({
+        reservas: [
+          { ...createReservation('RES-20261220-0001', true), fecha: '2026-12-20' },
+          createReservation('RES-20261215-0001', true),
+        ],
+      });
+    fixture.detectChanges();
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('.reservation-card');
+    expect(cards[0].textContent).toContain('RES-20261215-0001');
   });
 });
 

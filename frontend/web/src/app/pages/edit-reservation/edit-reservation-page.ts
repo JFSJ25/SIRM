@@ -5,6 +5,7 @@ import { Reservation } from '../../core/reservations/reservation.models';
 import { ReservationsService } from '../../core/reservations/reservations.service';
 import { formatDate, formatPeople } from '../../shared/format';
 import { AvailabilityForm } from '../reservations/components/availability-form/availability-form';
+import { ChosenSlot } from '../reservations/components/chosen-slot/chosen-slot';
 import { ReservationConfirmation } from '../reservations/components/reservation-confirmation/reservation-confirmation';
 import { SelectedSlot } from '../reservations/reservation.models';
 
@@ -13,7 +14,7 @@ type EditStep = 'search' | 'review' | 'done';
 // Modificar una reserva (RF-20): buscar otro horario, comparar y guardar
 @Component({
   selector: 'app-edit-reservation-page',
-  imports: [AvailabilityForm, ReservationConfirmation, RouterLink],
+  imports: [AvailabilityForm, ChosenSlot, ReservationConfirmation, RouterLink],
   templateUrl: './edit-reservation-page.html',
 })
 export class EditReservationPage {

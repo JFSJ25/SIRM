@@ -1,0 +1,78 @@
+@if (showPeople()) {
+  <div>
+    <label class="form-label" for="personas">Personas</label>
+    <div class="stepper">
+      <button
+        type="button"
+        aria-label="Una persona menos"
+        [disabled]="partySize() <= 1"
+        (click)="changePeople(-1)"
+      >
+        <span class="material-symbol" aria-hidden="true">remove</span>
+      </button>
+      <input
+        id="personas"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        step="1"
+        [value]="partySize()"
+        (change)="updatePartySize($event)"
+        required
+      />
+      <button type="button" aria-label="Una persona más" (click)="changePeople(1)">
+        <span class="material-symbol" aria-hidden="true">add</span>
+      </button>
+    </div>
+  </div>
+}
+
+<div role="group" aria-labelledby="dia-titulo">
+  <div class="day-head">
+    <span class="form-label" id="dia-titulo">Día</span>
+    <span>{{ dateLabel() }}</span>
+  </div>
+  <div class="days">
+    @for (day of days; track day.value; let first = $first) {
+      <button
+        type="button"
+        [attr.aria-pressed]="date() === day.value"
+        [attr.aria-label]="day.label"
+        (click)="date.set(day.value)"
+      >
+        <span>{{ first ? 'hoy' : day.weekday }}</span>
+        <strong>{{ day.day }}</strong>
+      </button>
+    }
+  </div>
+  <div class="other-day">
+    <label for="fecha">Otra fecha</label>
+    <input
+      class="form-control"
+      id="fecha"
+      type="date"
+      [min]="today"
+      [value]="date()"
+      (change)="updateDate($event)"
+      required
+    />
+  </div>
+</div>
+
+<div role="radiogroup" aria-labelledby="zona-titulo">
+  <span class="form-label d-block" id="zona-titulo">Zona</span>
+  <div class="segmented">
+    @for (option of zones; track option.id) {
+      <input
+        class="visually-hidden"
+        type="radio"
+        name="zona"
+        [id]="option.id"
+        [value]="option.value"
+        [checked]="zone() === option.value"
+        (change)="zone.set(option.value)"
+      />
+      <label [for]="option.id">{{ option.label }}</label>
+    }
+  </div>
+</div>

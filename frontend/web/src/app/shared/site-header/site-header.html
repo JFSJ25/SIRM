@@ -1,12 +1,12 @@
 <header class="site-header">
-  <a class="brand" routerLink="/" aria-label="Hermos Restobar, inicio" (click)="closeMenu()">
-    <span class="brand-mark" aria-hidden="true">H</span>
-    <span class="brand-name">hermos<span>RESTOBAR</span></span>
+  <a class="brand" routerLink="/" (click)="closeMenu()">
+    <img src="brand-mark.svg" alt="" width="40" height="40" />
+    Hermos Restobar
   </a>
   <button
     class="menu-toggle"
     type="button"
-    [attr.aria-label]="menuOpen() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+    [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
     [attr.aria-expanded]="menuOpen()"
     aria-controls="main-navigation"
     (click)="toggleMenu()"
@@ -19,14 +19,6 @@
     [class.menu-open]="menuOpen()"
     aria-label="Navegación principal"
   >
-    <a
-      routerLink="/"
-      fragment="experiencia"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      (click)="closeMenu()"
-      >El espacio</a
-    >
     @if (auth.user(); as user) {
       @if (user.rol === 'cliente') {
         <a routerLink="/mis-reservas" routerLinkActive="active" (click)="closeMenu()"
@@ -36,33 +28,16 @@
           >Notificaciones</a
         >
         <a routerLink="/perfil" routerLinkActive="active" (click)="closeMenu()">Mi perfil</a>
+      } @else {
+        <a [routerLink]="user.rol === 'administrador' ? '/admin' : '/personal'">Ir al panel</a>
       }
-      @if (user.rol === 'administrador') {
-        <a class="admin-link" routerLink="/admin" (click)="closeMenu()">Administración</a>
-      }
-      @if (user.rol !== 'cliente') {
-        <a
-          routerLink="/personal"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="closeMenu()"
-          >Reservas</a
-        >
-        <a routerLink="/personal/nueva" routerLinkActive="active" (click)="closeMenu()"
-          >Nueva reserva</a
-        >
-        <a routerLink="/personal/mesas" routerLinkActive="active" (click)="closeMenu()">Mesas</a>
-      }
-      <span class="nav-user">Hola, {{ user.nombre }}</span>
-      <button class="nav-login nav-logout" type="button" (click)="logout()">Salir</button>
+      <button class="nav-logout" type="button" (click)="logout()">Salir</button>
     } @else {
-      <a class="nav-login" routerLink="/ingresar" routerLinkActive="active" (click)="closeMenu()"
-        >Ingresar</a
-      >
+      <a routerLink="/ingresar" routerLinkActive="active" (click)="closeMenu()">Ingresar</a>
     }
     @if (!auth.user() || auth.user()?.rol === 'cliente') {
-      <a class="nav-cta" routerLink="/reservar" (click)="closeMenu()"
-        >Reservar mesa <span class="material-symbol" aria-hidden="true">arrow_outward</span></a
+      <a class="nav-cta btn btn-primary" routerLink="/reservar" (click)="closeMenu()"
+        >Reservar mesa</a
       >
     }
   </nav>

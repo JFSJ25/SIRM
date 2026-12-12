@@ -12,20 +12,21 @@ import { SiteHeader } from './shared/site-header/site-header';
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly isAdminRoute = signal(false);
+  // El panel del personal y del administrador tiene su propio menú, sin encabezado ni pie
+  protected readonly isPanelRoute = signal(false);
   private readonly router = inject(Router);
 
   constructor() {
-    this.setAdminRoute(this.router.url);
+    this.setPanelRoute(this.router.url);
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(inject(DestroyRef)),
       )
-      .subscribe((event) => this.setAdminRoute(event.urlAfterRedirects));
+      .subscribe((event) => this.setPanelRoute(event.urlAfterRedirects));
   }
 
-  private setAdminRoute(url: string): void {
-    this.isAdminRoute.set(url === '/admin' || url.startsWith('/admin/'));
+  private setPanelRoute(url: string): void {
+    this.isPanelRoute.set(/^\/(admin|personal)(\/|\?|$)/.test(url));
   }
 }

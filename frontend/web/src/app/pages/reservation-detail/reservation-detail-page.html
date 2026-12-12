@@ -1,13 +1,13 @@
-<section class="container py-5">
-  <h1 class="page-title">Detalle de la reserva</h1>
+<section class="page">
+  <a class="back-link" routerLink="/mis-reservas">
+    <span class="material-symbol" aria-hidden="true">arrow_back</span> Mis reservas
+  </a>
+  <h1 class="page-title mb-4">Detalle de la reserva</h1>
   @if (reservation(); as reservation) {
-    <div class="my-4 p-4 bg-white border">
-      <app-reservation-summary [reservation]="reservation" />
-    </div>
+    <app-reservation-summary [reservation]="reservation" />
   } @else if (error()) {
     <p class="alert alert-danger" role="alert">{{ error() }}</p>
   } @else {
     <p role="status">Cargando la reserva…</p>
   }
-  <a routerLink="/mis-reservas">← Volver a mis reservas</a>
 </section>

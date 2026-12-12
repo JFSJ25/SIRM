@@ -1,70 +1,73 @@
-<section class="hero" id="inicio">
-  <div class="hero-copy">
-    <p class="eyebrow"><span></span> SABORES QUE SE DISFRUTAN SIN PRISA</p>
-    <h1>Una mesa para<br /><em>disfrutar.</em></h1>
-    <p class="hero-description">
-      Buena cocina, buenos momentos y un lugar esperando por ti. Reserva en unos pocos pasos.
-    </p>
-    <a class="button button-dark" routerLink="/reservar"
-      >Encuentra tu mesa <span class="material-symbol" aria-hidden="true">arrow_forward</span></a
-    >
-    <p class="opening-note">
-      <span class="status-dot"></span> Abierto de martes a domingo · 12:00–22:00
-    </p>
-  </div>
-  <div class="hero-art" role="img" aria-label="Ilustración de una mesa preparada en tonos cálidos">
-    <span class="art-ring ring-one"></span>
-    <span class="art-ring ring-two"></span>
-    <span class="art-label"><b>01</b>UNA BUENA MESA<br />CAMBIA EL DÍA</span>
-    <span class="art-plate"><span></span></span>
-    <span class="art-caption"><b>HERMOS RESTOBAR</b><b>SANTA ROSA · ECUADOR</b></span>
-  </div>
-  <a class="scroll-cue" href="#experiencia" aria-label="Conoce el espacio"
-    ><span class="material-symbol" aria-hidden="true">south</span></a
-  >
+<section class="hero">
+  <form class="hero-form" (submit)="search($event)">
+    <h1>Mesa para {{ peopleName() }}</h1>
+    @if (!user() || user()?.rol === 'cliente') {
+      <div class="stepper" role="group" aria-label="Número de personas">
+        <button
+          type="button"
+          aria-label="Una persona menos"
+          [disabled]="people() === 1"
+          (click)="people.set(people() - 1)"
+        >
+          <span class="material-symbol" aria-hidden="true">remove</span>
+        </button>
+        <button
+          type="button"
+          aria-label="Una persona más"
+          [disabled]="people() === maxPeople"
+          (click)="people.set(people() + 1)"
+        >
+          <span class="material-symbol" aria-hidden="true">add</span>
+        </button>
+        <span aria-live="polite">
+          {{ formatPeople(people()) }}{{ people() === maxPeople ? ', el máximo por mesa' : '' }}
+        </span>
+      </div>
+      <app-search-fields
+        [showPeople]="false"
+        [(date)]="date"
+        [(partySize)]="people"
+        [(zone)]="zone"
+      />
+      <button class="btn btn-primary btn-lg" type="submit">Ver horarios</button>
+    } @else {
+      <a class="btn btn-primary btn-lg" routerLink="/personal">Ir a las reservas</a>
+    }
+  </form>
+  <app-table-mark class="hero-table lively" [people]="people()" [round]="zone() !== 'Interior'" />
 </section>
 
-<section class="welcome-section" id="experiencia">
-  <div class="section-heading">
-    <p class="eyebrow"><span></span> UN LUGAR PARA VOLVER</p>
-    <h2>Los buenos momentos<br />también se sirven a la mesa.</h2>
-    <p>Una comida compartida, una conversación que se alarga, un brindis sin motivo.</p>
-  </div>
-  <div class="experience-grid">
-    <article class="experience-card card-interior">
-      <span class="card-number">01</span>
-      <div class="card-symbol material-symbol" aria-hidden="true">chair</div>
-      <h3>Un espacio acogedor</h3>
-      <p>Encuentra tu lugar ideal en el interior del restaurante.</p>
-    </article>
-    <article class="experience-card card-terrace">
-      <span class="card-number">02</span>
-      <div class="card-symbol material-symbol" aria-hidden="true">deck</div>
-      <h3>Un poco de aire libre</h3>
-      <p>Prefiere la terraza al momento de realizar tu reserva.</p>
-    </article>
-    <article class="experience-card card-share">
-      <span class="card-number">03</span>
-      <div class="card-symbol material-symbol" aria-hidden="true">group</div>
-      <h3>Ven a compartir</h3>
-      <p>Recibimos grupos de hasta 10 personas en una sola mesa.</p>
-    </article>
-  </div>
+<section class="zones" aria-label="Zonas del restaurante">
+  <article class="zone interior">
+    <app-table-mark [people]="6" />
+    <div>
+      <h2>Interior</h2>
+      <p>Bajo techo, para una comida tranquila o una sobremesa larga.</p>
+    </div>
+  </article>
+  <article class="zone terrace">
+    <app-table-mark [people]="5" [round]="true" />
+    <div>
+      <h2>Terraza</h2>
+      <p>Al aire libre, para almorzar con brisa o pasar la noche con amigos.</p>
+    </div>
+  </article>
 </section>
 
-<section class="visit-section">
-  <div>
-    <p class="eyebrow"><span></span> PLANEA TU VISITA</p>
-    <h2>El momento lo<br />eliges tú.</h2>
-    <p>Atendemos de martes a domingo. Los lunes descansamos para volver a recibirte con todo.</p>
-    <a class="button button-light" routerLink="/reservar"
-      >Ver horarios disponibles
-      <span class="material-symbol" aria-hidden="true">arrow_forward</span></a
-    >
-  </div>
-  <div class="visit-hours">
-    <p><span>Martes — domingo</span><strong>12:00 — 22:00</strong></p>
-    <p><span>Lunes</span><strong>Cerrado</strong></p>
-    <p><span>Reservas</span><strong>En línea, a cualquier hora</strong></p>
-  </div>
+<section class="facts">
+  <h2>Antes de venir</h2>
+  <dl>
+    <div>
+      <dt>Horario</dt>
+      <dd>Martes a domingo, de 12:00 a 22:00. Los lunes cerramos.</dd>
+    </div>
+    <div>
+      <dt>Grupos</dt>
+      <dd>Hasta 10 personas, siempre en una sola mesa.</dd>
+    </div>
+    <div>
+      <dt>Cambios</dt>
+      <dd>Modifica o cancela tu reserva desde tu cuenta, sin llamar.</dd>
+    </div>
+  </dl>
 </section>

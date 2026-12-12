@@ -1,0 +1,10 @@
+<section class="chosen-slot">
+  <app-table-mark [people]="slot().partySize" [round]="slot().zone !== 'Interior'" />
+  <div>
+    <h2 class="title">{{ title() }}</h2>
+    <p class="time">{{ slot().time }}</p>
+    <p>{{ formatDate(slot().date) }}</p>
+    <p>{{ formatPeople(slot().partySize) }}</p>
+    <p>{{ slot().zone || 'Sin preferencia de zona' }}</p>
+  </div>
+</section>

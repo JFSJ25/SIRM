@@ -1,14 +1,17 @@
-<section class="border-top mt-4 pt-4">
-  <h3 class="page-title h5">{{ title() }}</h3>
-  <div class="d-flex flex-wrap gap-2">
-    @for (time of times(); track time) {
-      <button
-        class="time-option btn btn-outline-primary"
-        type="button"
-        (click)="selected.emit(time)"
-      >
-        {{ time }}
-      </button>
-    }
+<h2 class="section-title">{{ title() }}</h2>
+@for (group of groups(); track group.name) {
+  <div class="group" role="group" [attr.aria-label]="group.name">
+    <span class="group-name">{{ group.name }}</span>
+    <div class="times">
+      @for (time of group.times; track time) {
+        <button
+          class="time-option btn btn-outline-primary"
+          type="button"
+          (click)="selected.emit(time)"
+        >
+          {{ time }}
+        </button>
+      }
+    </div>
   </div>
-</section>
+}

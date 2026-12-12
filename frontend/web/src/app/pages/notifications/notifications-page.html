@@ -1,22 +1,23 @@
-<section class="container py-5">
-  <h1 class="page-title">Notificaciones</h1>
-  <p class="text-secondary">Los avisos sobre tus reservas.</p>
+<section class="page">
+  <h1 class="page-title mb-4">Notificaciones</h1>
 
   @if (error()) {
     <p class="alert alert-danger" role="alert">{{ error() }}</p>
   }
 
   @for (notification of notifications(); track notification.id) {
-    <article class="notification mb-3 p-3 bg-white border">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <h2 class="h6 mb-0">{{ notification.asunto }}</h2>
-        @if (!notification.leida_en) {
-          <span class="badge text-bg-warning">Nueva</span>
-        }
+    <article class="notification" [class.unread]="!notification.leida_en">
+      <div>
+        <h2>
+          {{ notification.asunto }}
+          @if (!notification.leida_en) {
+            <span class="badge status-pending">Nueva</span>
+          }
+        </h2>
+        <p>{{ notification.contenido }}</p>
+        <p class="text-secondary">{{ formatDateTime(notification.creada_en) }}</p>
       </div>
-      <p class="my-2">{{ notification.contenido }}</p>
-      <p class="small text-secondary">{{ formatDateTime(notification.creada_en) }}</p>
-      <div class="d-flex flex-wrap gap-2">
+      <div class="actions">
         @if (notification.reserva) {
           <a
             class="btn btn-sm btn-outline-primary"
@@ -26,7 +27,7 @@
         }
         @if (!notification.leida_en) {
           <button
-            class="read-button btn btn-sm btn-primary"
+            class="read-button btn btn-sm btn-link"
             type="button"
             (click)="markAsRead(notification.id)"
           >
@@ -39,7 +40,7 @@
     @if (loading()) {
       <p role="status">Cargando tus notificaciones…</p>
     } @else if (!error()) {
-      <p class="p-5 bg-white border text-center">No tienes notificaciones.</p>
+      <p class="empty">Aún no hay avisos. Aquí verás los cambios de tus reservas.</p>
     }
   }
 </section>

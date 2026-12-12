@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+.group {
+  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+}
+.group-name {
+  padding-top: 0.625rem;
+  color: var(--color-muted);
+}
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 0.5rem;
+}
+.time-option {
+  min-height: 48px;
+  font-size: 1.0625rem;
+}
+@media (max-width: 575px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .group-name {
+    padding-top: 0;
+  }
+}
