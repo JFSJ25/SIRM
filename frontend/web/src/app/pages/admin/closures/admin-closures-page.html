@@ -1,5 +1,5 @@
-<h1 class="page-title h2 mb-1">Cierres y bloqueos</h1>
-<p class="text-secondary">Esos días, horas o mesas dejan de recibir reservas.</p>
+<h1 class="page-title">Cierres y bloqueos</h1>
+<p class="page-intro mb-4">Esos días, horas o mesas dejan de recibir reservas.</p>
 
 <!-- Fijo arriba: la página es larga y el botón puede estar más abajo -->
 <div class="sticky-top">
@@ -21,8 +21,8 @@
 @if (loading()) {
   <p role="status">Cargando cierres y bloqueos…</p>
 } @else {
-  <section class="mb-3 p-3 bg-white border">
-    <h2 class="h5">Fechas cerradas</h2>
+  <section class="surface mb-4">
+    <h2 class="section-title">Fechas cerradas</h2>
     <form class="closed-date-form row g-2 align-items-end mb-3" (submit)="closeDate($event)">
       <div class="col-sm-4">
         <label class="form-label" for="fecha">Fecha</label>
@@ -47,7 +47,8 @@
       @for (item of closedDates(); track item.fecha) {
         <li class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0">
           <span
-            ><strong>{{ formatDate(item.fecha) }}</strong> · {{ item.motivo }}</span
+            ><strong>{{ formatDate(item.fecha) }}</strong
+            ><br />{{ item.motivo }}</span
           >
           <button
             class="btn btn-sm btn-outline-primary"
@@ -63,15 +64,15 @@
     </ul>
   </section>
 
-  <section class="p-3 bg-white border">
-    <h2 class="h5">Bloqueos</h2>
+  <section class="surface">
+    <h2 class="section-title">Bloqueos</h2>
     <form class="block-form row g-2 align-items-end mb-3" (submit)="createBlock($event)">
       <div class="col-md-4">
         <label class="form-label" for="mesa">Qué se bloquea</label>
         <select class="form-select" id="mesa" name="mesa_id">
           <option value="">Todo el restaurante</option>
           @for (table of tables(); track table.id) {
-            <option [value]="table.id">Mesa {{ table.numero }} · {{ table.zona }}</option>
+            <option [value]="table.id">Mesa {{ table.numero }}, {{ table.zona }}</option>
           }
         </select>
       </div>
@@ -130,13 +131,12 @@
             <strong>{{
               block.mesa === null ? 'Todo el restaurante' : 'Mesa ' + block.mesa
             }}</strong>
-            · {{ formatDate(block.fecha_inicio) }}
+            <br />
+            {{ block.motivo }}. {{ formatDate(block.fecha_inicio) }}
             @if (block.fecha_fin !== block.fecha_inicio) {
               al {{ formatDate(block.fecha_fin) }}
             }
-            ·
-            {{ block.hora_inicio ? block.hora_inicio + ' a ' + block.hora_fin : 'día completo' }} ·
-            {{ block.motivo }}
+            {{ block.hora_inicio ? 'de ' + block.hora_inicio + ' a ' + block.hora_fin : '' }}
           </span>
           <button
             class="btn btn-sm btn-outline-primary"

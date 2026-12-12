@@ -1,14 +1,16 @@
 <div class="reservations-warning alert alert-warning" role="alert">
+  <h2 class="section-title mb-2">{{ title() }}</h2>
   <p>
-    <strong>{{ warning().mensaje }}.</strong> Si continúas, cámbialas de mesa, modifícalas o
-    cancélalas desde Reservas.
+    {{ warning().mensaje }}. Si continúas, cámbialas de mesa, modifícalas o cancélalas desde
+    Reservas.
   </p>
   <ul>
     @for (reservation of warning().reservas; track reservation.codigo) {
       <li>
-        {{ formatDate(reservation.fecha) }}, {{ reservation.hora }} · Mesa {{ reservation.mesa }} ·
-        {{ reservation.nombre_contacto }} (tel. {{ reservation.telefono_contacto }}) ·
-        {{ formatPeople(reservation.personas) }}
+        <strong>{{ reservation.nombre_contacto }}</strong>, tel.
+        {{ reservation.telefono_contacto }}: {{ formatDate(reservation.fecha) }} a las
+        {{ reservation.hora }}, {{ formatPeople(reservation.personas) }}, mesa
+        {{ reservation.mesa }}.
       </li>
     }
   </ul>

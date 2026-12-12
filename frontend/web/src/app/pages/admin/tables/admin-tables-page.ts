@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { forkJoin, type Observable } from 'rxjs';
 import {
   AdminTable,
@@ -8,17 +8,21 @@ import {
 } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
 import { apiErrorMessage } from '../../../core/api-error';
+import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { formatPeople } from '../../../shared/format';
+import { TableMark } from '../../../shared/table-mark/table-mark';
 import { ReservationsWarning } from '../reservations-warning/reservations-warning';
 
 // Crear, editar, desactivar y eliminar mesas (RF-42 a RF-45)
 @Component({
   selector: 'app-admin-tables-page',
-  imports: [ReservationsWarning],
+  imports: [ConfirmDialog, ReservationsWarning, TableMark],
   templateUrl: './admin-tables-page.html',
+  styleUrl: './admin-tables-page.css',
 })
 export class AdminTablesPage {
   private readonly admin = inject(AdminService);
+  private readonly dialog = viewChild.required(ConfirmDialog);
   protected readonly tables = signal<AdminTable[]>([]);
   protected readonly zones = signal<Zone[]>([]);
   // Mesa del formulario: 'new' al crear, null si está cerrado
@@ -32,6 +36,10 @@ export class AdminTablesPage {
 
   constructor() {
     this.load();
+  }
+
+  protected tablesIn(zone: string): AdminTable[] {
+    return this.tables().filter((table) => table.zona === zone);
   }
 
   protected openForm(table: AdminTable | 'new'): void {
@@ -77,9 +85,15 @@ export class AdminTablesPage {
     });
   }
 
-  protected remove(table: AdminTable): void {
-    if (!confirm(`¿Eliminar la mesa ${table.numero}?`)) return;
-    this.save(this.admin.deleteTable(table.id), `Mesa ${table.numero} eliminada.`);
+  protected askRemove(table: AdminTable): void {
+    this.dialog().ask(
+      {
+        title: `¿Eliminar la mesa ${table.numero}?`,
+        text: 'Si solo quieres que no reciba reservas, desactívala.',
+        action: 'Eliminar mesa',
+      },
+      () => this.save(this.admin.deleteTable(table.id), `Mesa ${table.numero} eliminada.`),
+    );
   }
 
   private save(request: Observable<unknown>, message: string): void {

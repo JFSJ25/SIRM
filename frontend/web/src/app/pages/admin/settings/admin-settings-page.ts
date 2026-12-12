@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { forkJoin, type Observable } from 'rxjs';
 import { DaySchedule, Setting, Shift, ShiftRequest } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
 import { apiErrorMessage } from '../../../core/api-error';
+import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 
 // Turno vacío para el formulario de uno nuevo
 const newShift: Shift = {
@@ -18,10 +19,12 @@ const newShift: Shift = {
 // Horario semanal, turnos de ingreso y parámetros (RF-46 a RF-48)
 @Component({
   selector: 'app-admin-settings-page',
+  imports: [ConfirmDialog],
   templateUrl: './admin-settings-page.html',
 })
 export class AdminSettingsPage {
   private readonly admin = inject(AdminService);
+  private readonly dialog = viewChild.required(ConfirmDialog);
   protected readonly days = signal<DaySchedule[]>([]);
   protected readonly shifts = signal<Shift[]>([]);
   protected readonly settings = signal<Setting[]>([]);
@@ -89,11 +92,19 @@ export class AdminSettingsPage {
   protected removeShift(shift: Shift): void {
     if (!shift.id) {
       this.shifts.update((shifts) => shifts.filter((item) => item.id));
-    } else if (confirm(`¿Eliminar el turno ${shift.nombre}?`)) {
-      this.save(this.admin.deleteShift(shift.id), `Turno ${shift.nombre} eliminado.`, () =>
-        this.loadShifts(),
-      );
+      return;
     }
+    this.dialog().ask(
+      {
+        title: `¿Eliminar el turno ${shift.nombre}?`,
+        text: 'Sus horas dejan de ofrecerse. Las reservas que ya existen no cambian.',
+        action: 'Eliminar turno',
+      },
+      () =>
+        this.save(this.admin.deleteShift(shift.id), `Turno ${shift.nombre} eliminado.`, () =>
+          this.loadShifts(),
+        ),
+    );
   }
 
   protected saveSettings(event: Event): void {

@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
+import { enableDialogs } from '../../../shared/confirm-dialog/confirm-dialog.testing';
 import { AdminTablesPage } from './admin-tables-page';
 
 const table = { id: '11', numero: 18, capacidad: 10, zona: 'Terraza', activa: true };
@@ -85,8 +85,9 @@ describe('AdminTablesPage', () => {
   });
 
   it('shows why a table with reservations cannot be deleted (CP-21)', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    enableDialogs();
     click('.delete-button');
+    click('.accept-button');
     http
       .expectOne({ method: 'DELETE', url: '/api/admin/mesas/11' })
       .flush(

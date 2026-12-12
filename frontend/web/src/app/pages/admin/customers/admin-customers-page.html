@@ -1,10 +1,10 @@
-<h1 class="page-title h2 mb-1">Clientes</h1>
-<p class="text-secondary">
+<h1 class="page-title">Clientes</h1>
+<p class="page-intro mb-4">
   Un cliente desactivado no puede ingresar ni reservar. Sus reservas futuras se conservan; si hace
   falta, cancélalas desde Reservas.
 </p>
 
-<form class="customer-search d-flex gap-2 mb-3" (submit)="submit($event)">
+<form class="customer-search d-flex gap-2 mb-4" (submit)="submit($event)">
   <label class="visually-hidden" for="busqueda">Buscar por nombre, teléfono o correo</label>
   <input
     class="form-control"
@@ -26,7 +26,7 @@
 @if (loading()) {
   <p role="status">Cargando clientes…</p>
 } @else {
-  <div class="table-responsive bg-white border">
+  <div class="surface table-responsive">
     <table class="table align-middle mb-0">
       <thead>
         <tr>
@@ -44,7 +44,7 @@
             <td>
               <span
                 class="badge"
-                [class]="customer.estado === 'activo' ? 'text-bg-success' : 'text-bg-secondary'"
+                [class]="customer.estado === 'activo' ? 'status-confirmed' : 'status-off'"
                 >{{ customer.estado === 'activo' ? 'Activa' : 'Desactivada' }}</span
               >
             </td>

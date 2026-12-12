@@ -1,9 +1,9 @@
-<h1 class="page-title h2 mb-1">Auditoría</h1>
-<p class="text-secondary">
+<h1 class="page-title">Auditoría</h1>
+<p class="page-intro mb-4">
   Acciones sobre las reservas. Se muestran las 200 más recientes que cumplan los filtros.
 </p>
 
-<form class="audit-filters row g-2 align-items-end mb-3" (submit)="submit($event)">
+<form class="audit-filters row g-3 align-items-end mb-4" (submit)="submit($event)">
   <div class="col-sm-6 col-lg-3">
     <label class="form-label" for="reserva">Código de la reserva</label>
     <input class="form-control" id="reserva" name="reserva" type="search" placeholder="RES-…" />
@@ -32,7 +32,7 @@
 @if (loading()) {
   <p role="status">Cargando auditoría…</p>
 } @else {
-  <div class="table-responsive bg-white border">
+  <div class="surface table-responsive">
     <table class="table mb-0">
       <thead>
         <tr>
@@ -50,7 +50,11 @@
             <td>{{ entry.actor }}</td>
             <td>{{ actionLabel(entry.accion) }}</td>
             <td class="text-nowrap">{{ entry.reserva }}</td>
-            <td class="changes">{{ changes(entry).join(' · ') }}</td>
+            <td class="changes">
+              @for (change of changes(entry); track change) {
+                <span>{{ change }}</span>
+              }
+            </td>
           </tr>
         } @empty {
           <tr>

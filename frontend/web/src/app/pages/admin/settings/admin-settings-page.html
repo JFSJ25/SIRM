@@ -1,5 +1,5 @@
-<h1 class="page-title h2 mb-1">Horarios y reglas</h1>
-<p class="text-secondary">
+<h1 class="page-title">Horarios y reglas</h1>
+<p class="page-intro mb-4">
   Los cambios valen para las reservas nuevas. Las que ya existen no cambian.
 </p>
 
@@ -16,8 +16,8 @@
 @if (loading()) {
   <p role="status">Cargando configuración…</p>
 } @else {
-  <form class="schedule-form mb-3 p-3 bg-white border" (submit)="saveSchedule($event)">
-    <h2 class="h5">Horario de atención</h2>
+  <form class="schedule-form surface mb-4" (submit)="saveSchedule($event)">
+    <h2 class="section-title">Horario de atención</h2>
     @for (day of days(); track day.dia_semana) {
       <div class="row g-2 align-items-center py-2 border-top">
         <div class="col-12 col-sm-4">
@@ -63,9 +63,9 @@
     <button class="btn btn-primary mt-2" type="submit">Guardar horario</button>
   </form>
 
-  <section class="mb-3 p-3 bg-white border">
-    <h2 class="h5">Turnos de ingreso</h2>
-    <p class="text-secondary">Horas de llegada que se ofrecen, según el tamaño del grupo.</p>
+  <section class="surface mb-4">
+    <h2 class="section-title">Turnos de ingreso</h2>
+    <p class="page-intro mb-4">Horas de llegada que se ofrecen, según el tamaño del grupo.</p>
     @for (shift of shifts(); track shift.id) {
       <form
         class="shift-form row g-2 align-items-end py-3 border-top"
@@ -154,8 +154,8 @@
   </section>
 
   <!-- Los textos y los límites vienen de la base: un campo por parámetro -->
-  <form class="settings-form p-3 bg-white border" (submit)="saveSettings($event)">
-    <h2 class="h5">Reglas de reserva</h2>
+  <form class="settings-form surface" (submit)="saveSettings($event)">
+    <h2 class="section-title">Reglas de reserva</h2>
     <div class="row g-3">
       @for (setting of settings(); track setting.clave) {
         <div class="col-md-6">
@@ -178,3 +178,4 @@
     <button class="btn btn-primary mt-3" type="submit">Guardar reglas</button>
   </form>
 }
+<app-confirm-dialog />

@@ -4,7 +4,7 @@ import { forkJoin } from 'rxjs';
 import { apiErrorMessage } from '../../../core/api-error';
 import { DaySummary, StaffReservation } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
-import { formatDate, statusLabel, todayInputValue } from '../../../shared/format';
+import { formatDate, statusColors, statusLabel, todayInputValue } from '../../../shared/format';
 
 // Resumen y agenda de hoy (RF-40), con los mismos datos que ve el personal
 @Component({
@@ -18,6 +18,7 @@ export class AdminOverviewPage {
   protected readonly reservations = signal<StaffReservation[]>([]);
   protected readonly error = signal('');
   protected readonly formatDate = formatDate;
+  protected readonly statusColors = statusColors;
   protected readonly statusLabel = statusLabel;
 
   constructor() {

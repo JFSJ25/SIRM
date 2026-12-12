@@ -1,6 +1,6 @@
-<h1 class="page-title h2 mb-3">Reportes</h1>
+<h1 class="page-title mb-4">Reportes</h1>
 
-<form class="report-filters row g-2 align-items-end mb-3" (submit)="submit($event)">
+<form class="report-filters row g-3 align-items-end mb-4" (submit)="submit($event)">
   <div class="col-6 col-md-3">
     <label class="form-label" for="desde">Desde</label>
     <input
@@ -42,40 +42,42 @@
 @if (loading()) {
   <p role="status">Calculando reportes…</p>
 } @else {
-  <section class="mb-3 p-3 bg-white border">
+  <section class="surface mb-4">
     <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-      <h2 class="h5 mb-0">Ocupación por hora</h2>
+      <h2 class="section-title mb-0">Ocupación por hora</h2>
       <button class="btn btn-sm btn-outline-primary" type="button" (click)="download('ocupacion')">
         Descargar CSV
       </button>
     </header>
-    <p class="text-secondary">
+    <p class="page-intro mb-3">
       Porcentaje de mesas ocupadas en cada hora, sobre las mesas activas y los días de atención.
       @if (peakHours().length > 0) {
         <strong class="peak-hours">Hora pico: {{ peakHours().join(', ') }}.</strong>
       }
     </p>
-    @for (row of occupancy(); track row.franja) {
-      <div class="d-flex align-items-center gap-3 mb-2">
-        <span class="bar-label">{{ row.franja }}</span>
-        <div
-          class="progress flex-grow-1"
-          role="progressbar"
-          [attr.aria-label]="'Ocupación a las ' + row.franja"
-          [attr.aria-valuenow]="row.porcentaje_ocupacion"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <div class="progress-bar bg-success" [style.width.%]="row.porcentaje_ocupacion"></div>
-        </div>
-        <span class="bar-label text-end">{{ row.porcentaje_ocupacion }} %</span>
-      </div>
-    }
+    <!-- La barra más larga es la hora pico; el valor exacto está escrito al lado -->
+    <ul class="bars">
+      @for (row of occupancy(); track row.franja) {
+        <li>
+          <span class="bar-hour">{{ row.franja }}</span>
+          <span class="bar-area">
+            <span
+              class="bar"
+              [class.peak]="peakHours().includes(row.franja)"
+              [style.width.%]="(row.porcentaje_ocupacion / highest()) * 100"
+            ></span>
+            <span class="bar-value">{{ row.porcentaje_ocupacion }} %</span>
+          </span>
+        </li>
+      }
+    </ul>
   </section>
 
-  <section class="mb-3 p-3 bg-white border">
+  <section class="surface mb-4">
     <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-      <h2 class="h5 mb-0">Reservas por {{ filters().agrupar === 'semana' ? 'semana' : 'día' }}</h2>
+      <h2 class="section-title mb-0">
+        Reservas por {{ filters().agrupar === 'semana' ? 'semana' : 'día' }}
+      </h2>
       <button class="btn btn-sm btn-outline-primary" type="button" (click)="download('reservas')">
         Descargar CSV
       </button>
@@ -112,9 +114,9 @@
     </div>
   </section>
 
-  <section class="p-3 bg-white border">
+  <section class="surface">
     <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-      <h2 class="h5 mb-0">Cancelaciones e inasistencias</h2>
+      <h2 class="section-title mb-0">Cancelaciones e inasistencias</h2>
       <button
         class="btn btn-sm btn-outline-primary"
         type="button"

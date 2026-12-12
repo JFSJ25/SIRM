@@ -1,0 +1,36 @@
+.bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  align-items: center;
+}
+.bars li:hover {
+  background: var(--color-mist);
+}
+.bar-hour {
+  color: var(--color-muted);
+}
+/* El espacio de la derecha es para el valor de la barra más larga */
+.bar-area {
+  padding: 3px 4.5rem 3px 0;
+  display: flex;
+  align-items: center;
+  border-left: 1px solid #8fa8a2;
+}
+.bar {
+  height: 18px;
+  flex: none;
+  border-radius: 0 4px 4px 0;
+  background: #5b988d;
+}
+.bar.peak {
+  background: var(--color-mangrove);
+}
+.bar-value {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}

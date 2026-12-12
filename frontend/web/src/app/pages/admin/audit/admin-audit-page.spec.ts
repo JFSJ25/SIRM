@@ -34,10 +34,12 @@ describe('AdminAuditPage', () => {
       });
     fixture.detectChanges();
 
-    const changes = [...page.querySelectorAll('.changes')].map((cell) => cell.textContent);
+    const changes = [...page.querySelectorAll('.changes')].map((cell) =>
+      [...cell.querySelectorAll('span')].map((change) => change.textContent),
+    );
     expect(changes).toEqual([
-      'Estado: Confirmada → Cancelada · Motivo: Llamó',
-      'Hora: 13:00 → 14:00',
+      ['Estado: Confirmada → Cancelada', 'Motivo: Llamó'],
+      ['Hora: 13:00 → 14:00'],
     ]);
   });
 });

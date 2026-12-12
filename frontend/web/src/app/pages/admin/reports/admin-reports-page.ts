@@ -15,8 +15,7 @@ import { formatDate, todayInputValue } from '../../../shared/format';
 @Component({
   selector: 'app-admin-reports-page',
   templateUrl: './admin-reports-page.html',
-  // El mismo ancho en todas las filas, para que las barras empiecen y terminen igual
-  styles: '.bar-label { width: 4rem }',
+  styleUrl: './admin-reports-page.css',
 })
 export class AdminReportsPage {
   private readonly admin = inject(AdminService);
@@ -33,13 +32,15 @@ export class AdminReportsPage {
   protected readonly error = signal('');
   protected readonly formatDate = formatDate;
 
-  // Horas con el mayor porcentaje de ocupación
-  protected readonly peakHours = computed(() => {
-    const highest = Math.max(0, ...this.occupancy().map((row) => row.porcentaje_ocupacion));
-    return this.occupancy()
-      .filter((row) => highest > 0 && row.porcentaje_ocupacion === highest)
-      .map((row) => row.franja);
-  });
+  // Mayor ocupación del periodo. Sin reservas es 1, para no dividir entre cero
+  protected readonly highest = computed(
+    () => Math.max(0, ...this.occupancy().map((row) => row.porcentaje_ocupacion)) || 1,
+  );
+  protected readonly peakHours = computed(() =>
+    this.occupancy()
+      .filter((row) => row.porcentaje_ocupacion === this.highest())
+      .map((row) => row.franja),
+  );
 
   constructor() {
     this.load();

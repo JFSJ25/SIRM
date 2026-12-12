@@ -1,131 +1,123 @@
-<header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+<header class="page-head">
   <div>
-    <h1 class="page-title h2 mb-1">Mesas y zonas</h1>
-    <p class="text-secondary mb-0">Una mesa inactiva no recibe reservas nuevas.</p>
+    <h1 class="page-title">Mesas y zonas</h1>
+    <p class="page-intro">Una mesa inactiva no recibe reservas nuevas.</p>
   </div>
   <button class="new-button btn btn-primary" type="button" (click)="openForm('new')">
-    Nueva mesa
+    <span class="material-symbol" aria-hidden="true">add</span> Nueva mesa
   </button>
 </header>
 
-@if (editing()) {
-  <form
-    class="table-form row g-3 align-items-end mb-3 mx-0 pb-3 bg-white border"
-    (submit)="submit($event)"
-  >
-    <h2 class="h5 mb-0">
-      {{ editing() === 'new' ? 'Nueva mesa' : 'Editar mesa ' + formValues().numero }}
-    </h2>
-    <div class="col-sm-3">
-      <label class="form-label" for="numero">Número</label>
-      <input
-        class="form-control"
-        id="numero"
-        name="numero"
-        type="number"
-        min="1"
-        [value]="formValues().numero ?? ''"
-        required
-      />
-    </div>
-    <div class="col-sm-3">
-      <label class="form-label" for="capacidad">Personas</label>
-      <input
-        class="form-control"
-        id="capacidad"
-        name="capacidad"
-        type="number"
-        min="1"
-        max="10"
-        [value]="formValues().capacidad ?? ''"
-        required
-      />
-    </div>
-    <div class="col-sm-3">
-      <label class="form-label" for="zona">Zona</label>
-      <select class="form-select" id="zona" name="zona">
-        @for (zone of zones(); track zone.id) {
-          <option [selected]="zone.nombre === formValues().zona">{{ zone.nombre }}</option>
-        }
-      </select>
-    </div>
-    <div class="col-sm-auto d-flex gap-2">
-      <button class="btn btn-primary" type="submit">Guardar</button>
-      <button class="btn btn-link" type="button" (click)="editing.set(null)">Cerrar</button>
-    </div>
-  </form>
-}
-
-@if (error()) {
-  <p class="alert alert-danger" role="alert">{{ error() }}</p>
-}
-@if (notice()) {
-  <p class="alert alert-success" role="status">{{ notice() }}</p>
-}
-@if (pending(); as change) {
-  <h2 class="h5">Desactivar la mesa {{ change.table.numero }}</h2>
-  <app-reservations-warning
-    [warning]="change.warning"
-    (confirmed)="toggleActive(change.table, true)"
-    (cancelled)="pending.set(null)"
-  />
-}
+<!-- Fijo arriba: la mesa que se edita puede estar al final de la página -->
+<div class="sticky-top">
+  @if (editing()) {
+    <form class="table-form surface mb-3" (submit)="submit($event)">
+      <h2 class="section-title">
+        {{ editing() === 'new' ? 'Nueva mesa' : 'Editar mesa ' + formValues().numero }}
+      </h2>
+      <div class="row g-3 align-items-end">
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="numero">Número</label>
+          <input
+            class="form-control"
+            id="numero"
+            name="numero"
+            type="number"
+            min="1"
+            [value]="formValues().numero ?? ''"
+            required
+          />
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="capacidad">Personas</label>
+          <input
+            class="form-control"
+            id="capacidad"
+            name="capacidad"
+            type="number"
+            min="1"
+            max="10"
+            [value]="formValues().capacidad ?? ''"
+            required
+          />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="zona">Zona</label>
+          <select class="form-select" id="zona" name="zona">
+            @for (zone of zones(); track zone.id) {
+              <option [selected]="zone.nombre === formValues().zona">{{ zone.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-auto d-flex gap-2">
+          <button class="btn btn-primary" type="submit">Guardar</button>
+          <button class="btn btn-link" type="button" (click)="editing.set(null)">Cerrar</button>
+        </div>
+      </div>
+    </form>
+  }
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
+  }
+  @if (pending(); as change) {
+    <app-reservations-warning
+      [title]="'Desactivar la mesa ' + change.table.numero"
+      [warning]="change.warning"
+      (confirmed)="toggleActive(change.table, true)"
+      (cancelled)="pending.set(null)"
+    />
+  }
+</div>
 
 @if (loading()) {
   <p role="status">Cargando mesas…</p>
 } @else {
-  <div class="table-responsive bg-white border">
-    <table class="table align-middle mb-0">
-      <thead>
-        <tr>
-          <th scope="col">Mesa</th>
-          <th scope="col">Capacidad</th>
-          <th scope="col">Zona</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (table of tables(); track table.id) {
-          <tr>
-            <th scope="row">{{ table.numero }}</th>
-            <td>{{ formatPeople(table.capacidad) }}</td>
-            <td>{{ table.zona }}</td>
-            <td>
-              <span
-                class="badge"
-                [class]="table.activa ? 'text-bg-success' : 'text-bg-secondary'"
-                >{{ table.activa ? 'Activa' : 'Inactiva' }}</span
+  @for (zone of zones(); track zone.id) {
+    <section class="mb-5">
+      <h2 class="section-title">{{ zone.nombre }}</h2>
+      <ul class="tables">
+        @for (table of tablesIn(zone.nombre); track table.id) {
+          <li [class.inactive]="!table.activa">
+            <app-table-mark
+              [people]="table.capacidad"
+              [round]="table.zona === 'Terraza'"
+              [label]="table.numero"
+            />
+            <h3>
+              Mesa {{ table.numero }}
+              @if (!table.activa) {
+                <span class="badge status-off">Inactiva</span>
+              }
+            </h3>
+            <p>{{ formatPeople(table.capacidad) }}</p>
+            <div class="actions">
+              <button class="btn btn-sm btn-link" type="button" (click)="openForm(table)">
+                Editar
+              </button>
+              <button
+                class="toggle-button btn btn-sm btn-link"
+                type="button"
+                (click)="toggleActive(table)"
               >
-            </td>
-            <td>
-              <div class="d-flex flex-wrap gap-2">
-                <button
-                  class="btn btn-sm btn-outline-primary"
-                  type="button"
-                  (click)="openForm(table)"
-                >
-                  Editar
-                </button>
-                <button
-                  class="toggle-button btn btn-sm btn-outline-primary"
-                  type="button"
-                  (click)="toggleActive(table)"
-                >
-                  {{ table.activa ? 'Desactivar' : 'Activar' }}
-                </button>
-                <button
-                  class="delete-button btn btn-sm btn-outline-danger"
-                  type="button"
-                  (click)="remove(table)"
-                >
-                  Eliminar
-                </button>
-              </div>
-            </td>
-          </tr>
+                {{ table.activa ? 'Desactivar' : 'Activar' }}
+              </button>
+              <button
+                class="delete-button btn btn-sm btn-link"
+                type="button"
+                (click)="askRemove(table)"
+              >
+                Eliminar
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li>No hay mesas en esta zona.</li>
         }
-      </tbody>
-    </table>
-  </div>
+      </ul>
+    </section>
+  }
 }
+<app-confirm-dialog />

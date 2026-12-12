@@ -8,6 +8,7 @@ import { formatDate, formatPeople } from '../../../shared/format';
   templateUrl: './reservations-warning.html',
 })
 export class ReservationsWarning {
+  readonly title = input('Hay reservas en esas fechas');
   readonly warning = input.required<WarningData>();
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

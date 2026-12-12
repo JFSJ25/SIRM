@@ -28,6 +28,7 @@ const fieldLabels: Record<string, string> = {
 @Component({
   selector: 'app-admin-audit-page',
   templateUrl: './admin-audit-page.html',
+  styles: '.changes span { margin-right: 1rem; display: inline-block; }',
 })
 export class AdminAuditPage {
   private readonly admin = inject(AdminService);
