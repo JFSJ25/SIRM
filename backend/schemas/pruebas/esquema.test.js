@@ -12,7 +12,7 @@ const filas = async (consulta, parametros) => (await base.query(consulta, parame
 test('schema.sql crea la base con los datos de la sección 3 del alcance', async () => {
   const mesas = await filas('SELECT capacidad, count(*)::int AS total FROM mesas GROUP BY 1 ORDER BY 1')
   assert.deepEqual(mesas.map((m) => [m.capacidad, m.total]), [[2, 6], [4, 8], [6, 3], [10, 1]])
-  assert.equal((await filas('SELECT clave FROM configuracion')).length, 14)
+  assert.equal((await filas('SELECT clave FROM configuracion')).length, 16)
   // El siguiente id no choca con los datos base
   await enTransaccion(() => base, (bd) =>
     bd.query('INSERT INTO mesas (numero, capacidad, zona_id) VALUES (19, 4, 1)'))()
@@ -100,4 +100,18 @@ test('RF-29: el recordatorio se encola una sola vez', enTransaccion(() => base, 
   await bd.query("UPDATE configuracion SET valor = '120' WHERE clave = 'recordatorio_horas_antes'")
   assert.ok(await encolar() > 0)
   assert.equal(await encolar(), 0)
+}))
+
+test('RF-29: si la reserva cambia de hora se encola un recordatorio nuevo', enTransaccion(() => base, async (bd) => {
+  await bd.query("UPDATE configuracion SET valor = '120' WHERE clave = 'recordatorio_horas_antes'")
+  await bd.query('SELECT fn_encolar_recordatorios()')
+  const { rows: [{ id }] } = await bd.query("SELECT reserva_id AS id FROM notificaciones WHERE asunto LIKE 'Recordatorio%' LIMIT 1")
+
+  // Un minuto después, para no chocar con otra reserva de la misma mesa
+  await bd.query("UPDATE reservas SET hora_inicio = hora_inicio + interval '1 minute' WHERE id = $1", [id])
+  const { rows: [{ total }] } = await bd.query('SELECT fn_encolar_recordatorios() AS total')
+  assert.equal(total, 1)
+  const { rows } = await bd.query(
+    "SELECT DISTINCT contenido FROM notificaciones WHERE reserva_id = $1 AND asunto LIKE 'Recordatorio%'", [id])
+  assert.equal(rows.length, 2)
 }))
