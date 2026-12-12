@@ -12,6 +12,11 @@ export const obtenerResumenDiaRepository = async () => {
   return resultado.rows[0]
 }
 
+export const obtenerCuadriculaRepository = async (fecha) => {
+  const resultado = await pool.query('SELECT * FROM fn_cuadricula_mesas($1)', [fecha])
+  return resultado.rows
+}
+
 export const obtenerAlertasRepository = async () => {
   const resultado = await pool.query('SELECT * FROM fn_alertas_inasistencia()')
   return resultado.rows

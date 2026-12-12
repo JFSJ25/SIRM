@@ -10,6 +10,7 @@ import {
 import {
   cambiarEstadoMesa, editarMesa, eliminarMesa, listarMesas, listarZonas, registrarMesa
 } from '../controllers/mesas.controller.js'
+import { descargarReporte, listarAuditoria, verReporte } from '../controllers/reportes.controller.js'
 import { autenticar } from '../middlewares/autenticar.js'
 import { autorizar } from '../middlewares/autorizar.js'
 import { esEntero } from '../utils/validaciones.js'
@@ -50,5 +51,9 @@ router.get('/personal', listarPersonal)
 router.post('/personal', registrarPersonal)
 router.put('/personal/:id', editarPersonal)
 router.patch('/usuarios/:id/estado', cambiarEstadoCuenta)
+
+router.get('/reportes/:tipo', verReporte)
+router.get('/reportes/:tipo/csv', descargarReporte)
+router.get('/auditoria', listarAuditoria)
 
 export default router

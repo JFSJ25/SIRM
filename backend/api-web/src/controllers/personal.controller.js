@@ -1,7 +1,8 @@
 import { buscarZonaService } from '../services/disponibilidad.service.js'
 import {
   buscarClientesService, cambiarEstadoService, crearReservaPersonalService, obtenerAlertasService,
-  obtenerMesasDisponiblesService, obtenerReservasService, obtenerResumenDiaService, reasignarMesaService
+  obtenerCuadriculaService, obtenerMesasDisponiblesService, obtenerReservasService, obtenerResumenDiaService,
+  reasignarMesaService
 } from '../services/personal.service.js'
 import { modificarReservaService } from '../services/reservas.service.js'
 import { responderError } from '../utils/errores.js'
@@ -28,6 +29,20 @@ export const verResumenDia = async (req, res) => {
     res.json({ mensaje: 'Resumen obtenido correctamente', resumen })
   } catch (error) {
     responderError(res, error, 'Error al obtener el resumen del día')
+  }
+}
+
+// Una fila por mesa y franja del día (RF-41)
+export const verCuadricula = async (req, res) => {
+  try {
+    const { fecha } = req.query
+    if (!esFecha(fecha)) {
+      return res.status(400).json({ mensaje: 'La fecha debe tener el formato AAAA-MM-DD' })
+    }
+    const cuadricula = await obtenerCuadriculaService(fecha)
+    res.json({ mensaje: 'Cuadrícula obtenida correctamente', total: cuadricula.length, cuadricula })
+  } catch (error) {
+    responderError(res, error, 'Error al obtener la cuadrícula')
   }
 }
 

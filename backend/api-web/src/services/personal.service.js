@@ -1,5 +1,5 @@
 import {
-  buscarClientesRepository, cambiarEstadoRepository, crearReservaPersonalRepository, obtenerAlertasRepository,
+  buscarClientesRepository, cambiarEstadoRepository, crearReservaPersonalRepository, obtenerAlertasRepository, obtenerCuadriculaRepository,
   obtenerMesasDisponiblesRepository, obtenerReservasRepository, obtenerResumenDiaRepository, reasignarMesaRepository
 } from '../repositories/personal.repository.js'
 
@@ -13,6 +13,8 @@ export const obtenerReservasService = ({ fecha, estado, zona, cliente }) =>
   })
 
 export const obtenerResumenDiaService = () => obtenerResumenDiaRepository()
+
+export const obtenerCuadriculaService = (fecha) => obtenerCuadriculaRepository(fecha)
 
 export const obtenerAlertasService = () => obtenerAlertasRepository()
 
