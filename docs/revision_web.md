@@ -84,7 +84,7 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 | RNF-08 | Operaciones atómicas | Cumple | Base (CP-12) |
 | RNF-09 | Un correo fallido no afecta la reserva | Cumple | API (CP-23) |
 | RNF-10 | Respaldo y restauración | Pendiente | F8 |
-| RNF-11 | Reservar en 4 pasos o menos | Cumple | 4 desde el ingreso: "Reservar mesa", "Ver horarios", elegir la hora y "Confirmar reserva" |
+| RNF-11 | Reservar en 4 pasos o menos | Cumple | 4 desde el ingreso: "Reservar mesa", "Ver horarios", elegir la hora y "Confirmar reserva". Si la búsqueda empieza en el inicio, los horarios aparecen al ingresar y quedan 2 |
 | RNF-12 | Reservar en menos de 2 min | Pendiente | Prueba con personas: `guion_pruebas_usuarios.md` |
 | RNF-13 | Aprender el panel en 30 min | Pendiente | Prueba con personas: `guion_pruebas_usuarios.md` |
 | RNF-14 | Web responsiva | Cumple | Las páginas a 375, 820 y 1366 px de ancho, sin desbordes |
@@ -103,6 +103,9 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 1. El panel de administración no tenía botón "Salir".
 2. En las reservas del personal, al cambiar un filtro se podía pulsar un botón de la lista anterior mientras llegaba la nueva. Ahora la lista se vacía y se descarta la consulta anterior. La cuadrícula de mesas tenía un problema parecido.
 3. Si PostgreSQL se reiniciaba, la API se cerraba. Ahora lo anota en la consola y vuelve a conectarse.
+
+## Rediseño
+Después de esta revisión se rediseñó toda la web, sin cambiar rutas, APIs ni base. Se volvió a recorrer en Chrome y Edge: registro, reserva, modificación, cancelación, notificaciones y eliminar la cuenta; en el panel, registrar, confirmar, cambiar de mesa y cancelar. Todas las páginas se abrieron a 375, 820 y 1366 px, sin desbordes. Falta repetirlo en Firefox.
 
 ## Observaciones
 1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.
