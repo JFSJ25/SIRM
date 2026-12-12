@@ -1,5 +1,7 @@
 import express from 'express'
 import { verificarConexion } from './database/connection.js'
+import authRoutes from './routes/auth.routes.js'
+import perfilRoutes from './routes/perfil.routes.js'
 
 const app = express()
 const puerto = process.env.PORT || 3000
@@ -7,6 +9,8 @@ const puerto = process.env.PORT || 3000
 app.use(express.json())
 
 app.get('/', (req, res) => res.json({ mensaje: 'API web SIRM funcionando' }))
+app.use('/api/auth', authRoutes)
+app.use('/api/perfil', perfilRoutes)
 
 // Ninguna ruta coincidió
 app.use((req, res) => res.status(404).json({ mensaje: 'Ruta no encontrada' }))
@@ -21,7 +25,8 @@ app.use((error, req, res, next) => {
   res.status(500).json({ mensaje: 'Error interno del servidor' })
 })
 
-app.listen(puerto, () => {
+app.listen(puerto, (error) => {
+  if (error) throw error // por ejemplo, el puerto ya está en uso
   console.log(`API web escuchando en http://localhost:${puerto}`)
   verificarConexion()
 })

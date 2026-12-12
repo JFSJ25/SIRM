@@ -1,0 +1,50 @@
+import { ingresarService, registrarClienteService } from '../services/auth.service.js'
+import { responderError } from '../utils/errores.js'
+import { esContrasena, esCorreo, esTelefono, esTexto } from '../utils/validaciones.js'
+
+export const registrarCliente = async (req, res) => {
+  try {
+    const { nombre, correo, telefono, contrasena } = req.body ?? {}
+    if (!esTexto(nombre)) {
+      return res.status(400).json({ mensaje: 'El nombre es obligatorio' })
+    }
+    if (!esCorreo(correo)) {
+      return res.status(400).json({ mensaje: 'Escribe un correo válido' })
+    }
+    if (!esTelefono(telefono)) {
+      return res.status(400).json({ mensaje: 'Escribe un teléfono válido' })
+    }
+    if (!esContrasena(contrasena)) {
+      return res.status(400).json({ mensaje: 'La contraseña debe tener entre 8 y 72 caracteres' })
+    }
+    const sesion = await registrarClienteService({ nombre, correo, telefono, contrasena })
+    res.status(201).json({ mensaje: 'Cuenta creada correctamente', ...sesion })
+  } catch (error) {
+    responderError(res, error, 'Error al crear la cuenta')
+  }
+}
+
+export const ingresar = async (req, res) => {
+  try {
+    const { correo, contrasena } = req.body ?? {}
+    if (!esTexto(correo) || !esTexto(contrasena)) {
+      return res.status(400).json({ mensaje: 'Correo y contraseña son obligatorios' })
+    }
+    const sesion = await ingresarService(correo, contrasena)
+    // El mismo mensaje en los dos casos, para no revelar qué correos tienen cuenta
+    if (!sesion) {
+      return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' })
+    }
+    if (sesion.usuario.estado !== 'activo') {
+      return res.status(403).json({ mensaje: 'Tu cuenta está desactivada. Contacta al restaurante' })
+    }
+    res.json({ mensaje: 'Sesión iniciada correctamente', ...sesion })
+  } catch (error) {
+    responderError(res, error, 'Error al iniciar sesión')
+  }
+}
+
+// autenticar ya cargó el usuario
+export const verSesion = async (req, res) => {
+  res.json({ mensaje: 'Sesión activa', usuario: req.usuario })
+}
