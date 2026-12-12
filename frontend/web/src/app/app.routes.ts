@@ -53,6 +53,19 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'perfil',
+    title: 'Mi perfil | Hermos Restobar',
+    canActivate: [customerGuard],
+    loadComponent: () => import('./pages/profile/profile-page').then((page) => page.ProfilePage),
+  },
+  {
+    path: 'notificaciones',
+    title: 'Notificaciones | Hermos Restobar',
+    canActivate: [customerGuard],
+    loadComponent: () =>
+      import('./pages/notifications/notifications-page').then((page) => page.NotificationsPage),
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadComponent: () => import('./pages/admin/admin-layout').then((page) => page.AdminLayout),

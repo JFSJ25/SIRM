@@ -1,0 +1,122 @@
+<section class="container py-5">
+  <h1 class="page-title">Mi perfil</h1>
+
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
+  }
+
+  @if (user(); as user) {
+    <div class="row g-4 mt-0">
+      <div class="col-lg-6">
+        <form class="profile-form h-100 p-4 bg-white border" (submit)="saveProfile($event)">
+          <h2 class="page-title h4">Mis datos</h2>
+          <div class="mb-3">
+            <label class="form-label" for="correo">Correo electrónico</label>
+            <input
+              class="form-control-plaintext"
+              id="correo"
+              type="email"
+              [value]="user.correo"
+              readonly
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre completo</label>
+            <input
+              class="form-control"
+              id="nombre"
+              name="nombre"
+              type="text"
+              autocomplete="name"
+              maxlength="120"
+              [value]="user.nombre"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="telefono">Teléfono</label>
+            <input
+              class="form-control"
+              id="telefono"
+              name="telefono"
+              type="tel"
+              autocomplete="tel"
+              maxlength="30"
+              [value]="user.telefono ?? ''"
+              required
+            />
+          </div>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            Guardar cambios
+          </button>
+        </form>
+      </div>
+
+      <div class="col-lg-6">
+        <form class="password-form h-100 p-4 bg-white border" (submit)="changePassword($event)">
+          <h2 class="page-title h4">Cambiar contraseña</h2>
+          <div class="mb-3">
+            <label class="form-label" for="actual">Contraseña actual</label>
+            <input
+              class="form-control"
+              id="actual"
+              name="actual"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="nueva">Contraseña nueva</label>
+            <input
+              class="form-control"
+              id="nueva"
+              name="nueva"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
+            <div class="form-text">Al menos 8 caracteres.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="confirmacion">Repite la contraseña nueva</label>
+            <input
+              class="form-control"
+              id="confirmacion"
+              name="confirmacion"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
+          </div>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            Cambiar contraseña
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="mt-4 p-4 bg-white border">
+      <h2 class="page-title h4">Eliminar mi cuenta</h2>
+      <p>
+        Cancela antes tus próximas reservas. Tus datos personales se borran y tu historial queda sin
+        tu nombre.
+      </p>
+      <button
+        class="delete-button btn btn-outline-danger"
+        type="button"
+        [disabled]="saving()"
+        (click)="deleteAccount()"
+      >
+        Eliminar mi cuenta
+      </button>
+    </div>
+  } @else if (!error()) {
+    <p role="status">Cargando tu perfil…</p>
+  }
+</section>

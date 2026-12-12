@@ -1,0 +1,45 @@
+<section class="container py-5">
+  <h1 class="page-title">Notificaciones</h1>
+  <p class="text-secondary">Los avisos sobre tus reservas.</p>
+
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+
+  @for (notification of notifications(); track notification.id) {
+    <article class="notification mb-3 p-3 bg-white border">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 class="h6 mb-0">{{ notification.asunto }}</h2>
+        @if (!notification.leida_en) {
+          <span class="badge text-bg-warning">Nueva</span>
+        }
+      </div>
+      <p class="my-2">{{ notification.contenido }}</p>
+      <p class="small text-secondary">{{ formatDateTime(notification.creada_en) }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        @if (notification.reserva) {
+          <a
+            class="btn btn-sm btn-outline-primary"
+            [routerLink]="['/mis-reservas', notification.reserva]"
+            >Ver reserva</a
+          >
+        }
+        @if (!notification.leida_en) {
+          <button
+            class="read-button btn btn-sm btn-primary"
+            type="button"
+            (click)="markAsRead(notification.id)"
+          >
+            Marcar como leída
+          </button>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (loading()) {
+      <p role="status">Cargando tus notificaciones…</p>
+    } @else if (!error()) {
+      <p class="p-5 bg-white border text-center">No tienes notificaciones.</p>
+    }
+  }
+</section>

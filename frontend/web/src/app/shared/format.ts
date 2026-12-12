@@ -22,3 +22,10 @@ export function statusLabel(status: ReservationStatus): string {
   };
   return labels[status];
 }
+
+// Fecha y hora de la API (UTC) en la hora del navegador
+export function formatDateTime(value: string): string {
+  return new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(value),
+  );
+}
