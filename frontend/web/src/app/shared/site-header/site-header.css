@@ -86,7 +86,7 @@
   display: none;
 }
 
-@media (max-width: 790px) {
+@media (max-width: 1000px) {
   .site-header {
     height: 72px;
     padding-inline: 5%;

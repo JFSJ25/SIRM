@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap, type Observable } from 'rxjs';
-import { AuthSession, LoginRequest, RegisterRequest } from './auth.models';
+import { map, tap, type Observable } from 'rxjs';
+import { AuthSession, AuthUser, LoginRequest, ProfileRequest, RegisterRequest } from './auth.models';
 
 const sessionKey = 'sirm.auth-session';
 
@@ -18,13 +18,13 @@ export class AuthService {
 
   register(request: RegisterRequest): Observable<AuthSession> {
     return this.http
-      .post<AuthSession>('/api/auth/register', request)
+      .post<AuthSession>('/api/auth/registro', request)
       .pipe(tap((session) => this.saveSession(session)));
   }
 
   login(request: LoginRequest): Observable<AuthSession> {
     return this.http
-      .post<AuthSession>('/api/auth/login', request)
+      .post<AuthSession>('/api/auth/ingresar', request)
       .pipe(tap((session) => this.saveSession(session)));
   }
 
@@ -33,6 +33,31 @@ export class AuthService {
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.removeItem(sessionKey);
     }
+  }
+
+  getProfile(): Observable<AuthUser> {
+    return this.http
+      .get<{ usuario: AuthUser }>('/api/perfil')
+      .pipe(map((response) => response.usuario));
+  }
+
+  // También actualiza la sesión, para que el encabezado muestre el nombre nuevo
+  updateProfile(request: ProfileRequest): Observable<AuthUser> {
+    return this.http.put<{ usuario: AuthUser }>('/api/perfil', request).pipe(
+      map((response) => response.usuario),
+      tap((usuario) => this.saveSession({ usuario, token: this.accessToken! })),
+    );
+  }
+
+  changePassword(current: string, next: string): Observable<unknown> {
+    return this.http.put('/api/perfil/contrasena', {
+      contrasena_actual: current,
+      contrasena_nueva: next,
+    });
+  }
+
+  deleteAccount(): Observable<unknown> {
+    return this.http.delete('/api/perfil').pipe(tap(() => this.logout()));
   }
 
   private saveSession(session: AuthSession): void {

@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { Router } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
+import { Router, RouterLink } from '@angular/router';
+import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -35,7 +34,7 @@ export class SignUpPage {
       .register({
         nombre: String(data.get('nombre') ?? ''),
         correo: String(data.get('correo') ?? ''),
-        telefono: String(data.get('telefono') ?? '') || null,
+        telefono: String(data.get('telefono') ?? ''),
         contrasena: password,
       })
       .subscribe({
@@ -45,15 +44,8 @@ export class SignUpPage {
         },
         error: (error: unknown) => {
           this.loading.set(false);
-          this.error.set(this.errorMessage(error, 'No se pudo crear la cuenta. Intenta de nuevo.'));
+          this.error.set(apiErrorMessage(error));
         },
       });
-  }
-
-  private errorMessage(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse && typeof error.error?.error?.mensaje === 'string') {
-      return error.error.error.mensaje;
-    }
-    return fallback;
   }
 }

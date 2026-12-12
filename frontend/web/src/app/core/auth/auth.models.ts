@@ -18,8 +18,13 @@ export interface AuthSession {
 export interface RegisterRequest {
   nombre: string;
   correo: string;
-  telefono: string | null;
+  telefono: string;
   contrasena: string;
+}
+
+export interface ProfileRequest {
+  nombre: string;
+  telefono: string;
 }
 
 export interface LoginRequest {

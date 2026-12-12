@@ -1,14 +1,30 @@
 import { inject } from '@angular/core';
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
+// Agrega el token a cada petición. Un 401 con sesión abierta significa que el token
+// venció o que la cuenta se desactivó: se cierra la sesión y se vuelve al ingreso.
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const token = inject(AuthService).accessToken;
-  if (!token || !request.url.startsWith('/api/')) return next(request);
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const token = auth.accessToken;
+  // Al ingresar, un 401 es solo una contraseña incorrecta
+  if (!token || !request.url.startsWith('/api/') || request.url === '/api/auth/ingresar') {
+    return next(request);
+  }
 
-  return next(
-    request.clone({
-      setHeaders: { Authorization: `Bearer ${token}` },
+  return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
+    catchError((error: unknown) => {
+      // Si dos peticiones reciben 401 a la vez, solo la primera redirige
+      if (error instanceof HttpErrorResponse && error.status === 401 && auth.accessToken) {
+        auth.logout();
+        void router.navigate(['/ingresar'], {
+          queryParams: { expired: true, returnUrl: router.url },
+        });
+      }
+      return throwError(() => error);
     }),
   );
 };

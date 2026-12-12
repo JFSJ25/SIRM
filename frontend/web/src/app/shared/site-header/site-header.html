@@ -32,6 +32,10 @@
         <a routerLink="/mis-reservas" routerLinkActive="active" (click)="closeMenu()"
           >Mis reservas</a
         >
+        <a routerLink="/notificaciones" routerLinkActive="active" (click)="closeMenu()"
+          >Notificaciones</a
+        >
+        <a routerLink="/perfil" routerLinkActive="active" (click)="closeMenu()">Mi perfil</a>
       }
       @if (user.rol === 'administrador') {
         <a class="admin-link" routerLink="/admin" (click)="closeMenu()">Administración</a>

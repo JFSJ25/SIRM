@@ -16,6 +16,8 @@ describe('getPostLoginUrl', () => {
     expect(getPostLoginUrl('cliente', '/reservar?fecha=2026-10-26')).toBe(
       '/reservar?fecha=2026-10-26',
     );
+    expect(getPostLoginUrl('cliente', '/perfil')).toBe('/perfil');
+    expect(getPostLoginUrl('cliente', '/notificaciones')).toBe('/notificaciones');
   });
 
   it('defaults customers to their reservation history', () => {

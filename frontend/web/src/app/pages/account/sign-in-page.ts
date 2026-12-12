@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
+import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import type { UserRole } from '../../core/auth/auth.models';
 
@@ -16,6 +16,8 @@ export class SignInPage {
   private readonly route = inject(ActivatedRoute);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
+  // Lo agrega el interceptor cuando la API rechaza el token
+  protected readonly expired = this.route.snapshot.queryParamMap.has('expired');
 
   protected submit(event: Event): void {
     event.preventDefault();
@@ -36,18 +38,13 @@ export class SignInPage {
         },
         error: (error: unknown) => {
           this.loading.set(false);
-          this.error.set(this.errorMessage(error, 'No se pudo iniciar sesión. Intenta de nuevo.'));
+          this.error.set(apiErrorMessage(error));
         },
       });
   }
-
-  private errorMessage(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse && typeof error.error?.error?.mensaje === 'string') {
-      return error.error.error.mensaje;
-    }
-    return fallback;
-  }
 }
+
+const customerRoutes = ['/reservar', '/mis-reservas', '/perfil', '/notificaciones'];
 
 export function getPostLoginUrl(role: UserRole, returnUrl: string | null): string {
   const path = returnUrl?.split(/[?#]/, 1)[0];
@@ -60,10 +57,7 @@ export function getPostLoginUrl(role: UserRole, returnUrl: string | null): strin
   if (returnUrl && path && isInternalPath) {
     if (path === '/') return returnUrl;
     if (role === 'administrador' && isRouteWithin(path, '/admin')) return returnUrl;
-    if (
-      role === 'cliente' &&
-      (isRouteWithin(path, '/reservar') || isRouteWithin(path, '/mis-reservas'))
-    ) {
+    if (role === 'cliente' && customerRoutes.some((route) => isRouteWithin(path, route))) {
       return returnUrl;
     }
   }
