@@ -1,14 +1,10 @@
-export type ZonePreference = 'Cualquier zona' | 'Interior' | 'Terraza';
-
 export interface ReservationCriteria {
   date: string;
   partySize: number;
-  zone: ZonePreference;
+  zone: string; // vacío: sin preferencia
 }
 
-export interface GuestDetails {
-  name: string;
-  email: string;
-  phone: string;
-  notes: string;
+// Lo que el cliente elige: la búsqueda más una de las horas ofrecidas
+export interface SelectedSlot extends ReservationCriteria {
+  time: string;
 }

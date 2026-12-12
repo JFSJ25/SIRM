@@ -1,17 +1,10 @@
-<section class="time-results" aria-labelledby="time-heading">
-  <div class="results-heading">
-    <div>
-      <h3 id="time-heading">Horarios para elegir</h3>
-      <p>Duración estimada: {{ duration() }} minutos</p>
-    </div>
-    <span class="demo-tag">Horarios de muestra</span>
-  </div>
-  <div class="time-list">
+<section class="border-top mt-4 pt-4">
+  <h3 class="page-title h5">{{ title() }}</h3>
+  <div class="d-flex flex-wrap gap-2">
     @for (time of times(); track time) {
-      <button class="time-option" type="button" (click)="selected.emit(time)">{{ time }}</button>
+      <button class="time-option btn btn-outline-primary" type="button" (click)="selected.emit(time)">
+        {{ time }}
+      </button>
     }
   </div>
-  <p class="results-note">
-    La mesa se asigna según disponibilidad. No se puede elegir una mesa específica.
-  </p>
 </section>

@@ -1,16 +1,15 @@
-import { Component, input, output } from '@angular/core';
-import { GuestDetails, ReservationCriteria } from '../../reservation.models';
+import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Reservation } from '../../../../core/reservations/reservation.models';
+import { ReservationSummary } from '../reservation-summary/reservation-summary';
 
+// Mensaje final al crear o modificar (RF-17, RF-24)
 @Component({
   selector: 'app-reservation-confirmation',
+  imports: [ReservationSummary, RouterLink],
   templateUrl: './reservation-confirmation.html',
-  styleUrl: './reservation-confirmation.css',
 })
 export class ReservationConfirmation {
-  readonly guest = input.required<GuestDetails>();
-  readonly criteria = input.required<ReservationCriteria>();
-  readonly time = input.required<string>();
-  readonly code = input.required<string>();
-  readonly tableNumber = input.required<number>();
-  readonly startAgain = output<void>();
+  readonly title = input.required<string>();
+  readonly reservation = input.required<Reservation>();
 }

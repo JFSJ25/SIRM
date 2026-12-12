@@ -1,8 +1,7 @@
-<section class="booking-page">
-  <header class="page-heading">
-    <p class="eyebrow"><span></span> HERMOS RESTOBAR</p>
-    <h1>Tu mesa te espera.</h1>
-    <p>Cuéntanos cuándo vienes y preparamos todo para recibirte.</p>
+<section class="container py-5">
+  <header class="text-center mb-4">
+    <h1 class="page-title">Tu mesa te espera.</h1>
+    <p class="text-secondary">Cuéntanos cuándo vienes y preparamos todo para recibirte.</p>
   </header>
 
   <nav class="booking-steps" aria-label="Pasos de reserva">
@@ -17,60 +16,35 @@
     <span [class.current]="step() === 'confirmation'"><b>3</b> Resumen</span>
   </nav>
 
-  @if (errorMessage()) {
-    <p class="error-message" role="alert">{{ errorMessage() }}</p>
-  }
-
-  <section class="booking-card">
+  <section class="booking-card mx-auto p-4 bg-white border">
     @if (step() === 'search') {
-      <div class="card-heading">
-        <h2>Encuentra un horario</h2>
-        <p>Elige el día, el tamaño de tu grupo y la zona que prefieres.</p>
-      </div>
-      <app-availability-form
-        [maxAdvanceDays]="maxAdvanceDays()"
-        [loading]="searching()"
-        (criteriaSubmitted)="search($event)"
-      />
-      <p class="prototype-note">
-        Consultamos la disponibilidad y asignamos automáticamente una mesa según el tamaño de tu
-        grupo.
+      <h2 class="page-title h4">Encuentra un horario</h2>
+      <p class="text-secondary">
+        Asignamos automáticamente una mesa según el tamaño de tu grupo. Cada reserva usa una sola
+        mesa.
       </p>
-
-      @if (searched() && availableTimes().length > 0) {
-        <app-time-slot-list
-          [times]="availableTimes()"
-          [duration]="duration()"
-          (selected)="chooseTime($event)"
-        />
+      <app-availability-form [initial]="slot()" (slotSelected)="chooseSlot($event)" />
+    } @else if (step() === 'details' && slot()) {
+      <button class="back-button btn btn-link p-0 mb-3" type="button" (click)="backToSearch()">
+        ← Cambiar horario
+      </button>
+      <h2 class="page-title h4">Confirma tu reserva</h2>
+      <p class="chosen-slot">
+        {{ formatDate(slot()!.date) }} · {{ slot()!.time }} ·
+        {{ formatPeople(slot()!.partySize) }} · Zona: {{ slot()!.zone || 'sin preferencia' }}
+      </p>
+      @if (errorMessage()) {
+        <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
       }
-    } @else if (step() === 'details' && criteria()) {
-      <button class="back-button" type="button" (click)="backToSearch()">← Cambiar horario</button>
-      <div class="card-heading">
-        <h2>Completa tus datos</h2>
-        <p>
-          {{ criteria()?.date }} · {{ selectedTime() }} · {{ criteria()?.partySize }}
-          {{ criteria()?.partySize === 1 ? 'persona' : 'personas' }} · {{ criteria()?.zone }}
-        </p>
-      </div>
       <app-guest-details-form
         [submitting]="submitting()"
         (submitted)="completeReservation($event)"
       />
-    } @else if (step() === 'confirmation' && criteria() && guest()) {
+    } @else if (step() === 'confirmation' && reservation()) {
       <app-reservation-confirmation
-        [criteria]="criteria()!"
-        [guest]="guest()!"
-        [time]="selectedTime()"
-        [code]="confirmationCode()"
-        [tableNumber]="assignedTable()"
-        (startAgain)="startAgain()"
+        title="Tu reserva está confirmada"
+        [reservation]="reservation()!"
       />
     }
   </section>
-
-  <p class="booking-note">
-    <span class="material-symbol" aria-hidden="true">info</span> Hasta 10 personas por reserva. Cada
-    reserva utiliza una sola mesa; no se combinan mesas.
-  </p>
 </section>

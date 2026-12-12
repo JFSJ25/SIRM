@@ -1,16 +1,20 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AuthUser } from '../../core/auth/auth.models';
 import { ReservationPage } from './reservation-page';
 
+const tomorrow = tomorrowDate();
+
 describe('ReservationPage', () => {
   let http: HttpTestingController;
+  let fixture: ComponentFixture<ReservationPage>;
+  let page: HTMLElement;
 
-  beforeEach(async () => {
-    sessionStorage.removeItem('sirm.auth-session');
+  beforeEach(() => {
     const user: AuthUser = {
       id: '15',
       nombre: 'Ana Pérez',
@@ -19,133 +23,120 @@ describe('ReservationPage', () => {
       rol: 'cliente',
       estado: 'activo',
     };
-    await TestBed.configureTestingModule({
-      imports: [ReservationPage],
+    TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: { user: signal(user) } },
       ],
-    }).compileComponents();
+    });
     http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ReservationPage);
+    fixture.detectChanges();
+    page = fixture.nativeElement;
   });
 
   afterEach(() => http.verify());
 
-  it('uses server availability and receives the large-group dinner limit', () => {
-    const fixture = TestBed.createComponent(ReservationPage);
+  function change(selector: string, value: string): void {
+    const field = page.querySelector(selector) as HTMLInputElement;
+    field.value = value;
+    field.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    const dateInput = fixture.nativeElement.querySelector('#fecha') as HTMLInputElement;
-    const partySelect = fixture.nativeElement.querySelector('#personas') as HTMLSelectElement;
-    dateInput.value = upcomingDateNotMonday();
-    dateInput.dispatchEvent(new Event('change'));
-    partySelect.value = '10';
-    partySelect.dispatchEvent(new Event('change'));
-    fixture.nativeElement.querySelector('.search-form button').click();
+  }
 
-    const request = http.expectOne((req) => req.url.startsWith('/api/reservations/availability'));
-    expect(request.request.urlWithParams).toContain('personas=10');
-    expect(request.request.urlWithParams).toContain(`fecha=${upcomingDateNotMonday()}`);
-    request.flush({
-      horarios: [{ hora: '19:30' }, { hora: '20:00' }],
-      anticipacion_maxima_dias: 30,
-      duracion_reserva_hasta_6_minutos: 90,
-      duracion_reserva_mas_de_6_minutos: 120,
-    });
+  function click(selector: string): void {
+    (page.querySelector(selector) as HTMLButtonElement).click();
     fixture.detectChanges();
+  }
 
-    const page = fixture.nativeElement as HTMLElement;
-    expect(
-      Array.from(page.querySelectorAll('.time-option')).map((button) => button.textContent?.trim()),
-    ).toEqual(['19:30', '20:00']);
-    expect(page.querySelectorAll('#personas option')).toHaveLength(10);
+  function search(response: object, options = {}): string {
+    click('.search-form button');
+    const request = http.expectOne((req) => req.url === '/api/disponibilidad');
+    request.flush(response, options);
+    fixture.detectChanges();
+    return request.request.urlWithParams;
+  }
+
+  const times = () =>
+    Array.from(page.querySelectorAll('.time-option')).map((button) => button.textContent?.trim());
+
+  it('does not send the zone when there is no preference', () => {
+    change('#fecha', tomorrow);
+    change('#personas', '10');
+    const url = search({ horarios: [{ hora: '19:30' }, { hora: '20:00' }], otra_zona: null });
+
+    expect(url).toBe(`/api/disponibilidad?fecha=${tomorrow}&personas=10`);
+    expect(times()).toEqual(['19:30', '20:00']);
   });
 
-  it('saves the reservation through the API and shows the persisted confirmation', () => {
-    const fixture = TestBed.createComponent(ReservationPage);
-    fixture.detectChanges();
-    const dateInput = fixture.nativeElement.querySelector('#fecha') as HTMLInputElement;
-    dateInput.value = upcomingDateNotMonday();
-    dateInput.dispatchEvent(new Event('change'));
-    fixture.nativeElement.querySelector('.search-form button').click();
-    http
-      .expectOne((req) => req.url.startsWith('/api/reservations/availability'))
-      .flush({
-        horarios: [{ hora: '19:00' }],
-        anticipacion_maxima_dias: 30,
-        duracion_reserva_hasta_6_minutos: 90,
-        duracion_reserva_mas_de_6_minutos: 120,
-      });
-    fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.time-option') as HTMLButtonElement).click();
-    fixture.detectChanges();
+  it('creates the reservation and shows what the API saved', () => {
+    change('#fecha', tomorrow);
+    search({ horarios: [{ hora: '19:00' }], otra_zona: null });
+    click('.time-option');
+    click('.details-form button');
 
-    const phone = fixture.nativeElement.querySelector('#telefono') as HTMLInputElement;
-    phone.value = '0991234567';
-    phone.dispatchEvent(new Event('input'));
-    fixture.nativeElement.querySelector('.details-form button').click();
-    const request = http.expectOne('/api/reservations');
+    const request = http.expectOne('/api/reservas');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toMatchObject({
-      fecha: upcomingDateNotMonday(),
+    expect(request.request.body).toEqual({
+      fecha: tomorrow,
       hora: '19:00',
       personas: 2,
-      telefono: '0991234567',
+      observaciones: '',
     });
     request.flush({
       reserva: {
-        id: '21',
         codigo: 'RES-20261026-0021',
-        fecha: upcomingDateNotMonday(),
+        fecha: tomorrow,
         hora: '19:00',
         hora_fin: '20:30',
         personas: 2,
         mesa: 2,
         zona: 'Interior',
+        zona_preferida_id: null,
         estado: 'confirmada',
-        observaciones: '',
+        observaciones: null,
       },
     });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.confirmation h2')?.textContent).toContain(
-      'Ana Pérez',
-    );
-    expect(fixture.nativeElement.querySelector('.intro')?.textContent).toContain(
-      'Tu reserva quedó guardada',
-    );
-    expect(fixture.nativeElement.querySelector('.summary')?.textContent).toContain(
-      'RES-20261026-0021',
-    );
+    expect(page.querySelector('.confirmation')?.textContent).toContain('RES-20261026-0021');
   });
 
-  it('shows the server error when availability is empty', () => {
-    const fixture = TestBed.createComponent(ReservationPage);
-    fixture.detectChanges();
-    const dateInput = fixture.nativeElement.querySelector('#fecha') as HTMLInputElement;
-    dateInput.value = upcomingDateNotMonday();
-    dateInput.dispatchEvent(new Event('change'));
-    fixture.nativeElement.querySelector('.search-form button').click();
-    http
-      .expectOne((req) => req.url.startsWith('/api/reservations/availability'))
-      .flush({
-        horarios: [],
-        anticipacion_maxima_dias: 30,
-        duracion_reserva_hasta_6_minutos: 90,
-        duracion_reserva_mas_de_6_minutos: 120,
-      });
-    fixture.detectChanges();
+  it('suggests the other zone and changes it only when the customer picks one of its times', () => {
+    change('#zona', 'Interior');
+    search({
+      mensaje: 'No hay horarios disponibles',
+      horarios: [],
+      otra_zona: { zona: 'Terraza', horarios: [{ hora: '18:00' }] },
+    });
+    expect((page.querySelector('#zona') as HTMLSelectElement).value).toBe('Interior');
+    expect(page.textContent).toContain('No hay horarios disponibles');
+    expect(page.textContent).toContain('En Terraza sí hay horarios');
 
-    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
-      'No hay horarios disponibles',
+    click('.time-option');
+    expect(page.querySelector('.chosen-slot')?.textContent).toContain('Terraza');
+  });
+
+  it('shows the message of the API and keeps the search when going back', () => {
+    change('#personas', '11');
+    search(
+      { mensaje: 'El máximo es de 10 personas por reserva.' },
+      { status: 400, statusText: 'Bad Request' },
     );
-    expect(fixture.nativeElement.querySelectorAll('.time-option')).toHaveLength(0);
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('El máximo es de 10');
+
+    change('#personas', '4');
+    search({ horarios: [{ hora: '19:00' }], otra_zona: null });
+    click('.time-option');
+    click('.back-button');
+    expect((page.querySelector('#personas') as HTMLInputElement).value).toBe('4');
   });
 });
 
-function upcomingDateNotMonday(): string {
+function tomorrowDate(): string {
   const date = new Date();
   date.setDate(date.getDate() + 1);
-  while (date.getDay() === 1) date.setDate(date.getDate() + 1);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }

@@ -1,0 +1,18 @@
+<dl class="summary row text-start mb-0">
+  <dt class="col-sm-4">Código</dt>
+  <dd class="col-sm-8">{{ reservation().codigo }}</dd>
+  <dt class="col-sm-4">Estado</dt>
+  <dd class="col-sm-8">{{ statusLabel(reservation().estado) }}</dd>
+  <dt class="col-sm-4">Fecha</dt>
+  <dd class="col-sm-8">{{ formatDate(reservation().fecha) }}</dd>
+  <dt class="col-sm-4">Hora</dt>
+  <dd class="col-sm-8">{{ reservation().hora }} a {{ reservation().hora_fin }}</dd>
+  <dt class="col-sm-4">Personas</dt>
+  <dd class="col-sm-8">{{ formatPeople(reservation().personas) }}</dd>
+  <dt class="col-sm-4">Mesa</dt>
+  <dd class="col-sm-8">Mesa {{ reservation().mesa }}, {{ reservation().zona }}</dd>
+  @if (reservation().observaciones) {
+    <dt class="col-sm-4">Observaciones</dt>
+    <dd class="col-sm-8 text-break">{{ reservation().observaciones }}</dd>
+  }
+</dl>

@@ -1,34 +1,65 @@
-<form class="search-form" (submit)="$event.preventDefault(); submit()">
-  <div class="field">
-    <label for="fecha">Día</label>
-    <input
-      id="fecha"
-      type="date"
-      [min]="minimumDate"
-      [max]="maximumDate()"
-      [value]="date()"
-      (change)="updateDate($event)"
-      required
-    />
-  </div>
-  <div class="field">
-    <label for="personas">Personas</label>
-    <select id="personas" [value]="partySize()" (change)="updatePartySize($event)">
-      @for (count of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track count) {
-        <option [value]="count">{{ count }} {{ count === 1 ? 'persona' : 'personas' }}</option>
-      }
-    </select>
-  </div>
-  <div class="field">
-    <label for="zona">Zona preferida</label>
-    <select id="zona" [value]="zone()" (change)="updateZone($event)">
-      <option>Cualquier zona</option>
-      <option>Interior</option>
-      <option>Terraza</option>
-    </select>
-  </div>
-  <button class="button button-accent" type="submit" [disabled]="loading()">
-    {{ loading() ? 'Consultando…' : 'Ver horarios' }}
-    <span class="material-symbol" aria-hidden="true">arrow_forward</span>
-  </button>
+<form class="search-form" (submit)="search($event)">
+  <!-- Mientras consulta no se puede cambiar la búsqueda -->
+  <fieldset class="row g-3 align-items-end" [disabled]="loading()">
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="fecha">Día</label>
+      <input
+        class="form-control"
+        id="fecha"
+        type="date"
+        [min]="minimumDate"
+        [value]="date()"
+        (change)="updateDate($event)"
+        required
+      />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="personas">Personas</label>
+      <input
+        class="form-control"
+        id="personas"
+        type="number"
+        min="1"
+        step="1"
+        [value]="partySize()"
+        (change)="updatePartySize($event)"
+        required
+      />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="zona">Zona</label>
+      <select class="form-select" id="zona" (change)="updateZone($event)">
+        <option value="" [selected]="zone() === ''">Sin preferencia</option>
+        <option value="Interior" [selected]="zone() === 'Interior'">Interior</option>
+        <option value="Terraza" [selected]="zone() === 'Terraza'">Terraza</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <button class="btn btn-primary w-100" type="submit">
+        {{ loading() ? 'Consultando…' : 'Ver horarios' }}
+      </button>
+    </div>
+  </fieldset>
 </form>
+
+@if (error()) {
+  <p class="alert alert-danger mt-4 mb-0" role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p class="alert alert-warning mt-4 mb-0" role="status">{{ message() }}</p>
+}
+@if (times().length > 0) {
+  <app-time-slot-list
+    title="Horarios para elegir"
+    [times]="times()"
+    (selected)="choose($event, zone())"
+  />
+}
+<!-- RF-11: se sugiere la otra zona; el cambio ocurre solo si el cliente elige una de sus horas -->
+@if (otherZone(); as other) {
+  <app-time-slot-list
+    [title]="'En ' + other.zona + ' sí hay horarios'"
+    [times]="toTimes(other.horarios)"
+    (selected)="choose($event, other.zona)"
+  />
+}

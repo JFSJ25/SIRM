@@ -1,24 +1,18 @@
 import { Component, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { GuestDetails } from '../../reservation.models';
 
+// Muestra los datos de la cuenta y pide solo las observaciones
 @Component({
   selector: 'app-guest-details-form',
+  imports: [RouterLink],
   templateUrl: './guest-details-form.html',
-  styleUrl: './guest-details-form.css',
 })
 export class GuestDetailsForm {
-  private readonly auth = inject(AuthService);
+  protected readonly user = inject(AuthService).user;
   readonly submitting = input(false);
-  readonly submitted = output<GuestDetails>();
-  protected readonly name = signal(this.auth.user()?.nombre ?? '');
-  protected readonly email = signal(this.auth.user()?.correo ?? '');
-  protected readonly phone = signal(this.auth.user()?.telefono ?? '');
+  readonly submitted = output<string>();
   protected readonly notes = signal('');
-
-  protected updatePhone(event: Event): void {
-    this.phone.set((event.target as HTMLInputElement).value);
-  }
 
   protected updateNotes(event: Event): void {
     this.notes.set((event.target as HTMLTextAreaElement).value);
@@ -26,11 +20,6 @@ export class GuestDetailsForm {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    this.submitted.emit({
-      name: this.name().trim(),
-      email: this.email().trim(),
-      phone: this.phone().trim(),
-      notes: this.notes().trim(),
-    });
+    this.submitted.emit(this.notes().trim());
   }
 }

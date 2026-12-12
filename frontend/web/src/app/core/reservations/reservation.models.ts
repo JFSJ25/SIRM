@@ -1,21 +1,29 @@
-export interface AvailabilityResponse {
-  horarios: { hora: string }[];
-  anticipacion_maxima_dias: number;
-  duracion_reserva_hasta_6_minutos: number;
-  duracion_reserva_mas_de_6_minutos: number;
+export interface TimeSlot {
+  hora: string;
 }
 
-export interface CreateReservationRequest {
+export interface AvailabilityResponse {
+  mensaje: string;
+  horarios: TimeSlot[];
+  // Solo llega si la zona pedida no tiene horarios y la otra sí (RF-11)
+  otra_zona: { zona: string; horarios: TimeSlot[] } | null;
+}
+
+export interface ReservationRequest {
   fecha: string;
   hora: string;
   personas: number;
-  zona: string;
-  telefono: string;
+  zona?: string; // sin preferencia no se envía
+}
+
+export interface CreateReservationRequest extends ReservationRequest {
   observaciones: string;
 }
 
-export interface CreatedReservation {
-  id: string;
+export type ReservationStatus =
+  'pendiente' | 'confirmada' | 'completada' | 'no_asistio' | 'cancelada';
+
+export interface Reservation {
   codigo: string;
   fecha: string;
   hora: string;
@@ -23,20 +31,11 @@ export interface CreatedReservation {
   personas: number;
   mesa: number;
   zona: string;
-  estado: 'confirmada';
-  observaciones: string;
+  zona_preferida_id: number | string | null; // null: el cliente no tenía preferencia
+  estado: ReservationStatus;
+  observaciones: string | null;
 }
 
-export type ReservationStatus =
-  'pendiente' | 'confirmada' | 'completada' | 'no_asistio' | 'cancelada';
-
-export interface CustomerReservation {
-  codigo: string;
-  fecha: string;
-  hora: string;
-  personas: number;
-  estado: ReservationStatus;
-  observaciones: string;
-  mesa: number;
-  zona: string;
+export interface CustomerReservation extends Reservation {
+  proxima: boolean;
 }
