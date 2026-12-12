@@ -1,44 +1,7 @@
-// Prueba la API completa, por HTTP, contra la base sirm_pruebas (nunca sirm).
 // Reglas de negocio: backend/schemas/pruebas. Aquí se prueban token, rol, propiedad y códigos HTTP.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { crearBase, JUEVES, LUNES, VIERNES } from '../../schemas/pruebas/apoyo.js'
-
-// 1. Recrea la base con el usuario postgres y el reloj fijo en el 10/03/2027 a las 10:00
-const base = await crearBase()
-
-// 2. Levanta la API sobre esa base. Se quitan el usuario y la clave de postgres
-//    para que la API tome los suyos (sirm_app) de su propio .env
-delete process.env.DB_USER
-delete process.env.DB_PASSWORD
-process.env.DB_DATABASE = process.env.DB_DATABASE_PRUEBAS
-process.env.PORT = '3100'
-process.env.JWT_SECRETO = 'clave-solo-para-pruebas'
-await import('../src/app.js')
-
-const pedir = async (metodo, ruta, { token, cuerpo } = {}) => {
-  const respuesta = await fetch(`http://localhost:3100${ruta}`, {
-    method: metodo,
-    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
-    body: cuerpo && JSON.stringify(cuerpo)
-  })
-  return { estado: respuesta.status, ...await respuesta.json() }
-}
-
-const CONTRASENA = 'Clave2026*'
-let contador = 0
-const registrar = async () => {
-  contador += 1
-  const cuerpo = { nombre: `Cliente ${contador}`, correo: `cliente${contador}@sirm.test`, telefono: '0991234567', contrasena: CONTRASENA }
-  const respuesta = await pedir('POST', '/api/auth/registro', { cuerpo })
-  assert.equal(respuesta.estado, 201, respuesta.mensaje)
-  return respuesta
-}
-const reservar = async (token, cuerpo) => {
-  const respuesta = await pedir('POST', '/api/reservas', { token, cuerpo })
-  assert.equal(respuesta.estado, 201, respuesta.mensaje)
-  return respuesta.reserva
-}
+import { base, CONTRASENA, JUEVES, LUNES, pedir, registrar, reservar, VIERNES } from './apoyo.js'
 
 test('La API se conecta con sirm_app', async () => {
   const { pool } = await import('../src/database/connection.js')

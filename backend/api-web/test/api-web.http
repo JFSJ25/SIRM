@@ -128,3 +128,78 @@ Authorization: Bearer {{token}}
 ### Eliminar la cuenta (RF-07). Con reservas próximas responde 409
 DELETE {{api}}/perfil
 Authorization: Bearer {{token}}
+
+# ---------------------------------------------------------------------
+# PERSONAL (necesita datos_prueba.sql). Ejecuta "personal" y luego "registrar".
+# ---------------------------------------------------------------------
+
+### Ingresar como personal
+# @name personal
+POST {{api}}/auth/ingresar
+Content-Type: application/json
+
+{ "correo": "personal1@sirm.test", "contrasena": "Sirm2026*" }
+
+### CP-18: registrar una reserva telefónica sin cuenta
+# @name registrar
+POST {{api}}/personal/reservas
+Authorization: Bearer {{personal.response.body.token}}
+Content-Type: application/json
+
+{ "nombre": "Rosa Vera", "telefono": "0981234567", "fecha": "{{fecha}}", "hora": "19:30", "personas": 4, "origen": "telefono" }
+
+### Buscar clientes con cuenta
+GET {{api}}/personal/clientes?busqueda=ana
+Authorization: Bearer {{personal.response.body.token}}
+
+### Reservas con filtros (todos opcionales)
+GET {{api}}/personal/reservas?fecha={{fecha}}&estado=activas&zona=todas&cliente=rosa
+Authorization: Bearer {{personal.response.body.token}}
+
+### Resumen del día
+GET {{api}}/personal/resumen-dia
+Authorization: Bearer {{personal.response.body.token}}
+
+### CP-20: alertas de inasistencia (aparece cliente15)
+GET {{api}}/personal/alertas-inasistencia
+Authorization: Bearer {{personal.response.body.token}}
+
+### Modificar
+PUT {{api}}/personal/reservas/{{registrar.response.body.reserva.codigo}}
+Authorization: Bearer {{personal.response.body.token}}
+Content-Type: application/json
+
+{ "fecha": "{{fecha}}", "hora": "19:00", "personas": 3 }
+
+### Mesas a las que se puede mover
+# @name mesas
+GET {{api}}/personal/reservas/{{registrar.response.body.reserva.codigo}}/mesas-disponibles
+Authorization: Bearer {{personal.response.body.token}}
+
+### Reasignar a la primera mesa disponible
+PATCH {{api}}/personal/reservas/{{registrar.response.body.reserva.codigo}}/mesa
+Authorization: Bearer {{personal.response.body.token}}
+Content-Type: application/json
+
+{ "mesa_id": {{mesas.response.body.mesas[0].id}} }
+
+### Confirmar. Otros estados: completada, no_asistio
+PATCH {{api}}/personal/reservas/{{registrar.response.body.reserva.codigo}}/estado
+Authorization: Bearer {{personal.response.body.token}}
+Content-Type: application/json
+
+{ "estado": "confirmada" }
+
+### CP-19: marcar inasistencia antes de tiempo (409)
+PATCH {{api}}/personal/reservas/{{registrar.response.body.reserva.codigo}}/estado
+Authorization: Bearer {{personal.response.body.token}}
+Content-Type: application/json
+
+{ "estado": "no_asistio" }
+
+### Cancelar. Sin motivo responde 400
+PATCH {{api}}/personal/reservas/{{registrar.response.body.reserva.codigo}}/estado
+Authorization: Bearer {{personal.response.body.token}}
+Content-Type: application/json
+
+{ "estado": "cancelada", "motivo": "Lo pidió el cliente" }

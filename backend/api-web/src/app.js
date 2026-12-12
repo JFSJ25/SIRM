@@ -4,6 +4,7 @@ import authRoutes from './routes/auth.routes.js'
 import disponibilidadRoutes from './routes/disponibilidad.routes.js'
 import notificacionesRoutes from './routes/notificaciones.routes.js'
 import perfilRoutes from './routes/perfil.routes.js'
+import personalRoutes from './routes/personal.routes.js'
 import reservasRoutes from './routes/reservas.routes.js'
 
 const app = express()
@@ -17,6 +18,7 @@ app.use('/api/perfil', perfilRoutes)
 app.use('/api/disponibilidad', disponibilidadRoutes)
 app.use('/api/reservas', reservasRoutes)
 app.use('/api/notificaciones', notificacionesRoutes)
+app.use('/api/personal', personalRoutes)
 
 // Ninguna ruta coincidió
 app.use((req, res) => res.status(404).json({ mensaje: 'Ruta no encontrada' }))
