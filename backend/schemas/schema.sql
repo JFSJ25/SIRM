@@ -80,7 +80,13 @@ CREATE TABLE configuracion (
     clave           varchar(100) PRIMARY KEY,
     valor           jsonb NOT NULL,
     descripcion     text,
-    actualizado_en  timestamptz NOT NULL DEFAULT now()
+    actualizado_en  timestamptz NOT NULL DEFAULT now(),
+    -- Rango permitido. Sin rango (zona_horaria) no se edita desde la web
+    minimo          numeric,
+    maximo          numeric,
+    CONSTRAINT configuracion_valor_en_rango CHECK (
+        minimo IS NULL
+        OR CASE WHEN jsonb_typeof(valor) = 'number' THEN valor::numeric BETWEEN minimo AND maximo ELSE false END)
 );
 
 CREATE TABLE fechas_cerradas (
@@ -191,21 +197,21 @@ INSERT INTO turnos_ingreso (id, nombre, hora_inicio, ultimo_ingreso, personas_mi
     (2, 'Cena',        '18:00', '20:30', 1, 6),
     (3, 'Cena grupos', '18:00', '20:00', 7, 10);
 
-INSERT INTO configuracion (clave, valor, descripcion) VALUES
-    ('alerta_inasistencias_cantidad',     '3',   'Inasistencias para mostrar una alerta.'),
-    ('alerta_inasistencias_periodo_dias', '90',  'Periodo para contar inasistencias.'),
-    ('anticipacion_maxima_dias',          '30',  'Anticipacion maxima para reservar.'),
-    ('anticipacion_minima_horas',         '2',   'Anticipacion minima para reservar.'),
-    ('duracion_reserva_hasta_6_minutos',  '90',  'Duracion para grupos de hasta 6 personas.'),
-    ('duracion_reserva_mas_de_6_minutos', '120', 'Duracion para grupos de 7 a 10 personas.'),
-    ('intervalo_horarios_minutos',        '30',  'Intervalo entre horarios de reserva ofrecidos.'),
-    ('limite_cambios_cliente_horas',      '2',   'Horas minimas previas para modificar o cancelar como cliente.'),
-    ('maximo_caracteres_observaciones',   '200', 'Longitud maxima de observaciones.'),
-    ('maximo_personas_reserva',           '10',  'Maximo de personas por reserva.'),
-    ('maximo_reservas_activas_cliente',   '3',   'Maximo de reservas activas por cliente.'),
-    ('recordatorio_horas_antes',          '24',  'Anticipacion del recordatorio de reserva.'),
-    ('tolerancia_llegada_minutos',        '15',  'Tolerancia de llegada antes de marcar inasistencia.'),
-    ('zona_horaria', '"America/Guayaquil"', 'Zona horaria del restaurante.');
+INSERT INTO configuracion (clave, valor, descripcion, minimo, maximo) VALUES
+    ('alerta_inasistencias_cantidad', '3', 'Inasistencias para mostrar una alerta', 1, 20),
+    ('alerta_inasistencias_periodo_dias', '90', 'Días en que se cuentan las inasistencias', 1, 365),
+    ('anticipacion_maxima_dias', '30', 'Anticipación máxima para reservar (días)', 1, 365),
+    ('anticipacion_minima_horas', '2', 'Anticipación mínima para reservar (horas)', 0, 72),
+    ('duracion_reserva_hasta_6_minutos', '90', 'Duración para grupos de hasta 6 personas (minutos)', 30, 240),
+    ('duracion_reserva_mas_de_6_minutos', '120', 'Duración para grupos de 7 a 10 personas (minutos)', 30, 240),
+    ('intervalo_horarios_minutos', '30', 'Intervalo entre los horarios ofrecidos (minutos)', 15, 120),
+    ('limite_cambios_cliente_horas', '2', 'Horas antes en que el cliente todavía puede modificar o cancelar', 0, 72),
+    ('maximo_caracteres_observaciones', '200', 'Longitud máxima de las observaciones (caracteres)', 1, 200),
+    ('maximo_personas_reserva', '10', 'Máximo de personas por reserva', 1, 10),
+    ('maximo_reservas_activas_cliente', '3', 'Máximo de reservas activas por cliente', 1, 20),
+    ('recordatorio_horas_antes', '24', 'Anticipación del recordatorio por correo (horas)', 0, 168),
+    ('tolerancia_llegada_minutos', '15', 'Tolerancia de llegada antes de marcar inasistencia (minutos)', 0, 120),
+    ('zona_horaria', '"America/Guayaquil"', 'Zona horaria del restaurante', NULL, NULL);
 
 SELECT setval(pg_get_serial_sequence('zonas', 'id'), max(id)) FROM zonas;
 SELECT setval(pg_get_serial_sequence('mesas', 'id'), max(id)) FROM mesas;
@@ -1056,7 +1062,11 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 -- RF-45: reservas activas que todavía no empiezan. p_mesa_id NULL = todo el restaurante.
-CREATE OR REPLACE FUNCTION fn_reservas_futuras_mesa(p_mesa_id bigint) RETURNS TABLE (
+-- Para un bloqueo se indican también las fechas y, si no es de día completo, las horas.
+CREATE OR REPLACE FUNCTION fn_reservas_futuras_mesa(
+    p_mesa_id bigint, p_desde date DEFAULT NULL, p_hasta date DEFAULT NULL,
+    p_hora_inicio time DEFAULT NULL, p_hora_fin time DEFAULT NULL
+) RETURNS TABLE (
     codigo text, nombre_contacto text, telefono_contacto text, fecha text, hora text, personas integer, mesa integer, estado text
 )
 LANGUAGE sql STABLE AS $$
@@ -1066,6 +1076,8 @@ LANGUAGE sql STABLE AS $$
     WHERE (p_mesa_id IS NULL OR d.mesa_id = p_mesa_id)
       AND d.estado IN ('pendiente', 'confirmada')
       AND d.fecha + d.hora_inicio > fn_ahora_local()
+      AND (p_desde IS NULL OR d.fecha BETWEEN p_desde AND p_hasta)
+      AND (p_hora_inicio IS NULL OR (d.hora_inicio < p_hora_fin AND d.hora_fin > p_hora_inicio))
     ORDER BY d.fecha, d.hora_inicio, d.mesa;
 $$;
 
@@ -1110,7 +1122,8 @@ BEGIN
            coalesce(round(100.0 * count(DISTINCT (r.fecha, r.mesa_id)) / nullif(v_mesas * v_dias, 0), 1), 0)
     FROM generate_series(
         (SELECT extract(hour FROM min(hora_apertura))::integer FROM horarios_atencion),
-        (SELECT extract(hour FROM max(hora_cierre))::integer - 1 FROM horarios_atencion)) x(hora)
+        -- Si se cierra a las 22:30, la última franja es la de las 22:00
+        (SELECT extract(hour FROM max(hora_cierre) - interval '1 minute')::integer FROM horarios_atencion)) x(hora)
     LEFT JOIN reservas r
         ON r.fecha BETWEEN p_desde AND p_hasta
        AND r.estado IN ('pendiente', 'confirmada', 'completada')
@@ -1194,6 +1207,78 @@ BEGIN
     -- Guardan el correo en "destinatario"
     DELETE FROM notificaciones WHERE usuario_id = p_usuario_id;
 END;
+$$;
+
+
+-- 016: edición de mesas (RF-42; RN-02, RN-22)
+
+-- RF-42. No deja una reserva próxima en una mesa más chica que el grupo (RN-02).
+-- Cambiar la zona lo impide la llave foránea si algún cliente la eligió para esa mesa (RN-22).
+CREATE OR REPLACE FUNCTION sp_editar_mesa(
+    p_mesa_id bigint, p_numero integer, p_capacidad integer, p_zona_id bigint
+) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_personas integer;
+BEGIN
+    LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
+
+    SELECT max(r.numero_personas) INTO v_personas
+    FROM reservas r
+    WHERE r.mesa_id = p_mesa_id
+      AND r.estado IN ('pendiente', 'confirmada')
+      AND r.fecha + r.hora_fin > fn_ahora_local();
+
+    IF p_capacidad < v_personas THEN
+        RAISE EXCEPTION 'La mesa tiene una reserva próxima para % personas. Reasígnala antes de reducir la capacidad.', v_personas
+            USING DETAIL = 'RF-42';
+    END IF;
+
+    UPDATE mesas SET numero = p_numero, capacidad = p_capacidad, zona_id = p_zona_id WHERE id = p_mesa_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Mesa no encontrada.' USING DETAIL = 'NO_ENCONTRADA';
+    END IF;
+END;
+$$;
+
+
+-- 017: cuadrícula de mesas del personal (RF-41)
+
+-- RF-41: una fila por mesa y franja, desde la apertura hasta el cierre. Sin filas = no se atiende ese día.
+-- La franja está libre si no tiene código de reserva ni está bloqueada.
+CREATE OR REPLACE FUNCTION fn_cuadricula_mesas(p_fecha date) RETURNS TABLE (
+    mesa integer, capacidad integer, zona text, hora text, bloqueada boolean,
+    codigo text, nombre_contacto text, personas integer, estado text
+)
+LANGUAGE sql STABLE AS $$
+    SELECT m.numero::integer, m.capacidad::integer, z.nombre::text, to_char(f.inicio, 'HH24:MI'),
+           EXISTS (SELECT 1 FROM fechas_cerradas c WHERE c.fecha = p_fecha)
+           OR EXISTS (
+               SELECT 1 FROM bloqueos b
+               WHERE (b.mesa_id IS NULL OR b.mesa_id = m.id)
+                 AND p_fecha BETWEEN b.fecha_inicio AND b.fecha_fin
+                 AND (b.hora_inicio IS NULL
+                      OR (p_fecha + b.hora_inicio < f.inicio + p.intervalo AND p_fecha + b.hora_fin > f.inicio))),
+           r.codigo, r.nombre_contacto, r.personas, r.estado
+    FROM horarios_atencion h
+    CROSS JOIN (SELECT make_interval(mins => fn_config('intervalo_horarios_minutos')::integer) AS intervalo) p
+    CROSS JOIN LATERAL generate_series(
+        p_fecha + h.hora_apertura, p_fecha + h.hora_cierre - interval '1 minute', p.intervalo) f(inicio)
+    CROSS JOIN mesas m
+    JOIN zonas z ON z.id = m.zona_id
+    LEFT JOIN LATERAL (
+        SELECT d.codigo, d.nombre_contacto, d.personas, d.estado
+        FROM v_reservas_detalle d
+        WHERE d.mesa_id = m.id
+          AND d.fecha = p_fecha
+          AND d.estado IN ('pendiente', 'confirmada', 'completada')
+          AND p_fecha + d.hora_inicio < f.inicio + p.intervalo
+          AND p_fecha + d.hora_fin > f.inicio
+        ORDER BY d.hora_inicio
+        LIMIT 1) r ON true
+    WHERE h.dia_semana = extract(dow FROM p_fecha)
+      AND m.activa
+    ORDER BY m.numero, f.inicio;
 $$;
 
 
