@@ -13,6 +13,9 @@ export const pool = new Pool({
   port: Number(process.env.DB_PORT)
 })
 
+// Si PostgreSQL se reinicia, pg avisa aquí. Sin esto la API se cerraría; así reconecta en la siguiente consulta.
+pool.on('error', (error) => console.error('Se perdió una conexión con PostgreSQL:', error.message))
+
 export const verificarConexion = async () => {
   try {
     await pool.query('SELECT NOW()')
