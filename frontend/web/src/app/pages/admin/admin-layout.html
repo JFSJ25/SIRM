@@ -58,6 +58,13 @@
           ><strong>{{ user()?.nombre }}</strong
           ><small>{{ user()?.correo }}</small></span
         >
+        <button
+          class="logout-button btn btn-sm btn-outline-primary"
+          type="button"
+          (click)="logout()"
+        >
+          Salir
+        </button>
       </div>
     </header>
     <main class="page-content" id="contenido" tabindex="-1">
