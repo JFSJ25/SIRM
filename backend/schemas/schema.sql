@@ -217,67 +217,6 @@ SELECT setval(pg_get_serial_sequence('turnos_ingreso', 'id'), max(id)) FROM turn
 -- Las reglas lanzan P0001 con un mensaje para el usuario y el código (RN-xx) en DETAIL.
 -- ---------------------------------------------------------------------
 
-CREATE VIEW public.v_reservas_detalle AS
- SELECT (r.id)::text AS id,
-    (r.codigo)::text AS codigo,
-    (r.nombre_contacto)::text AS nombre_contacto,
-    (r.telefono_contacto)::text AS telefono_contacto,
-    r.fecha,
-    r.hora_inicio,
-    (r.numero_personas)::integer AS personas,
-    (m.numero)::integer AS mesa,
-    (z.nombre)::text AS zona,
-    (r.estado)::text AS estado,
-    (r.origen)::text AS origen,
-    (r.observaciones)::text AS observaciones,
-    r.usuario_id
-   FROM ((public.reservas r
-     JOIN public.mesas m ON ((m.id = r.mesa_id)))
-     JOIN public.zonas z ON ((z.id = m.zona_id)));
-
-CREATE VIEW public.v_resumen_diario AS
- WITH reloj AS (
-         SELECT (timezone('America/Guayaquil'::text, now()))::date AS hoy
-        )
- SELECT ( SELECT (count(*))::integer AS count
-           FROM public.reservas r,
-            reloj c
-          WHERE ((r.fecha = c.hoy) AND (r.estado IN ('pendiente', 'confirmada')))) AS reservas_activas_hoy,
-    ( SELECT (COALESCE(sum(r.numero_personas), (0)::bigint))::integer AS "coalesce"
-           FROM public.reservas r,
-            reloj c
-          WHERE ((r.fecha = c.hoy) AND (r.estado IN ('pendiente', 'confirmada')))) AS comensales_hoy,
-    ( SELECT (count(*))::integer AS count
-           FROM public.reservas r,
-            reloj c
-          WHERE ((r.fecha = c.hoy) AND (r.estado = 'pendiente'))) AS pendientes_hoy,
-    ( SELECT (count(*))::integer AS count
-           FROM public.mesas
-          WHERE (mesas.activa = true)) AS mesas_activas,
-    ( SELECT (count(*))::integer AS count
-           FROM public.mesas) AS total_mesas,
-    ( SELECT (COALESCE(sum(mesas.capacidad), (0)::bigint))::integer AS "coalesce"
-           FROM public.mesas
-          WHERE (mesas.activa = true)) AS plazas_activas,
-    ( SELECT (count(*))::integer AS count
-           FROM public.reservas r,
-            reloj c
-          WHERE ((r.fecha = c.hoy) AND (r.estado IN ('pendiente', 'confirmada')))) AS total_reservas_hoy;
-
-CREATE VIEW public.v_auditoria_detalle AS
- SELECT (a.id)::text AS id,
-    to_char((a.fecha_hora AT TIME ZONE 'America/Guayaquil'::text), 'YYYY-MM-DD'::text) AS fecha,
-    to_char((a.fecha_hora AT TIME ZONE 'America/Guayaquil'::text), 'HH24:MI'::text) AS hora,
-    (COALESCE(u.nombre, 'Sistema'::character varying))::text AS actor,
-    (a.accion)::text AS accion,
-    (COALESCE(r.codigo, '—'::character varying))::text AS referencia,
-    concat_ws(' → '::text, (a.valor_anterior)::text, (a.valor_nuevo)::text) AS detalle,
-    a.fecha_hora,
-    a.id AS id_orden
-   FROM ((public.auditoria a
-     LEFT JOIN public.usuarios u ON ((u.id = a.usuario_id)))
-     LEFT JOIN public.reservas r ON ((r.id = a.reserva_id)));
-
 
 -- 001: integridad de reservas (BD-01, BD-02 y BD-03)
 
@@ -339,6 +278,63 @@ BEGIN
     RETURN v_prefijo || lpad(v_numero::text, greatest(4, length(v_numero::text)), '0');
 END;
 $$;
+
+
+-- 004: vistas de detalle sin zona horaria fija; agrega hora_fin y mesas reservadas (RF-40)
+
+CREATE OR REPLACE VIEW v_reservas_detalle AS
+SELECT r.id::text                AS id,
+       r.codigo::text            AS codigo,
+       r.nombre_contacto::text   AS nombre_contacto,
+       r.telefono_contacto::text AS telefono_contacto,
+       r.fecha,
+       r.hora_inicio,
+       r.numero_personas::integer AS personas,
+       m.numero::integer         AS mesa,
+       z.nombre::text            AS zona,
+       r.estado::text            AS estado,
+       r.origen::text            AS origen,
+       r.observaciones::text     AS observaciones,
+       r.usuario_id,
+       r.hora_fin,
+       r.mesa_id,
+       r.zona_preferida_id
+FROM reservas r
+JOIN mesas m ON m.id = r.mesa_id
+JOIN zonas z ON z.id = m.zona_id;
+
+CREATE OR REPLACE VIEW v_resumen_diario AS
+WITH del_dia AS (
+    SELECT r.estado, r.numero_personas, r.mesa_id,
+           r.estado IN ('pendiente', 'confirmada') AS activa
+    FROM reservas r
+    WHERE r.fecha = fn_ahora_local()::date
+)
+SELECT (SELECT count(*)::integer FROM del_dia WHERE activa)                          AS reservas_activas_hoy,
+       (SELECT coalesce(sum(numero_personas), 0)::integer FROM del_dia WHERE activa) AS comensales_hoy,
+       (SELECT count(*)::integer FROM del_dia WHERE estado = 'pendiente')            AS pendientes_hoy,
+       (SELECT count(*)::integer FROM mesas WHERE activa)                            AS mesas_activas,
+       (SELECT count(*)::integer FROM mesas)                                         AS total_mesas,
+       (SELECT coalesce(sum(capacidad), 0)::integer FROM mesas WHERE activa)         AS plazas_activas,
+       (SELECT count(*)::integer FROM del_dia WHERE estado <> 'cancelada')           AS total_reservas_hoy,
+       (SELECT count(DISTINCT mesa_id)::integer FROM del_dia WHERE activa)           AS mesas_reservadas_hoy;
+
+CREATE OR REPLACE VIEW v_auditoria_detalle AS
+SELECT a.id::text                                 AS id,
+       to_char(t.fecha_local, 'YYYY-MM-DD')       AS fecha,
+       to_char(t.fecha_local, 'HH24:MI')          AS hora,
+       coalesce(u.nombre, 'Sistema')::text        AS actor,
+       a.accion::text                             AS accion,
+       coalesce(r.codigo, '—')::text              AS referencia,
+       concat_ws(' → ', a.valor_anterior::text, a.valor_nuevo::text) AS detalle,
+       a.fecha_hora,
+       a.id                                       AS id_orden
+FROM auditoria a
+CROSS JOIN LATERAL (
+    SELECT a.fecha_hora AT TIME ZONE (fn_config('zona_horaria') #>> '{}') AS fecha_local
+) t
+LEFT JOIN usuarios u ON u.id = a.usuario_id
+LEFT JOIN reservas r ON r.id = a.reserva_id;
 
 CREATE FUNCTION public.fn_horarios_disponibles(p_fecha date, p_personas smallint, p_zona_id bigint, p_intervalo_minutos integer, p_duracion_pequena integer, p_duracion_grande integer, p_anticipacion_minima_horas integer, p_anticipacion_maxima_dias integer) RETURNS TABLE(hora text)
     LANGUAGE sql STABLE
