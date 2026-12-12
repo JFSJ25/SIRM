@@ -114,7 +114,7 @@ Content-Type: application/json
 GET {{api}}/reservas/{{codigo}}
 Authorization: Bearer {{intruso.response.body.token}}
 
-### CP-15: un cliente entra a /api/admin (404 hasta F4)
+### CP-15: un cliente entra a /api/admin (403)
 GET {{api}}/admin/mesas
 Authorization: Bearer {{token}}
 
@@ -203,3 +203,113 @@ Authorization: Bearer {{personal.response.body.token}}
 Content-Type: application/json
 
 { "estado": "cancelada", "motivo": "Lo pidió el cliente" }
+
+# ---------------------------------------------------------------------
+# ADMINISTRACIÓN (necesita datos_prueba.sql). Ejecuta primero "admin".
+# ---------------------------------------------------------------------
+
+### Ingresar como administrador
+# @name admin
+POST {{api}}/auth/ingresar
+Content-Type: application/json
+
+{ "correo": "admin@sirm.test", "contrasena": "Sirm2026*" }
+
+### CP-16: el personal no entra (403)
+GET {{api}}/admin/configuracion
+Authorization: Bearer {{personal.response.body.token}}
+
+### Mesas
+# @name mesasAdmin
+GET {{api}}/admin/mesas
+Authorization: Bearer {{admin.response.body.token}}
+
+### Crear mesa (409 si el número ya existe)
+POST {{api}}/admin/mesas
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "numero": 19, "capacidad": 4, "zona": "Interior" }
+
+### CP-21: desactivar la mesa 1. Con reservas futuras responde 409 y la lista; repite con "confirmar": true
+PATCH {{api}}/admin/mesas/{{mesasAdmin.response.body.mesas[0].id}}/estado
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "activa": false }
+
+### CP-21: eliminar una mesa con reservas (409)
+DELETE {{api}}/admin/mesas/{{mesasAdmin.response.body.mesas[0].id}}
+Authorization: Bearer {{admin.response.body.token}}
+
+### Horario semanal (para guardarlo: PUT con { "horarios": [...] })
+GET {{api}}/admin/horarios
+Authorization: Bearer {{admin.response.body.token}}
+
+### Crear turno
+POST {{api}}/admin/turnos
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "nombre": "Merienda", "hora_inicio": "16:00", "ultimo_ingreso": "17:00", "personas_min": 1, "personas_max": 4 }
+
+### Guardar parámetros (400 si alguno está fuera de rango)
+PUT {{api}}/admin/configuracion
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "parametros": { "tolerancia_llegada_minutos": 15 } }
+
+### Cerrar una fecha
+POST {{api}}/admin/fechas-cerradas
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "fecha": "{{fecha}}", "motivo": "Feriado" }
+
+### Abrirla otra vez
+DELETE {{api}}/admin/fechas-cerradas/{{fecha}}
+Authorization: Bearer {{admin.response.body.token}}
+
+### CP-22: bloquear todo el restaurante. Con "mesa_id", una mesa; con "hora_inicio" y "hora_fin", unas horas
+# @name bloqueo
+POST {{api}}/admin/bloqueos
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "fecha_inicio": "{{fecha}}", "fecha_fin": "{{fecha}}", "motivo": "Evento privado", "confirmar": true }
+
+### Quitar el bloqueo
+DELETE {{api}}/admin/bloqueos/{{bloqueo.response.body.bloqueo.id}}
+Authorization: Bearer {{admin.response.body.token}}
+
+### Crear cuenta del personal
+# @name cuenta
+POST {{api}}/admin/personal
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "nombre": "Luis Sala", "correo": "luis@sirm.test", "contrasena": "Sirm2026*" }
+
+### Desactivarla (también sirve para clientes)
+PATCH {{api}}/admin/usuarios/{{cuenta.response.body.usuario.id}}/estado
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "estado": "inactivo" }
+
+### Reporte de reservas. Los otros: ocupacion y cancelaciones
+GET {{api}}/admin/reportes/reservas?desde=2026-12-01&hasta=2026-12-31&agrupar=semana
+Authorization: Bearer {{admin.response.body.token}}
+
+### El mismo reporte en CSV
+GET {{api}}/admin/reportes/reservas/csv?desde=2026-12-01&hasta=2026-12-31
+Authorization: Bearer {{admin.response.body.token}}
+
+### Auditoría (filtros opcionales: reserva, usuario, desde, hasta)
+GET {{api}}/admin/auditoria?usuario=diego
+Authorization: Bearer {{admin.response.body.token}}
+
+### Cuadrícula de mesas (personal y administrador)
+GET {{api}}/personal/cuadricula?fecha={{fecha}}
+Authorization: Bearer {{admin.response.body.token}}

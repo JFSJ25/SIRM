@@ -6,8 +6,8 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 | Parte | Estado |
 |---|---|
 | `backend/schemas`: base de datos con las reglas de negocio | Lista |
-| `frontend/web`: Angular 22 | Pantallas del cliente y del personal listas. Falta conectar el panel de administración |
-| `backend/api-web` | Cuentas, disponibilidad, reservas del cliente, notificaciones y personal. Faltan administración y correos |
+| `frontend/web`: Angular 22 | Pantallas del cliente, del personal y del administrador listas. Falta la respuesta al recordatorio |
+| `backend/api-web` | Cuentas, disponibilidad, reservas del cliente, notificaciones, personal y administración. Faltan los correos |
 | `backend/api-mobile`, `frontend/mobile` | Pendientes |
 
 ## Requisitos
@@ -20,6 +20,8 @@ En pgAdmin:
 3. Ejecuta `backend/schemas/datos_prueba.sql`. Las cuentas de prueba están al inicio del archivo.
 
 `schema.sql` crea el usuario `sirm_app` sin contraseña si no existe. Asígnale una para que las APIs puedan conectarse.
+
+Si tu base ya existía, aplica en orden las migraciones de `backend/schemas/migraciones` que le falten.
 
 ### Pruebas
 1. En `backend/schemas`, copia `.env.example` como `.env` y completa los valores. Usa el usuario `postgres` y `sirm_pruebas` como base de pruebas.
@@ -37,7 +39,7 @@ En pgAdmin:
 ## Frontend web
 1. Deja corriendo la API web (`npm run dev` en `backend/api-web`).
 2. En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).
-3. Ingresa con una cuenta de prueba (contraseña `Sirm2026*`): `cliente01@sirm.test` para reservar o `personal1@sirm.test` para atender las reservas del día.
+3. Ingresa con una cuenta de prueba (contraseña `Sirm2026*`): `cliente01@sirm.test` para reservar, `personal1@sirm.test` para atender las reservas del día o `admin@sirm.test` para administrar el local.
 
 ### Probar la inasistencia sin esperar (CP-19)
 1. Como personal, registra una reserva para 8 personas en cualquier fecha y copia su código. Usa la mesa 18, que los datos de prueba no ocupan.

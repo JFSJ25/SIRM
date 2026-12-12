@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.3 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.4 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -475,7 +475,9 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `fn_listar_reservas(filtros)` | Función | Listado para personal y administrador |
 | `fn_reservas_usuario(usuario_id)` | Función | Próximas e historial del cliente |
 | `fn_alertas_inasistencia()` | Función | Clientes con 3 inasistencias en 90 días |
-| `fn_reservas_futuras_mesa(mesa_id)` | Función | Para advertir al desactivar o bloquear |
+| `fn_reservas_futuras_mesa(mesa_id, desde, hasta, hora_inicio, hora_fin)` | Función | Para advertir al desactivar, bloquear o cerrar una fecha; el rango es opcional |
+| `sp_editar_mesa(…)` | Procedimiento/función | Edita una mesa; no reduce la capacidad si una reserva próxima ya no cabe (RF-42) |
+| `fn_cuadricula_mesas(fecha)` | Función | Cada mesa y franja del día: libre, bloqueada o reservada (RF-41) |
 | `fn_reporte_*` | Funciones | Reservas por día/semana, ocupación por franja, cancelaciones e inasistencias |
 | `fn_encolar_recordatorios()` | Función | Crea los recordatorios pendientes (la llama la tarea de `api-web`) |
 | `v_reservas_detalle`, `v_resumen_diario`, `v_auditoria_detalle` | Vistas | Detalle de reservas, resumen del día y auditoría legible |
@@ -518,6 +520,7 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 | GET | `/api/personal/alertas-inasistencia` | Personal, Admin | RF-38 |
 | GET | `/api/personal/clientes?busqueda` | Personal, Admin | RF-32, RF-52 |
 | GET | `/api/personal/reservas/:codigo/mesas-disponibles` | Personal, Admin | RF-37 |
+| GET | `/api/personal/cuadricula?fecha` | Personal, Admin | RF-41 |
 | GET / POST | `/api/admin/mesas` | Admin | RF-42 |
 | PUT / DELETE | `/api/admin/mesas/:id` | Admin | RF-42, RF-44 |
 | PATCH | `/api/admin/mesas/:id/estado` | Admin | RF-43, RF-45 |
@@ -534,6 +537,12 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 | GET | `/api/admin/reportes/cancelaciones?desde&hasta` | Admin | RF-55 |
 | GET | `/api/admin/reportes/:tipo/csv` | Admin | RF-56 |
 | GET | `/api/admin/auditoria?reserva&usuario&desde&hasta` | Admin | RF-58 |
+
+**Advertencia de RF-45:** al desactivar una mesa, cerrar una fecha o crear un bloqueo con reservas futuras afectadas, la API no hace el cambio y responde 409 con `{ mensaje, total, reservas }`. La petición se repite con `confirmar: true`. Las reservas afectadas no se cancelan solas.
+
+**Cuentas del personal:** al editar, `contrasena` es opcional; permite al administrador asignar una nueva, porque no hay recuperación de contraseña (C-06). `/api/admin/usuarios/:id/estado` nunca cambia la cuenta de un administrador.
+
+**Configuración:** cada parámetro tiene su rango permitido en la tabla `configuracion`. `zona_horaria` no se edita desde la web.
 
 ### 11.2 `api-mobile` (puerto 3001) — solo clientes
 
@@ -599,7 +608,8 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
    - `P0001` (regla de negocio de una rutina) → 400 o 409 con el mensaje en español de la rutina.
    - `23P01` (exclusión: solapamiento) → 409 "La mesa ya no está disponible en ese horario".
    - `23505` (único: correo repetido) → 409.
-   - `23503` (llave foránea) → 409.
+   - `23503` o `23001` (llave foránea; PostgreSQL 18 usa el segundo con `ON DELETE RESTRICT`) → 409.
+   - `23514` (restricción `CHECK`) → 400.
    - `22xxx` de formato (por ejemplo, una fecha inexistente) → 400.
    - Cualquier otro → 500 con mensaje genérico; el detalle solo va a la consola.
 3. **Middlewares** en `src/middlewares/`: `autenticar.js` (verifica JWT) y `autorizar.js` (`autorizar('personal', 'administrador')`). Sin sesión válida o con la cuenta desactivada → 401; rol no permitido → 403.
@@ -680,11 +690,11 @@ Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backe
 | **F1. Base de datos** | `schema.sql` inicial a partir de la base real; migraciones con BD-01 a BD-05 y las rutinas de 10.3; `datos_prueba.sql`; pruebas de reglas con `node:test` en `backend/schemas/pruebas/` (con su propio `package.json`) | `schema.sql` crea la base completa en una base vacía; CP-01 a CP-14 y CP-19 pasan, incluida la concurrencia | 1 |
 | **F2. `api-web` base** | Conexión, `utils/errores.js`, middlewares, auth (registro, ingreso, yo), perfil, disponibilidad, reservas del cliente, notificaciones in-app | Endpoints probados con Postman/REST Client; CP-15 pasa | 1 |
 | **F3. Web del cliente** | En `frontend/web/`: adaptar rutas de API, agregar modificar reserva, perfil y notificaciones | CA-01 en web | 2 |
-| **F4. Personal y administración** | Endpoints `/api/personal` y `/api/admin`; construir el panel del personal y conectar el panel de administración recuperado | CA-07, CA-08, CP-16, CP-18 a CP-22 | 2 |
+| **F4. Personal y administración** | Endpoints `/api/personal` y `/api/admin`; construir el panel del personal y conectar el panel de administración recuperado, con reportes y auditoría | CA-07, CA-08, CP-16, CP-18 a CP-22 | 2 |
 | **F5. Correos y recordatorios** | Tarea programada en `api-web` (`node-cron` + `nodemailer` con SMTP gratuito de pruebas), reintentos, enlace de respuesta | CA-09, CP-23, CP-24 | 3 |
 | **F6. `api-mobile`** | En `backend/api-mobile/`: misma estructura de capas que `api-web` (sin copiar código compartido), solo endpoints de la sección 11.2, rechazo de roles no cliente; sin migraciones propias | CP-13, CP-17 | 3 |
 | **F7. App móvil** | En `frontend/mobile/`, Ionic + Angular + Capacitor: ingreso, registro, disponibilidad, reservar, mis reservas, modificar, cancelar, notificaciones, perfil; APK de prueba | CA-01 y CA-12 en Android | 3 |
-| **F8. Cierre** | Reportes y auditoría pendientes, GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, ensayo de la demo | CA-01 a CA-13 | 4 |
+| **F8. Cierre** | GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, ensayo de la demo | CA-01 a CA-13 | 4 |
 
 ### 15.3 Estrategia si falta tiempo
 Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo lo **M**) es: base de datos con reglas y pruebas, `api-web` y web para los tres roles, `api-mobile` y app con el flujo del cliente.
@@ -745,3 +755,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.1 | 11-dic-2026 | Aclaraciones de F1: anticipación para todos los roles, qué cuenta para el límite de 3, mesa ocupada por una Completada y correcciones de estado (RF-32, RN-05, RN-11, RN-12, 7.1); estado real de la base (10.1); simplificación de las rutinas | *(equipo)* |
 | 4.2 | 11-dic-2026 | F2: `sp_eliminar_cuenta` para RF-07 (10.3); respuestas 400 por formato, 401 y 403 (13); la zona se envía por nombre (11) | *(equipo)* |
 | 4.3 | 11-dic-2026 | F4: `/api/personal/clientes` (sin él no se puede registrar a un cliente con cuenta, RF-32) y `/api/personal/reservas/:codigo/mesas-disponibles` (el personal no tiene otra forma de ver las mesas, RF-37) (11.1) | *(equipo)* |
+| 4.4 | 12-dic-2026 | F4: reportes y auditoría pasan de F8 a F4; `/api/personal/cuadricula` (RF-41); advertencia con `confirmar` (RF-45), también al cerrar una fecha; contraseña opcional al editar al personal (RF-51); rango permitido de cada parámetro (RF-48); rutinas nuevas (10.3) | *(equipo)* |

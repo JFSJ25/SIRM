@@ -33,7 +33,7 @@ SIRM/
 - Cada aplicación tiene su propio `package.json`. **Web y móvil no comparten API ni código**; solo comparten la base de datos.
 - `api-mobile` expone solo lo del cliente (sección 11.2): registro, ingreso, perfil, disponibilidad, sus reservas (crear, ver, modificar, cancelar) y notificaciones in-app. En el ingreso rechaza cuentas de personal y administrador. No envía correos.
 - `api-web` expone todo (sección 11.1) y es la única que ejecuta la tarea programada de correos y recordatorios.
-- `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Las pantallas del cliente ya usan `api-web` y Bootstrap (solo su CSS; colores en `src/styles.css`). El panel del personal (`core/staff`, `pages/staff`, ruta `/personal`) también lo usa el administrador para las reservas. El panel de administración (`core/admin`, `pages/admin`) todavía usa rutas en inglés (`/api/admin/tables`…) y lee `error.error.error.mensaje`: se adapta en la parte B de F4 a la sección 11.1 y a `core/api-error.ts`.
+- `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Las pantallas del cliente ya usan `api-web` y Bootstrap (solo su CSS; colores en `src/styles.css`). El panel del personal (`core/staff`, `pages/staff`, ruta `/personal`) también lo usa el administrador para las reservas. El panel de administración (`core/admin`, `pages/admin`, ruta `/admin`) usa las rutas de la sección 11.1; desactivar, cerrar o bloquear con reservas futuras muestra `reservations-warning` y repite la petición con `confirmar: true` (RF-45).
 - `frontend/mobile` puede copiar modelos y lógica del flujo de reserva de la web, adaptados a componentes Ionic; no los importa.
 
 ## Base de datos (PostgreSQL, base `sirm`, ya creada)
@@ -103,7 +103,7 @@ Respuestas: éxito `{ mensaje, recurso }`; listados `{ mensaje, total, reservas 
 
 Reglas que mejoran el estilo base:
 - Nunca `MAX(id) + 1`: las tablas usan IDENTITY.
-- Nunca devolver `error.message` en un 500. `responderError` traduce: `P0001` (regla de negocio) → 400/409 con el mensaje de la rutina; `23P01` (solapamiento) → 409; `23505` (único) → 409; `23503` (llave foránea) → 409; otro → 500 genérico y el detalle solo a consola.
+- Nunca devolver `error.message` en un 500. `responderError` traduce: `P0001` (regla de negocio) → 400/409 con el mensaje de la rutina; `23P01` (solapamiento) → 409; `23505` (único) → 409; `23503` o `23001` (llave foránea; PostgreSQL 18 usa el segundo) → 409; `23514` (`CHECK`) → 400; otro → 500 genérico y el detalle solo a consola.
 - Cada endpoint verifica rol (`autorizar('personal', 'administrador')`) y propiedad del recurso.
 - Rutas en español según la sección 11 del alcance.
 - Scripts: `dev` (`node --watch src/app.js`), `start`, `test` (`node --test`).
