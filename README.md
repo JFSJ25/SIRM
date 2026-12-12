@@ -6,8 +6,8 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 | Parte | Estado |
 |---|---|
 | `backend/schemas`: base de datos con las reglas de negocio | Lista |
-| `frontend/web`: Angular 22 | Pantallas del cliente listas. Faltan el panel del personal y conectar el de administración |
-| `backend/api-web` | Cuentas, disponibilidad, reservas del cliente y notificaciones. Faltan personal, administración y correos |
+| `frontend/web`: Angular 22 | Pantallas del cliente y del personal listas. Falta conectar el panel de administración |
+| `backend/api-web` | Cuentas, disponibilidad, reservas del cliente, notificaciones y personal. Faltan administración y correos |
 | `backend/api-mobile`, `frontend/mobile` | Pendientes |
 
 ## Requisitos
@@ -37,6 +37,19 @@ En pgAdmin:
 ## Frontend web
 1. Deja corriendo la API web (`npm run dev` en `backend/api-web`).
 2. En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).
-3. Ingresa con `cliente01@sirm.test` (contraseña `Sirm2026*`) o crea una cuenta.
+3. Ingresa con una cuenta de prueba (contraseña `Sirm2026*`): `cliente01@sirm.test` para reservar o `personal1@sirm.test` para atender las reservas del día.
+
+### Probar la inasistencia sin esperar (CP-19)
+1. Como personal, registra una reserva para 8 personas en cualquier fecha y copia su código. Usa la mesa 18, que los datos de prueba no ocupan.
+2. En pgAdmin, muévela a "hace 10 minutos". Hazlo antes de las 22:30, porque una reserva no puede pasar de la medianoche:
+   ```sql
+   UPDATE reservas
+   SET fecha = fn_ahora_local()::date,
+       hora_inicio = fn_ahora_local()::time - interval '10 minutes',
+       hora_fin = fn_ahora_local()::time + interval '1 hour'
+   WHERE codigo = 'RES-...';
+   ```
+3. En la web, "No asistió" se rechaza: la tolerancia es de 15 minutos.
+4. Repite el `UPDATE` con `'16 minutes'`: ahora se acepta.
 
 Pruebas: `npm test -- --watch=false`. No necesitan la API.

@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.2 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.3 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -516,6 +516,8 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 | PATCH | `/api/personal/reservas/:codigo/estado` | Personal, Admin | RF-33, RF-35, RF-36, cancelación con motivo |
 | PATCH | `/api/personal/reservas/:codigo/mesa` | Personal, Admin | RF-37 |
 | GET | `/api/personal/alertas-inasistencia` | Personal, Admin | RF-38 |
+| GET | `/api/personal/clientes?busqueda` | Personal, Admin | RF-32, RF-52 |
+| GET | `/api/personal/reservas/:codigo/mesas-disponibles` | Personal, Admin | RF-37 |
 | GET / POST | `/api/admin/mesas` | Admin | RF-42 |
 | PUT / DELETE | `/api/admin/mesas/:id` | Admin | RF-42, RF-44 |
 | PATCH | `/api/admin/mesas/:id/estado` | Admin | RF-43, RF-45 |
@@ -742,3 +744,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.0 | 11-dic-2026 | Estructura `frontend/{web,mobile}` y `backend/{schemas,api-web,api-mobile}`; migraciones; APIs separadas para web y móvil; reglas en PostgreSQL; Ionic; estilo `backend-HR`; correcciones de BD; frontend recuperado; plan con Claude Code | *(equipo)* |
 | 4.1 | 11-dic-2026 | Aclaraciones de F1: anticipación para todos los roles, qué cuenta para el límite de 3, mesa ocupada por una Completada y correcciones de estado (RF-32, RN-05, RN-11, RN-12, 7.1); estado real de la base (10.1); simplificación de las rutinas | *(equipo)* |
 | 4.2 | 11-dic-2026 | F2: `sp_eliminar_cuenta` para RF-07 (10.3); respuestas 400 por formato, 401 y 403 (13); la zona se envía por nombre (11) | *(equipo)* |
+| 4.3 | 11-dic-2026 | F4: `/api/personal/clientes` (sin él no se puede registrar a un cliente con cuenta, RF-32) y `/api/personal/reservas/:codigo/mesas-disponibles` (el personal no tiene otra forma de ver las mesas, RF-37) (11.1) | *(equipo)* |

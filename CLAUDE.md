@@ -33,7 +33,7 @@ SIRM/
 - Cada aplicación tiene su propio `package.json`. **Web y móvil no comparten API ni código**; solo comparten la base de datos.
 - `api-mobile` expone solo lo del cliente (sección 11.2): registro, ingreso, perfil, disponibilidad, sus reservas (crear, ver, modificar, cancelar) y notificaciones in-app. En el ingreso rechaza cuentas de personal y administrador. No envía correos.
 - `api-web` expone todo (sección 11.1) y es la única que ejecuta la tarea programada de correos y recordatorios.
-- `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Las pantallas del cliente ya usan `api-web` y Bootstrap (solo su CSS; colores en `src/styles.css`). El panel de administración (`core/admin`, `pages/admin`) todavía usa rutas en inglés (`/api/admin/tables`…) y lee `error.error.error.mensaje`: se adapta en F4 a la sección 11.1 y a `core/api-error.ts`. No existe todavía el panel del rol personal.
+- `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Las pantallas del cliente ya usan `api-web` y Bootstrap (solo su CSS; colores en `src/styles.css`). El panel del personal (`core/staff`, `pages/staff`, ruta `/personal`) también lo usa el administrador para las reservas. El panel de administración (`core/admin`, `pages/admin`) todavía usa rutas en inglés (`/api/admin/tables`…) y lee `error.error.error.mensaje`: se adapta en la parte B de F4 a la sección 11.1 y a `core/api-error.ts`.
 - `frontend/mobile` puede copiar modelos y lógica del flujo de reserva de la web, adaptados a componentes Ionic; no los importa.
 
 ## Base de datos (PostgreSQL, base `sirm`, ya creada)
@@ -126,6 +126,6 @@ Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan
 
 **Pruebas de la base** (desde `backend/schemas`): `npm install` y `npm test`. Borran y recrean la base `sirm_pruebas`, nunca `sirm`. El `.env` de esa carpeta se usa solo para las pruebas.
 
-**API web** (desde `backend/api-web`): `npm install`, `npm run dev` (puerto 3000) y `npm test`. Las pruebas recrean `sirm_pruebas` con el `.env` de `backend/schemas` y levantan la API en el puerto 3100 con el suyo (`sirm_app`). Peticiones manuales: `test/api-web.http` (REST Client).
+**API web** (desde `backend/api-web`): `npm install`, `npm run dev` (puerto 3000) y `npm test`. Las pruebas recrean `sirm_pruebas` con el `.env` de `backend/schemas` y levantan la API en el puerto 3100 con el suyo (`sirm_app`); los archivos se ejecutan de uno en uno porque comparten esa base. Peticiones manuales: `test/api-web.http` (REST Client).
 
 **Frontend web** (desde `frontend/web`): `npm ci`, `npm start` (puerto 4200; `proxy.conf.json` envía `/api` al 3000, así que `api-web` debe estar corriendo), `npm run build`, `npm test -- --watch=false`
