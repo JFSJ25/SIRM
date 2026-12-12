@@ -111,4 +111,19 @@ Reglas que mejoran el estilo base:
 5. Al terminar cada fase, agrega aquí abajo los comandos nuevos.
 
 ## Comandos
-Completar a medida que existan (instalar, aplicar una migración, recrear la base desde `schema.sql`, pruebas, arranque de cada API y de cada frontend).
+Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan los demás.
+
+**Base de datos** (desde `backend/schemas`; conexión en su `.env`, con el usuario dueño `postgres`)
+```
+npm install
+node bd.js psql -1 -v ON_ERROR_STOP=1 -f migraciones/NNN_descripcion.sql   # aplicar una migración
+node bd.js psql -d postgres -c "CREATE DATABASE otra"                      # base nueva...
+node bd.js psql -d otra -v ON_ERROR_STOP=1 -f schema.sql                   # ...desde schema.sql
+node bd.js psql -d otra -v ON_ERROR_STOP=1 -f datos_prueba.sql             # solo si no tiene usuarios
+node bd.js pg_dump -Fc -f ../../respaldos/sirm.backup                      # respaldo (crear respaldos/ antes; no se sube)
+npm test                                                                   # borra y recrea DB_DATABASE_PRUEBAS
+```
+- `bd.js` pasa la clave de `.env` a `psql` y `pg_dump` sin mostrarla. Si PostgreSQL no está en la ruta por defecto, definir `PG_BIN`.
+- SQL con tildes: siempre con `-f archivo`, no con `-c` (la consola de Windows las daña). Nunca redirigir `pg_dump` con `>`; usar `-f`.
+
+**Frontend web** (desde `frontend/web`): `npm ci`, `npm start`, `npm run build`, `npm test -- --watch=false`
