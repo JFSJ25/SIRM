@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { customerGuard } from './core/auth/customer.guard';
 import { adminGuard } from './core/auth/admin.guard';
+import { staffGuard } from './core/auth/staff.guard';
 
 export const routes: Routes = [
   {
@@ -66,6 +67,36 @@ export const routes: Routes = [
       import('./pages/notifications/notifications-page').then((page) => page.NotificationsPage),
   },
   {
+    path: 'personal',
+    canActivate: [staffGuard],
+    children: [
+      {
+        path: '',
+        title: 'Reservas del día | Hermos Restobar',
+        loadComponent: () =>
+          import('./pages/staff/staff-reservations/staff-reservations-page').then(
+            (page) => page.StaffReservationsPage,
+          ),
+      },
+      {
+        path: 'nueva',
+        title: 'Nueva reserva | Hermos Restobar',
+        loadComponent: () =>
+          import('./pages/staff/new-reservation/new-reservation-page').then(
+            (page) => page.NewReservationPage,
+          ),
+      },
+      {
+        path: 'reservas/:codigo/modificar',
+        title: 'Modificar reserva | Hermos Restobar',
+        loadComponent: () =>
+          import('./pages/staff/edit-reservation/staff-edit-reservation-page').then(
+            (page) => page.StaffEditReservationPage,
+          ),
+      },
+    ],
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadComponent: () => import('./pages/admin/admin-layout').then((page) => page.AdminLayout),
@@ -76,14 +107,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/overview/admin-overview-page').then(
             (page) => page.AdminOverviewPage,
-          ),
-      },
-      {
-        path: 'reservas',
-        title: 'Reservas | Administración',
-        loadComponent: () =>
-          import('./pages/admin/reservations/admin-reservations-page').then(
-            (page) => page.AdminReservationsPage,
           ),
       },
       {

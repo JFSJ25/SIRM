@@ -107,17 +107,9 @@ interface StaffDto {
   activo: boolean;
 }
 
-export interface AdminReservationFilters {
-  fecha: string;
-  estado: string;
-  zona: string;
-  q: string;
-}
-
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
-  readonly reservations = signal<AdminReservation[]>([]);
   readonly reportReservations = signal<AdminReservation[]>([]);
   readonly auditEntries = signal<
     Array<{
@@ -141,7 +133,6 @@ export class AdminApiService {
     const seats = this.activeSeatCount();
     return seats ? Math.round((this.todayGuestCount() / seats) * 100) : 0;
   });
-  readonly loadingReservations = signal(false);
   readonly tables = signal<AdminTable[]>([]);
   readonly tableBlocks = signal<TableBlock[]>([]);
   readonly days = signal<RestaurantDay[]>([]);
@@ -160,23 +151,6 @@ export class AdminApiService {
     () => this.staff().filter((account) => account.active).length,
   );
 
-  async loadReservations(filters: AdminReservationFilters): Promise<void> {
-    this.loadingReservations.set(true);
-    try {
-      let params = new HttpParams()
-        .set('estado', filters.estado || 'activas')
-        .set('zona', filters.zona || 'todas');
-      if (filters.fecha) params = params.set('fecha', filters.fecha);
-      if (filters.q.trim()) params = params.set('q', filters.q.trim());
-      const result = await firstValueFrom(
-        this.http.get<ReservationListResponse>('/api/admin/reservations', { params }),
-      );
-      this.reservations.set(result.reservas.map(mapReservation));
-    } finally {
-      this.loadingReservations.set(false);
-    }
-  }
-
   async loadOverview(): Promise<void> {
     const response = await firstValueFrom(this.http.get<OverviewResponse>('/api/admin/overview'));
     this.activeReservations.set(response.agenda.map(mapReservation));
@@ -186,17 +160,6 @@ export class AdminApiService {
     this.activeTableCount.set(response.metricas.mesas_activas);
     this.totalTableCount.set(response.metricas.total_mesas);
     this.activeSeatCount.set(response.metricas.plazas_activas);
-  }
-
-  async updateReservationStatus(
-    id: string | number,
-    status: AdminReservationStatus,
-  ): Promise<void> {
-    await firstValueFrom(
-      this.http.patch(`/api/admin/reservations/${encodeURIComponent(String(id))}/status`, {
-        estado: status,
-      }),
-    );
   }
 
   async loadReports(days: number): Promise<void> {

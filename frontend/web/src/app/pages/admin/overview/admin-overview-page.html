@@ -8,7 +8,7 @@
       <h1>Buenos días</h1>
       <p>{{ today }} · Aquí está el resumen de hoy.</p>
     </div>
-    <a class="primary-button" routerLink="/admin/reservas"
+    <a class="primary-button" routerLink="/personal"
       >Ver reservas del día <span class="material-symbol" aria-hidden="true">arrow_forward</span></a
     >
   </header>
@@ -50,7 +50,7 @@
           <h2>Agenda de hoy</h2>
           <p>Reservas activas ordenadas por hora</p>
         </div>
-        <a routerLink="/admin/reservas">Ver todas</a>
+        <a routerLink="/personal">Ver todas</a>
       </div>
       @if (data.activeReservations().length > 0) {
         <div class="table-scroll">

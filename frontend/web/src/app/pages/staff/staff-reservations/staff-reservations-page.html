@@ -1,0 +1,122 @@
+<section class="container py-4">
+  <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <h1 class="page-title h2 mb-0">Reservas</h1>
+    <a class="btn btn-primary" routerLink="/personal/nueva">Nueva reserva</a>
+  </header>
+
+  @if (summary(); as summary) {
+    <dl class="day-summary row g-2 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="h-100 p-3 bg-white border">
+          <dt class="small text-secondary fw-normal">Reservas activas hoy</dt>
+          <dd class="h4 mb-0">{{ summary.reservas_activas_hoy }}</dd>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="h-100 p-3 bg-white border">
+          <dt class="small text-secondary fw-normal">Personas esperadas</dt>
+          <dd class="h4 mb-0">{{ summary.comensales_hoy }}</dd>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="h-100 p-3 bg-white border">
+          <dt class="small text-secondary fw-normal">Mesas reservadas</dt>
+          <dd class="h4 mb-0">{{ summary.mesas_reservadas_hoy }} de {{ summary.mesas_activas }}</dd>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="h-100 p-3 bg-white border">
+          <dt class="small text-secondary fw-normal">Por confirmar</dt>
+          <dd class="h4 mb-0">{{ summary.pendientes_hoy }}</dd>
+        </div>
+      </div>
+    </dl>
+  }
+
+  @if (alerts().length > 0) {
+    <div class="no-show-alerts alert alert-warning">
+      <strong>Clientes con varias inasistencias</strong>
+      <ul class="mb-0">
+        @for (alert of alerts(); track alert.usuario_id) {
+          <li>
+            {{ alert.nombre }} (tel. {{ alert.telefono }}): {{ alert.inasistencias }} inasistencias,
+            la última el {{ formatDate(alert.ultima_inasistencia) }}
+            @if (alert.estado === 'inactivo') {
+              · cuenta desactivada
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+      <label class="form-label small mb-1" for="filtro-fecha">Fecha</label>
+      <input
+        class="form-control"
+        id="filtro-fecha"
+        type="date"
+        [value]="filters().fecha"
+        (change)="updateFilter('fecha', $event)"
+      />
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small mb-1" for="filtro-estado">Estado</label>
+      <select class="form-select" id="filtro-estado" (change)="updateFilter('estado', $event)">
+        <option value="todas">Todos</option>
+        <option value="activas">Activas</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="confirmada">Confirmada</option>
+        <option value="completada">Completada</option>
+        <option value="no_asistio">No asistió</option>
+        <option value="cancelada">Cancelada</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small mb-1" for="filtro-zona">Zona</label>
+      <select class="form-select" id="filtro-zona" (change)="updateFilter('zona', $event)">
+        <option value="todas">Todas</option>
+        <option value="Interior">Interior</option>
+        <option value="Terraza">Terraza</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small mb-1" for="filtro-cliente">Cliente</label>
+      <input
+        class="form-control"
+        id="filtro-cliente"
+        type="search"
+        placeholder="Nombre, teléfono o código"
+        [value]="filters().cliente"
+        (change)="updateFilter('cliente', $event)"
+      />
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
+  }
+
+  <h2 class="h5">
+    {{ filters().fecha ? formatDate(filters().fecha) : 'Todas las fechas' }}
+    <span class="text-secondary fw-normal">({{ reservations().length }})</span>
+  </h2>
+  @for (reservation of reservations(); track reservation.codigo) {
+    <app-staff-reservation-card
+      [reservation]="reservation"
+      [showDate]="!filters().fecha"
+      [noShowAlert]="hasAlert(reservation)"
+      (changed)="reservationChanged($event)"
+    />
+  } @empty {
+    @if (loading()) {
+      <p role="status">Cargando reservas…</p>
+    } @else if (!error()) {
+      <p class="p-5 bg-white border text-center">No hay reservas con esos filtros.</p>
+    }
+  }
+</section>

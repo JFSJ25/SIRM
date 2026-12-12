@@ -1,0 +1,104 @@
+<article class="reservation-card mb-3 p-3 bg-white border">
+  <div class="row g-3 align-items-center">
+    <div class="col-4 col-md-2">
+      <strong class="page-title d-block h4 mb-0">{{ reservation().hora }}</strong>
+      <span class="small text-secondary">hasta {{ reservation().hora_fin }}</span>
+    </div>
+    <div class="col-8 col-md-2">
+      <strong class="d-block">Mesa {{ reservation().mesa }}</strong>
+      <span class="small text-secondary">{{ reservation().zona }}</span>
+    </div>
+    <div class="col-md-8">
+      <strong class="text-break">{{ reservation().nombre_contacto }}</strong>
+      <span class="badge ms-2" [class]="statusColor()">{{
+        statusLabel(reservation().estado)
+      }}</span>
+      @if (noShowAlert()) {
+        <span class="badge text-bg-danger ms-2">Varias inasistencias</span>
+      }
+      <div>
+        {{ formatPeople(reservation().personas) }} · Tel. {{ reservation().telefono_contacto }}
+      </div>
+      <div class="small text-secondary">
+        @if (showDate()) {
+          {{ formatDate(reservation().fecha) }} ·
+        }
+        {{ reservation().codigo }}
+      </div>
+      @if (reservation().observaciones) {
+        <div class="small text-break">Nota: {{ reservation().observaciones }}</div>
+      }
+    </div>
+  </div>
+
+  @if (actions().length > 0) {
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      @for (action of actions(); track action.status) {
+        <button
+          class="status-button btn"
+          type="button"
+          [class]="$first && isActive() ? 'btn-primary' : 'btn-outline-primary'"
+          [disabled]="saving()"
+          (click)="changeStatus(action.status)"
+        >
+          {{ action.label }}
+        </button>
+      }
+      @if (isActive()) {
+        <a
+          class="btn btn-outline-primary"
+          [routerLink]="['/personal/reservas', reservation().codigo, 'modificar']"
+          >Modificar</a
+        >
+        <button class="table-button btn btn-outline-primary" type="button" (click)="openTables()">
+          Cambiar mesa
+        </button>
+        <button class="cancel-button btn btn-outline-danger" type="button" (click)="openCancel()">
+          Cancelar reserva
+        </button>
+      }
+    </div>
+  }
+
+  @if (panel() === 'cancel') {
+    <form class="cancel-form mt-3 pt-3 border-top" (submit)="cancel($event)">
+      <label class="form-label" [for]="'motivo-' + reservation().codigo"
+        >Motivo de la cancelación</label
+      >
+      <input
+        class="form-control mb-2"
+        [id]="'motivo-' + reservation().codigo"
+        name="motivo"
+        maxlength="200"
+        required
+      />
+      <button class="btn btn-danger" type="submit" [disabled]="saving()">
+        Confirmar cancelación
+      </button>
+      <button class="btn btn-link" type="button" (click)="panel.set(null)">Volver</button>
+    </form>
+  } @else if (panel() === 'table') {
+    <form class="table-form mt-3 pt-3 border-top" (submit)="changeTable($event)">
+      @if (tables().length > 0) {
+        <label class="form-label" [for]="'mesa-' + reservation().codigo"
+          >Mesas libres en ese horario</label
+        >
+        <select class="form-select mb-2" [id]="'mesa-' + reservation().codigo" name="mesa">
+          @for (table of tables(); track table.id) {
+            <option [value]="table.id">
+              Mesa {{ table.numero }} · {{ formatPeople(table.capacidad) }} · {{ table.zona }}
+            </option>
+          }
+        </select>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">Mover reserva</button>
+      } @else {
+        <p>No hay otra mesa libre para ese horario, grupo y zona.</p>
+      }
+      <button class="btn btn-link" type="button" (click)="panel.set(null)">Volver</button>
+    </form>
+  }
+
+  @if (error()) {
+    <p class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</p>
+  }
+</article>

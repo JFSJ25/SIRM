@@ -1,0 +1,123 @@
+<section class="container py-4">
+  <h1 class="page-title h2">Nueva reserva</h1>
+  <p class="text-secondary">
+    Para clientes que llaman o vienen al local. Queda pendiente hasta que la confirmes.
+  </p>
+
+  <div class="p-4 bg-white border">
+    @if (step() === 'search') {
+      <h2 class="page-title h4">Elige un horario</h2>
+      <app-availability-form [initial]="slot()" (slotSelected)="chooseSlot($event)" />
+    } @else if (step() === 'customer' && slot()) {
+      <button class="back-button btn btn-link p-0 mb-2" type="button" (click)="backToSearch()">
+        ← Cambiar horario
+      </button>
+      <p class="chosen-slot fw-bold">
+        {{ formatDate(slot()!.date) }} · {{ slot()!.time }} ·
+        {{ formatPeople(slot()!.partySize) }} · Zona: {{ slot()!.zone || 'sin preferencia' }}
+      </p>
+
+      <h2 class="page-title h4">¿Para quién es?</h2>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button
+          class="btn"
+          type="button"
+          [class]="hasAccount() ? 'btn-outline-primary' : 'btn-primary'"
+          [attr.aria-pressed]="!hasAccount()"
+          (click)="setHasAccount(false)"
+        >
+          Cliente sin cuenta
+        </button>
+        <button
+          class="account-button btn"
+          type="button"
+          [class]="hasAccount() ? 'btn-primary' : 'btn-outline-primary'"
+          [attr.aria-pressed]="hasAccount()"
+          (click)="setHasAccount(true)"
+        >
+          Cliente con cuenta
+        </button>
+      </div>
+
+      @if (hasAccount()) {
+        <form class="customer-search mb-3" (submit)="searchCustomers($event)">
+          <label class="form-label" for="busqueda">Buscar por nombre, teléfono o correo</label>
+          <div class="d-flex gap-2">
+            <input class="form-control" id="busqueda" name="busqueda" type="search" required />
+            <button class="btn btn-outline-primary" type="submit">Buscar</button>
+          </div>
+        </form>
+        @if (customer(); as customer) {
+          <p class="alert alert-success">
+            Cliente: <strong>{{ customer.nombre }}</strong>, teléfono {{ customer.telefono }}
+          </p>
+        } @else if (customers(); as customers) {
+          <div class="customer-results list-group mb-3">
+            @for (item of customers; track item.id) {
+              <button
+                class="list-group-item list-group-item-action py-3"
+                type="button"
+                [disabled]="item.estado === 'inactivo'"
+                (click)="customer.set(item)"
+              >
+                {{ item.nombre }} · {{ item.telefono }}
+                @if (item.estado === 'inactivo') {
+                  · cuenta desactivada
+                }
+              </button>
+            } @empty {
+              <p class="mb-0">No encontramos clientes. Puedes registrarlo sin cuenta.</p>
+            }
+          </div>
+        }
+      }
+
+      <form class="reservation-form row g-3" (submit)="save($event)">
+        @if (!hasAccount()) {
+          <div class="col-md-6">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input class="form-control" id="nombre" name="nombre" maxlength="120" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="telefono">Teléfono</label>
+            <input
+              class="form-control"
+              id="telefono"
+              name="telefono"
+              type="tel"
+              maxlength="30"
+              required
+            />
+          </div>
+        }
+        <div class="col-md-6">
+          <label class="form-label" for="origen">¿Cómo reservó?</label>
+          <select class="form-select" id="origen" name="origen">
+            <option value="telefono">Por teléfono</option>
+            <option value="presencial">En el local</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="observaciones"
+            >Observaciones <span class="text-secondary">(opcional)</span></label
+          >
+          <input class="form-control" id="observaciones" name="observaciones" maxlength="200" />
+        </div>
+        @if (error()) {
+          <div class="col-12">
+            <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+          </div>
+        }
+        <div class="col-12">
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Registrar reserva' }}
+          </button>
+        </div>
+      </form>
+    } @else if (reservation()) {
+      <p class="alert alert-success" role="status">Reserva registrada.</p>
+      <app-reservation-summary [reservation]="reservation()!" />
+    }
+  </div>
+  <a class="d-inline-block mt-3" routerLink="/personal">← Volver a las reservas</a>
+</section>

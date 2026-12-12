@@ -40,6 +40,18 @@
       @if (user.rol === 'administrador') {
         <a class="admin-link" routerLink="/admin" (click)="closeMenu()">Administración</a>
       }
+      @if (user.rol !== 'cliente') {
+        <a
+          routerLink="/personal"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+          >Reservas</a
+        >
+        <a routerLink="/personal/nueva" routerLinkActive="active" (click)="closeMenu()"
+          >Nueva reserva</a
+        >
+      }
       <span class="nav-user">Hola, {{ user.nombre }}</span>
       <button class="nav-login nav-logout" type="button" (click)="logout()">Salir</button>
     } @else {
