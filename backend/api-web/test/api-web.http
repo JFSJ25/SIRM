@@ -313,3 +313,9 @@ Authorization: Bearer {{admin.response.body.token}}
 ### Cuadrícula de mesas (personal y administrador)
 GET {{api}}/personal/cuadricula?fecha={{fecha}}
 Authorization: Bearer {{admin.response.body.token}}
+
+### Responder un recordatorio sin sesión. Copia el token del enlace de un archivo de correos-simulados
+POST {{api}}/recordatorios/responder
+Content-Type: application/json
+
+{ "token": "pega-aqui-el-token", "accion": "confirmar" }

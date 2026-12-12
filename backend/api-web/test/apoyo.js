@@ -15,6 +15,13 @@ delete process.env.DB_PASSWORD
 process.env.DB_DATABASE = process.env.DB_DATABASE_PRUEBAS
 process.env.PORT = '3100'
 process.env.JWT_SECRETO = 'clave-solo-para-pruebas'
+
+// Si una prueba importa algo de src con "import ... from", la conexión se crea antes de este punto,
+// con la base del .env (sirm). Se detiene aquí: esas importaciones van con await import(), después de apoyo.js
+const { pool } = await import('../src/database/connection.js')
+if (pool.options.database !== process.env.DB_DATABASE_PRUEBAS) {
+  throw new Error('La API no está conectada a la base de pruebas: revisa los import de src en la prueba')
+}
 await import('../src/app.js')
 
 // Cambia la hora del restaurante, solo en la base de pruebas: fijarReloj('2027-03-10 13:16')
