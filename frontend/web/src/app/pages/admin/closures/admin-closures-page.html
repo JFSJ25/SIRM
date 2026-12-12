@@ -1,0 +1,154 @@
+<h1 class="page-title h2 mb-1">Cierres y bloqueos</h1>
+<p class="text-secondary">Esos días, horas o mesas dejan de recibir reservas.</p>
+
+<!-- Fijo arriba: la página es larga y el botón puede estar más abajo -->
+<div class="sticky-top">
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
+  }
+  @if (pending(); as change) {
+    <app-reservations-warning
+      [warning]="change.warning"
+      (confirmed)="change.confirm()"
+      (cancelled)="pending.set(null)"
+    />
+  }
+</div>
+
+@if (loading()) {
+  <p role="status">Cargando cierres y bloqueos…</p>
+} @else {
+  <section class="mb-3 p-3 bg-white border">
+    <h2 class="h5">Fechas cerradas</h2>
+    <form class="closed-date-form row g-2 align-items-end mb-3" (submit)="closeDate($event)">
+      <div class="col-sm-4">
+        <label class="form-label" for="fecha">Fecha</label>
+        <input class="form-control" id="fecha" name="fecha" type="date" [min]="today" required />
+      </div>
+      <div class="col-sm">
+        <label class="form-label" for="motivo-cierre">Motivo</label>
+        <input
+          class="form-control"
+          id="motivo-cierre"
+          name="motivo"
+          maxlength="200"
+          placeholder="Feriado"
+          required
+        />
+      </div>
+      <div class="col-sm-auto">
+        <button class="btn btn-primary" type="submit">Cerrar fecha</button>
+      </div>
+    </form>
+    <ul class="closed-dates list-group list-group-flush">
+      @for (item of closedDates(); track item.fecha) {
+        <li class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0">
+          <span
+            ><strong>{{ formatDate(item.fecha) }}</strong> · {{ item.motivo }}</span
+          >
+          <button
+            class="btn btn-sm btn-outline-primary"
+            type="button"
+            (click)="reopenDate(item.fecha)"
+          >
+            Abrir
+          </button>
+        </li>
+      } @empty {
+        <li class="list-group-item px-0">No hay fechas cerradas.</li>
+      }
+    </ul>
+  </section>
+
+  <section class="p-3 bg-white border">
+    <h2 class="h5">Bloqueos</h2>
+    <form class="block-form row g-2 align-items-end mb-3" (submit)="createBlock($event)">
+      <div class="col-md-4">
+        <label class="form-label" for="mesa">Qué se bloquea</label>
+        <select class="form-select" id="mesa" name="mesa_id">
+          <option value="">Todo el restaurante</option>
+          @for (table of tables(); track table.id) {
+            <option [value]="table.id">Mesa {{ table.numero }} · {{ table.zona }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="desde">Desde</label>
+        <input
+          class="form-control"
+          id="desde"
+          name="fecha_inicio"
+          type="date"
+          [min]="today"
+          required
+        />
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="hasta">Hasta</label>
+        <input
+          class="form-control"
+          id="hasta"
+          name="fecha_fin"
+          type="date"
+          [min]="today"
+          required
+        />
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="hora-inicio">Hora inicial (opcional)</label>
+        <input class="form-control" id="hora-inicio" name="hora_inicio" type="time" />
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="hora-fin">Hora final (opcional)</label>
+        <input class="form-control" id="hora-fin" name="hora_fin" type="time" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="motivo-bloqueo">Motivo</label>
+        <input
+          class="form-control"
+          id="motivo-bloqueo"
+          name="motivo"
+          maxlength="200"
+          placeholder="Mantenimiento"
+          required
+        />
+      </div>
+      <p class="col-12 form-text mb-0">
+        Sin horas, se bloquea el día completo. Con horas, se repiten en cada día del rango.
+      </p>
+      <div class="col-12">
+        <button class="btn btn-primary" type="submit">Crear bloqueo</button>
+      </div>
+    </form>
+    <ul class="blocks list-group list-group-flush">
+      @for (block of blocks(); track block.id) {
+        <li class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0">
+          <span>
+            <strong>{{
+              block.mesa === null ? 'Todo el restaurante' : 'Mesa ' + block.mesa
+            }}</strong>
+            · {{ formatDate(block.fecha_inicio) }}
+            @if (block.fecha_fin !== block.fecha_inicio) {
+              al {{ formatDate(block.fecha_fin) }}
+            }
+            ·
+            {{ block.hora_inicio ? block.hora_inicio + ' a ' + block.hora_fin : 'día completo' }} ·
+            {{ block.motivo }}
+          </span>
+          <button
+            class="btn btn-sm btn-outline-primary"
+            type="button"
+            (click)="removeBlock(block.id)"
+          >
+            Quitar
+          </button>
+        </li>
+      } @empty {
+        <li class="list-group-item px-0">No hay bloqueos.</li>
+      }
+    </ul>
+  </section>
+}

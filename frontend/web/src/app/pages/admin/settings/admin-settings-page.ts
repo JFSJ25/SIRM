@@ -1,179 +1,144 @@
 import { Component, inject, signal } from '@angular/core';
-import { AdminApiService, adminApiErrorMessage } from '../../../core/admin/admin-api.service';
-import { EntryTurn, RestaurantDay, RestaurantSettings } from '../admin.models';
+import { forkJoin, type Observable } from 'rxjs';
+import { DaySchedule, Setting, Shift, ShiftRequest } from '../../../core/admin/admin.models';
+import { AdminService } from '../../../core/admin/admin.service';
+import { apiErrorMessage } from '../../../core/api-error';
 
+// Turno vacío para el formulario de uno nuevo
+const newShift: Shift = {
+  id: '',
+  nombre: '',
+  hora_inicio: '',
+  ultimo_ingreso: '',
+  personas_min: 1,
+  personas_max: 10,
+  activo: true,
+};
+
+// Horario semanal, turnos de ingreso y parámetros (RF-46 a RF-48)
 @Component({
   selector: 'app-admin-settings-page',
   templateUrl: './admin-settings-page.html',
-  styleUrl: '../admin-shared.css',
 })
 export class AdminSettingsPage {
-  protected readonly data = inject(AdminApiService);
-  protected readonly closureDate = signal('');
-  protected readonly closureReason = signal('');
+  private readonly admin = inject(AdminService);
+  protected readonly days = signal<DaySchedule[]>([]);
+  protected readonly shifts = signal<Shift[]>([]);
+  protected readonly settings = signal<Setting[]>([]);
+  protected readonly loading = signal(true);
   protected readonly notice = signal('');
   protected readonly error = signal('');
-  protected readonly loading = signal(true);
+  // En la base, 0 es domingo
+  protected readonly dayNames = [
+    'Domingo',
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado',
+  ];
 
   constructor() {
-    void this.load();
+    this.load();
   }
 
-  private async load(): Promise<void> {
-    this.loading.set(true);
-    this.error.set('');
-    try {
-      await this.data.loadSettings();
-    } catch (error: unknown) {
-      this.error.set(
-        adminApiErrorMessage(error, 'No se pudo cargar la configuración del restaurante.'),
-      );
-    } finally {
-      this.loading.set(false);
-    }
-  }
-
-  protected updateDayOpen(index: number, event: Event): void {
+  // Abre o cierra un día en la pantalla; se guarda con el botón
+  protected toggleDay(day: DaySchedule, event: Event): void {
     const open = (event.target as HTMLInputElement).checked;
-    this.data.days.update((days) =>
-      days.map((day, dayIndex) =>
-        dayIndex === index
-          ? { ...day, open, opens: open ? '12:00' : '', closes: open ? '22:00' : '' }
-          : day,
-      ),
+    const hours = open ? { apertura: '12:00', cierre: '22:00' } : { apertura: null, cierre: null };
+    this.days.update((days) =>
+      days.map((item) => (item.dia_semana === day.dia_semana ? { ...item, ...hours } : item)),
     );
   }
 
-  protected updateDayTime(index: number, field: 'opens' | 'closes', event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.data.days.update((days) =>
-      days.map((day, dayIndex) => (dayIndex === index ? { ...day, [field]: value } : day)),
-    );
-  }
-
-  protected updateSetting(field: keyof RestaurantSettings, event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
-    if (!Number.isFinite(value) || value < 0) return;
-    this.data.settings.update((settings) =>
-      settings ? { ...settings, [field]: value } : settings,
-    );
-  }
-
-  protected async saveSchedule(): Promise<void> {
-    const invalidDay = this.data
-      .days()
-      .find((day) => day.open && (!day.opens || !day.closes || day.closes <= day.opens));
-    if (invalidDay) {
-      this.notice.set(
-        `Revisa las horas de apertura y cierre del ${invalidDay.label.toLocaleLowerCase('es')}.`,
-      );
-      return;
-    }
-    this.error.set('');
-    try {
-      await this.data.saveSchedule(this.data.days());
-      this.notice.set('Horario guardado.');
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudo guardar el horario.'));
-    }
-  }
-
-  protected updateTurn(index: number, field: keyof EntryTurn, event: Event): void {
-    const target = event.target as HTMLInputElement;
-    const value: string | number | boolean =
-      target.type === 'checkbox'
-        ? target.checked
-        : target.type === 'number'
-          ? Number(target.value)
-          : target.value;
-    this.data.turns.update((turns) =>
-      turns.map((turn, turnIndex) => (turnIndex === index ? { ...turn, [field]: value } : turn)),
-    );
-  }
-
-  protected async saveTurns(): Promise<void> {
-    const invalidTurn = this.data
-      .turns()
-      .find(
-        (turn) =>
-          !turn.name.trim() ||
-          !turn.starts ||
-          !turn.lastEntry ||
-          turn.lastEntry < turn.starts ||
-          turn.minGuests < 1 ||
-          turn.maxGuests > 10 ||
-          turn.minGuests > turn.maxGuests,
-      );
-    if (invalidTurn) {
-      this.notice.set(
-        'Revisa el nombre, horario o rango de personas de cada turno. El máximo permitido es 10.',
-      );
-      return;
-    }
-    this.error.set('');
-    try {
-      await this.data.saveTurns(this.data.turns());
-      this.notice.set('Turnos guardados.');
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudieron guardar los turnos.'));
-    }
-  }
-
-  protected async saveRules(): Promise<void> {
-    const settings = this.data.settings();
-    if (!settings) return;
-    if (
-      settings.smallGroupDuration < 30 ||
-      settings.largeGroupDuration < 30 ||
-      settings.minAdvanceHours < 0 ||
-      settings.maxAdvanceDays < 1 ||
-      settings.clientActiveReservationLimit < 1 ||
-      settings.noShowGraceMinutes < 0
-    ) {
-      this.notice.set('Revisa los parámetros. El límite de reservas activas debe ser al menos 1.');
-      return;
-    }
-    this.error.set('');
-    try {
-      await this.data.saveRules(settings);
-      this.notice.set('Reglas guardadas.');
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudieron guardar las reglas.'));
-    }
-  }
-
-  protected updateClosureDate(event: Event): void {
-    this.closureDate.set((event.target as HTMLInputElement).value);
-  }
-
-  protected updateClosureReason(event: Event): void {
-    this.closureReason.set((event.target as HTMLInputElement).value);
-  }
-
-  protected async addClosure(event: Event): Promise<void> {
+  // Un día cerrado no tiene campos de hora en el formulario: queda en null
+  protected saveSchedule(event: Event): void {
     event.preventDefault();
-    if (!this.closureDate() || !this.closureReason().trim()) {
-      this.notice.set('Elige una fecha y escribe el motivo del cierre.');
-      return;
-    }
-    this.error.set('');
-    try {
-      await this.data.addClosure(this.closureDate(), this.closureReason());
-      this.closureDate.set('');
-      this.closureReason.set('');
-      this.notice.set('Día cerrado agregado.');
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudo agregar el cierre.'));
+    const data = new FormData(event.target as HTMLFormElement);
+    const days = this.days().map(({ dia_semana }) => ({
+      dia_semana,
+      apertura: data.get(`apertura-${dia_semana}`) as string | null,
+      cierre: data.get(`cierre-${dia_semana}`) as string | null,
+    }));
+    this.save(this.admin.saveSchedule(days), 'Horario guardado.', () => this.days.set(days));
+  }
+
+  protected addShift(): void {
+    this.shifts.update((shifts) => [...shifts.filter((shift) => shift.id), newShift]);
+  }
+
+  protected saveShift(shift: Shift, event: Event): void {
+    event.preventDefault();
+    const data = new FormData(event.target as HTMLFormElement);
+    const request: ShiftRequest = {
+      nombre: String(data.get('nombre')),
+      hora_inicio: String(data.get('hora_inicio')),
+      ultimo_ingreso: String(data.get('ultimo_ingreso')),
+      personas_min: Number(data.get('personas_min')),
+      personas_max: Number(data.get('personas_max')),
+      activo: data.has('activo'),
+    };
+    this.save(
+      shift.id ? this.admin.updateShift(shift.id, request) : this.admin.createShift(request),
+      `Turno ${request.nombre} guardado.`,
+      () => this.loadShifts(),
+    );
+  }
+
+  protected removeShift(shift: Shift): void {
+    if (!shift.id) {
+      this.shifts.update((shifts) => shifts.filter((item) => item.id));
+    } else if (confirm(`¿Eliminar el turno ${shift.nombre}?`)) {
+      this.save(this.admin.deleteShift(shift.id), `Turno ${shift.nombre} eliminado.`, () =>
+        this.loadShifts(),
+      );
     }
   }
 
-  protected async removeClosure(date: string): Promise<void> {
+  protected saveSettings(event: Event): void {
+    event.preventDefault();
+    const data = new FormData(event.target as HTMLFormElement);
+    const values = Object.fromEntries([...data].map(([key, value]) => [key, Number(value)]));
+    this.save(this.admin.saveSettings(values), 'Reglas guardadas.');
+  }
+
+  // Solo se actualiza la parte guardada, para no perder lo que se escribe en las otras
+  private save(request: Observable<unknown>, message: string, saved?: () => void): void {
+    this.notice.set('');
     this.error.set('');
-    try {
-      await this.data.removeClosure(date);
-      this.notice.set('Cierre eliminado.');
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudo eliminar el cierre.'));
-    }
+    request.subscribe({
+      next: () => {
+        this.notice.set(message);
+        saved?.();
+      },
+      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+    });
+  }
+
+  private loadShifts(): void {
+    this.admin.getShifts().subscribe({
+      next: (shifts) => this.shifts.set(shifts),
+      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+    });
+  }
+
+  private load(): void {
+    forkJoin({
+      days: this.admin.getSchedule(),
+      shifts: this.admin.getShifts(),
+      settings: this.admin.getSettings(),
+    }).subscribe({
+      next: ({ days, shifts, settings }) => {
+        this.days.set(days);
+        this.shifts.set(shifts);
+        this.settings.set(settings);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(apiErrorMessage(error));
+        this.loading.set(false);
+      },
+    });
   }
 }

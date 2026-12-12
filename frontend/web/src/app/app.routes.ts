@@ -87,6 +87,12 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'mesas',
+        title: 'Mesas por hora | Hermos Restobar',
+        loadComponent: () =>
+          import('./pages/staff/table-grid/table-grid-page').then((page) => page.TableGridPage),
+      },
+      {
         path: 'reservas/:codigo/modificar',
         title: 'Modificar reserva | Hermos Restobar',
         loadComponent: () =>
@@ -121,6 +127,22 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/settings/admin-settings-page').then(
             (page) => page.AdminSettingsPage,
+          ),
+      },
+      {
+        path: 'cierres',
+        title: 'Cierres y bloqueos | Administración',
+        loadComponent: () =>
+          import('./pages/admin/closures/admin-closures-page').then(
+            (page) => page.AdminClosuresPage,
+          ),
+      },
+      {
+        path: 'clientes',
+        title: 'Clientes | Administración',
+        loadComponent: () =>
+          import('./pages/admin/customers/admin-customers-page').then(
+            (page) => page.AdminCustomersPage,
           ),
       },
       {

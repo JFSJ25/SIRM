@@ -1,268 +1,180 @@
-<section>
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">CONFIGURACIÓN DEL RESTAURANTE</p>
-      <h1>Horarios y reglas</h1>
-      <p>Define cuándo abre el local y los límites de las reservas.</p>
-    </div>
-  </header>
+<h1 class="page-title h2 mb-1">Horarios y reglas</h1>
+<p class="text-secondary">
+  Los cambios valen para las reservas nuevas. Las que ya existen no cambian.
+</p>
 
+<!-- Fijo arriba: la página es larga y el botón puede estar más abajo -->
+<div class="sticky-top">
   @if (error()) {
-    <p class="notice error-message" role="alert">{{ error() }}</p>
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
   }
   @if (notice()) {
-    <p class="notice" role="status">{{ notice() }}</p>
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
   }
-  @if (loading()) {
-    <p class="empty-state" role="status">Cargando configuración…</p>
-  }
+</div>
 
-  @if (!loading() && !error()) {
-    <div class="settings-grid">
-      <section class="card settings-card">
-        <div class="section-heading">
-          <div>
-            <h2>Horario semanal</h2>
-            <p>El lunes aparece cerrado por defecto.</p>
+@if (loading()) {
+  <p role="status">Cargando configuración…</p>
+} @else {
+  <form class="schedule-form mb-3 p-3 bg-white border" (submit)="saveSchedule($event)">
+    <h2 class="h5">Horario de atención</h2>
+    @for (day of days(); track day.dia_semana) {
+      <div class="row g-2 align-items-center py-2 border-top">
+        <div class="col-12 col-sm-4">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              [id]="'dia-' + day.dia_semana"
+              [checked]="day.apertura !== null"
+              (change)="toggleDay(day, $event)"
+            />
+            <label class="form-check-label" [for]="'dia-' + day.dia_semana">{{
+              dayNames[day.dia_semana]
+            }}</label>
           </div>
         </div>
-        <div class="schedule-list">
-          @for (day of data.days(); track day.day; let index = $index) {
-            <div class="schedule-row">
-              <label class="day-toggle"
-                ><input
-                  type="checkbox"
-                  [checked]="day.open"
-                  (change)="updateDayOpen(index, $event)"
-                /><span>{{ day.label }}</span></label
-              >
-              @if (day.open) {
-                <label class="time-field"
-                  ><span>Apertura</span
-                  ><input
-                    type="time"
-                    [value]="day.opens"
-                    (change)="updateDayTime(index, 'opens', $event)"
-                /></label>
-                <label class="time-field"
-                  ><span>Cierre</span
-                  ><input
-                    type="time"
-                    [value]="day.closes"
-                    (change)="updateDayTime(index, 'closes', $event)"
-                /></label>
-              } @else {
-                <span class="closed-label">Cerrado</span>
-              }
-            </div>
-          }
-        </div>
-        <button class="primary-button" type="button" (click)="saveSchedule()">
-          Guardar horarios
-        </button>
-      </section>
-
-      <section class="card settings-card turns-card">
-        <div class="section-heading">
-          <div>
-            <h2>Turnos de ingreso</h2>
-            <p>Horarios de llegada según tamaño del grupo.</p>
-          </div>
-        </div>
-        <div class="turns-table">
-          <div class="turns-head">
-            <span>Turno</span><span>Inicio</span><span>Último ingreso</span><span>Personas</span
-            ><span>Activo</span>
-          </div>
-          @for (turn of data.turns(); track turn.id; let index = $index) {
-            <div class="turn-row">
-              <label
-                ><span class="sr-label">Nombre del turno</span
-                ><input
-                  [value]="turn.name"
-                  (input)="updateTurn(index, 'name', $event)"
-                  maxlength="60"
-              /></label>
-              <label
-                ><span class="sr-label">Hora de inicio</span
-                ><input
-                  type="time"
-                  [value]="turn.starts"
-                  (change)="updateTurn(index, 'starts', $event)"
-              /></label>
-              <label
-                ><span class="sr-label">Último ingreso</span
-                ><input
-                  type="time"
-                  [value]="turn.lastEntry"
-                  (change)="updateTurn(index, 'lastEntry', $event)"
-              /></label>
-              <span class="guest-range"
-                ><label
-                  ><span class="sr-label">Personas mínimo</span
-                  ><input
-                    type="number"
-                    min="1"
-                    max="10"
-                    [value]="turn.minGuests"
-                    (input)="updateTurn(index, 'minGuests', $event)" /></label
-                >–<label
-                  ><span class="sr-label">Personas máximo</span
-                  ><input
-                    type="number"
-                    min="1"
-                    max="10"
-                    [value]="turn.maxGuests"
-                    (input)="updateTurn(index, 'maxGuests', $event)" /></label
-              ></span>
-              <label class="turn-active"
-                ><span class="sr-label">Turno activo</span
-                ><input
-                  type="checkbox"
-                  [checked]="turn.active"
-                  (change)="updateTurn(index, 'active', $event)"
-              /></label>
-            </div>
-          }
-        </div>
-        <button class="primary-button" type="button" (click)="saveTurns()">Guardar turnos</button>
-      </section>
-
-      <section class="card settings-card">
-        <div class="section-heading">
-          <div>
-            <h2>Reglas de reserva</h2>
-            <p>Los grupos grandes tienen un último ingreso más temprano.</p>
-          </div>
-        </div>
-        <div class="rules-form">
-          <label
-            >Duración hasta 6 personas
-            <span
-              ><input
-                type="number"
-                min="30"
-                step="30"
-                [value]="data.settings()!.smallGroupDuration"
-                (input)="updateSetting('smallGroupDuration', $event)"
-              />
-              min</span
-            ></label
-          >
-          <label
-            >Duración de 7 a 10 personas
-            <span
-              ><input
-                type="number"
-                min="30"
-                step="30"
-                [value]="data.settings()!.largeGroupDuration"
-                (input)="updateSetting('largeGroupDuration', $event)"
-              />
-              min</span
-            ></label
-          >
-          <label
-            >Anticipación mínima
-            <span
-              ><input
-                type="number"
-                min="0"
-                [value]="data.settings()!.minAdvanceHours"
-                (input)="updateSetting('minAdvanceHours', $event)"
-              />
-              horas</span
-            ></label
-          >
-          <label
-            >Anticipación máxima
-            <span
-              ><input
-                type="number"
-                min="1"
-                [value]="data.settings()!.maxAdvanceDays"
-                (input)="updateSetting('maxAdvanceDays', $event)"
-              />
-              días</span
-            ></label
-          >
-          <label
-            >Reservas activas por cliente
-            <span
-              ><input
-                type="number"
-                min="1"
-                [value]="data.settings()!.clientActiveReservationLimit"
-                (input)="updateSetting('clientActiveReservationLimit', $event)"
-              />
-              valor inicial 3</span
-            ></label
-          >
-          <label
-            >Tolerancia de llegada
-            <span
-              ><input
-                type="number"
-                min="0"
-                [value]="data.settings()!.noShowGraceMinutes"
-                (input)="updateSetting('noShowGraceMinutes', $event)"
-              />
-              min</span
-            ></label
-          >
-        </div>
-        <p class="rule-note">
-          Máximo 10 personas por reserva · no se combinan mesas · cambios de cliente hasta 2 h
-          antes.
-        </p>
-        <button class="primary-button" type="button" (click)="saveRules()">Guardar reglas</button>
-      </section>
-
-      <section class="card settings-card closures-card">
-        <div class="section-heading">
-          <div>
-            <h2>Fechas cerradas</h2>
-            <p>Agrega feriados, eventos privados o cierres especiales.</p>
-          </div>
-        </div>
-        <form class="closure-form" (submit)="addClosure($event)">
-          <label for="closure-date"
-            >Fecha<input
-              id="closure-date"
-              type="date"
-              [value]="closureDate()"
-              (change)="updateClosureDate($event)"
+        @if (day.apertura !== null) {
+          <div class="col-6 col-sm-4">
+            <input
+              class="form-control"
+              type="time"
+              [name]="'apertura-' + day.dia_semana"
+              [value]="day.apertura"
+              [attr.aria-label]="'Apertura: ' + dayNames[day.dia_semana]"
               required
-          /></label>
-          <label for="closure-reason"
-            >Motivo<input
-              id="closure-reason"
-              type="text"
-              maxlength="200"
-              placeholder="Ej. Evento privado"
-              [value]="closureReason()"
-              (input)="updateClosureReason($event)"
+            />
+          </div>
+          <div class="col-6 col-sm-4">
+            <input
+              class="form-control"
+              type="time"
+              [name]="'cierre-' + day.dia_semana"
+              [value]="day.cierre"
+              [attr.aria-label]="'Cierre: ' + dayNames[day.dia_semana]"
               required
-          /></label>
-          <button class="primary-button" type="submit">Añadir cierre</button>
-        </form>
-        @if (data.closures().length > 0) {
-          <ul class="closure-list">
-            @for (closure of data.closures(); track closure.id) {
-              <li>
-                <span
-                  ><strong>{{ closure.date }}</strong
-                  ><small>{{ closure.reason }}</small></span
-                ><button type="button" class="action-button" (click)="removeClosure(closure.date)">
-                  Quitar
-                </button>
-              </li>
-            }
-          </ul>
+            />
+          </div>
         } @else {
-          <p class="empty-state">No hay fechas especiales cerradas.</p>
+          <div class="col text-secondary">Cerrado</div>
         }
-      </section>
+      </div>
+    }
+    <button class="btn btn-primary mt-2" type="submit">Guardar horario</button>
+  </form>
+
+  <section class="mb-3 p-3 bg-white border">
+    <h2 class="h5">Turnos de ingreso</h2>
+    <p class="text-secondary">Horas de llegada que se ofrecen, según el tamaño del grupo.</p>
+    @for (shift of shifts(); track shift.id) {
+      <form
+        class="shift-form row g-2 align-items-end py-3 border-top"
+        (submit)="saveShift(shift, $event)"
+      >
+        <div class="col-12 col-xl-3">
+          <label class="form-label small" [for]="'turno-nombre-' + shift.id">Nombre</label>
+          <input
+            class="form-control"
+            [id]="'turno-nombre-' + shift.id"
+            name="nombre"
+            maxlength="60"
+            [value]="shift.nombre"
+            required
+          />
+        </div>
+        <div class="col-6 col-xl">
+          <label class="form-label small" [for]="'turno-inicio-' + shift.id">Inicio</label>
+          <input
+            class="form-control"
+            [id]="'turno-inicio-' + shift.id"
+            name="hora_inicio"
+            type="time"
+            [value]="shift.hora_inicio"
+            required
+          />
+        </div>
+        <div class="col-6 col-xl">
+          <label class="form-label small" [for]="'turno-ultimo-' + shift.id">Último ingreso</label>
+          <input
+            class="form-control"
+            [id]="'turno-ultimo-' + shift.id"
+            name="ultimo_ingreso"
+            type="time"
+            [value]="shift.ultimo_ingreso"
+            required
+          />
+        </div>
+        <div class="col-6 col-xl">
+          <label class="form-label small" [for]="'turno-min-' + shift.id">Personas, mínimo</label>
+          <input
+            class="form-control"
+            [id]="'turno-min-' + shift.id"
+            name="personas_min"
+            type="number"
+            min="1"
+            max="10"
+            [value]="shift.personas_min"
+            required
+          />
+        </div>
+        <div class="col-6 col-xl">
+          <label class="form-label small" [for]="'turno-max-' + shift.id">Personas, máximo</label>
+          <input
+            class="form-control"
+            [id]="'turno-max-' + shift.id"
+            name="personas_max"
+            type="number"
+            min="1"
+            max="10"
+            [value]="shift.personas_max"
+            required
+          />
+        </div>
+        <div class="col-12 d-flex flex-wrap align-items-center gap-2">
+          <div class="form-check me-auto">
+            <input
+              class="form-check-input"
+              [id]="'turno-activo-' + shift.id"
+              name="activo"
+              type="checkbox"
+              [checked]="shift.activo"
+            />
+            <label class="form-check-label" [for]="'turno-activo-' + shift.id">Activo</label>
+          </div>
+          <button class="btn btn-primary" type="submit">Guardar turno</button>
+          <button class="btn btn-outline-danger" type="button" (click)="removeShift(shift)">
+            {{ shift.id ? 'Eliminar' : 'Descartar' }}
+          </button>
+        </div>
+      </form>
+    }
+    <button class="add-shift btn btn-outline-primary" type="button" (click)="addShift()">
+      Nuevo turno
+    </button>
+  </section>
+
+  <!-- Los textos y los límites vienen de la base: un campo por parámetro -->
+  <form class="settings-form p-3 bg-white border" (submit)="saveSettings($event)">
+    <h2 class="h5">Reglas de reserva</h2>
+    <div class="row g-3">
+      @for (setting of settings(); track setting.clave) {
+        <div class="col-md-6">
+          <label class="form-label" [for]="setting.clave">{{ setting.descripcion }}</label>
+          <input
+            class="form-control"
+            type="number"
+            [id]="setting.clave"
+            [name]="setting.clave"
+            [min]="setting.minimo"
+            [max]="setting.maximo"
+            [step]="setting.clave.includes('horas') ? 'any' : 1"
+            [value]="setting.valor"
+            required
+          />
+          <span class="form-text">De {{ setting.minimo }} a {{ setting.maximo }}</span>
+        </div>
+      }
     </div>
-  }
-</section>
+    <button class="btn btn-primary mt-3" type="submit">Guardar reglas</button>
+  </form>
+}

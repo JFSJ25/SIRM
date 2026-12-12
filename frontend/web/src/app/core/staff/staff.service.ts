@@ -14,6 +14,7 @@ import {
   ReservationFilters,
   StaffReservation,
   StaffReservationRequest,
+  TableSlot,
 } from './staff.models';
 
 // Lo que hacen el personal y el administrador con las reservas de los clientes
@@ -42,6 +43,12 @@ export class StaffService {
     return this.http
       .get<{ alertas: NoShowAlert[] }>('/api/personal/alertas-inasistencia')
       .pipe(map((response) => response.alertas));
+  }
+
+  getTableGrid(date: string): Observable<TableSlot[]> {
+    return this.http
+      .get<{ cuadricula: TableSlot[] }>('/api/personal/cuadricula', { params: { fecha: date } })
+      .pipe(map((response) => response.cuadricula));
   }
 
   searchCustomers(search: string): Observable<Customer[]> {

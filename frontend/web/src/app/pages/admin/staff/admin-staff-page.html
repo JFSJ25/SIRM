@@ -1,111 +1,123 @@
-<section>
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">ACCESO DEL EQUIPO</p>
-      <h1>Personal</h1>
-      <p>Administra las cuentas de personal de sala.</p>
+<header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="page-title h2 mb-1">Personal</h1>
+    <p class="text-secondary mb-0">Una cuenta desactivada no puede ingresar.</p>
+  </div>
+  <button class="new-button btn btn-primary" type="button" (click)="openForm('new')">
+    Nueva cuenta
+  </button>
+</header>
+
+@if (editing()) {
+  <form
+    class="staff-form row g-3 align-items-end mb-3 mx-0 pb-3 bg-white border"
+    (submit)="submit($event)"
+  >
+    <h2 class="h5 mb-0">{{ editing() === 'new' ? 'Nueva cuenta' : 'Editar cuenta' }}</h2>
+    <div class="col-md-4">
+      <label class="form-label" for="nombre">Nombre</label>
+      <input
+        class="form-control"
+        id="nombre"
+        name="nombre"
+        maxlength="120"
+        autocomplete="off"
+        [value]="formValues().nombre ?? ''"
+        required
+      />
     </div>
-    <button class="primary-button" type="button" (click)="toggleForm()">
-      {{ showForm() ? 'Cerrar' : '+ Añadir personal' }}
-    </button>
-  </header>
-
-  @if (error()) {
-    <p class="notice error-message" role="alert">{{ error() }}</p>
-  }
-  @if (notice()) {
-    <p class="notice" role="status">{{ notice() }}</p>
-  }
-  @if (loading()) {
-    <p class="empty-state" role="status">Cargando personal…</p>
-  }
-
-  @if (showForm()) {
-    <form class="card staff-form" (submit)="addAccount($event)">
-      <div class="section-heading">
-        <h2>Nueva cuenta de personal</h2>
-        <p>El rol asignado es personal de sala.</p>
-      </div>
-      <div class="form-fields">
-        <label
-          >Nombre completo<input
-            name="name"
-            type="text"
-            maxlength="120"
-            autocomplete="name"
-            required
-        /></label>
-        <label
-          >Correo electrónico<input
-            name="email"
-            type="email"
-            maxlength="254"
-            autocomplete="email"
-            required
-        /></label>
-        <label
-          >Contraseña inicial<input
-            name="password"
-            type="password"
-            minlength="12"
-            maxlength="72"
-            autocomplete="new-password"
-            required
-        /></label>
-      </div>
-      <p class="form-hint">
-        Usa al menos 12 caracteres. La contraseña se almacenará con hash; entrégala al integrante
-        por un canal privado.
-      </p>
-      <button class="primary-button" type="submit">Añadir cuenta</button>
-    </form>
-  }
-
-  <section class="card staff-card">
-    <div class="staff-summary">
-      <strong>{{ data.staff().length }}</strong
-      ><span>cuentas de personal · {{ data.activeStaffCount() }} activas</span>
+    <div class="col-md-4">
+      <label class="form-label" for="correo">Correo</label>
+      <input
+        class="form-control"
+        id="correo"
+        name="correo"
+        type="email"
+        maxlength="254"
+        autocomplete="off"
+        [value]="formValues().correo ?? ''"
+        required
+      />
     </div>
-    <div class="table-scroll">
-      <table>
-        <thead>
+    <div class="col-md-4">
+      <label class="form-label" for="contrasena">{{
+        editing() === 'new' ? 'Contraseña' : 'Contraseña nueva (opcional)'
+      }}</label>
+      <input
+        class="form-control"
+        id="contrasena"
+        name="contrasena"
+        type="password"
+        minlength="8"
+        maxlength="72"
+        autocomplete="new-password"
+        [required]="editing() === 'new'"
+      />
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <button class="btn btn-link" type="button" (click)="editing.set(null)">Cerrar</button>
+    </div>
+  </form>
+}
+
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+}
+@if (notice()) {
+  <p class="alert alert-success" role="status">{{ notice() }}</p>
+}
+
+@if (loading()) {
+  <p role="status">Cargando personal…</p>
+} @else {
+  <div class="table-responsive bg-white border">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (account of accounts(); track account.id) {
           <tr>
-            <th>Nombre</th>
-            <th>Correo</th>
-            <th>Rol</th>
-            <th>Estado</th>
-            <th>Acción</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (account of data.staff(); track account.id) {
-            <tr>
-              <td>
-                <strong>{{ account.name }}</strong>
-              </td>
-              <td>{{ account.email }}</td>
-              <td>Personal de sala</td>
-              <td>
-                <span class="badge" [class.inactive]="!account.active">{{
-                  account.active ? 'Activo' : 'Inactivo'
-                }}</span>
-              </td>
-              <td>
+            <th scope="row">{{ account.nombre }}</th>
+            <td>{{ account.correo }}</td>
+            <td>
+              <span
+                class="badge"
+                [class]="account.estado === 'activo' ? 'text-bg-success' : 'text-bg-secondary'"
+                >{{ account.estado === 'activo' ? 'Activa' : 'Desactivada' }}</span
+              >
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-2">
                 <button
-                  class="action-button"
+                  class="edit-button btn btn-sm btn-outline-primary"
                   type="button"
-                  (click)="toggleAccount(account.id, account.active)"
+                  (click)="openForm(account)"
                 >
-                  {{ account.active ? 'Dar de baja' : 'Reactivar' }}
+                  Editar
                 </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-  <p class="table-note">
-    La baja lógica impide iniciar sesión y conserva la cuenta para referencia.
-  </p>
-</section>
+                <button
+                  class="toggle-button btn btn-sm btn-outline-primary"
+                  type="button"
+                  (click)="toggleStatus(account)"
+                >
+                  {{ account.estado === 'activo' ? 'Desactivar' : 'Reactivar' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">No hay cuentas de personal.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,70 +1,63 @@
-<section>
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">TRAZABILIDAD DE CAMBIOS</p>
-      <h1>Auditoría</h1>
-      <p>Registro de acciones sobre reservas y configuración.</p>
-    </div>
-    <span class="count-chip">{{ entries().length }} eventos</span>
-  </header>
+<h1 class="page-title h2 mb-1">Auditoría</h1>
+<p class="text-secondary">
+  Acciones sobre las reservas. Se muestran las 200 más recientes que cumplan los filtros.
+</p>
 
-  <p class="audit-note">Acciones de reservas registradas en la base de datos.</p>
-  @if (errorMessage()) {
-    <p class="inline-message error-message" role="alert">{{ errorMessage() }}</p>
-  }
+<form class="audit-filters row g-2 align-items-end mb-3" (submit)="submit($event)">
+  <div class="col-sm-6 col-lg-3">
+    <label class="form-label" for="reserva">Código de la reserva</label>
+    <input class="form-control" id="reserva" name="reserva" type="search" placeholder="RES-…" />
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <label class="form-label" for="usuario">Quién lo hizo</label>
+    <input class="form-control" id="usuario" name="usuario" type="search" placeholder="Nombre" />
+  </div>
+  <div class="col-6 col-lg-2">
+    <label class="form-label" for="desde">Desde</label>
+    <input class="form-control" id="desde" name="desde" type="date" />
+  </div>
+  <div class="col-6 col-lg-2">
+    <label class="form-label" for="hasta">Hasta</label>
+    <input class="form-control" id="hasta" name="hasta" type="date" />
+  </div>
+  <div class="col-lg-auto">
+    <button class="btn btn-primary" type="submit">Filtrar</button>
+  </div>
+</form>
 
-  <section class="card audit-card">
-    <div class="toolbar">
-      <label class="sr-label" for="audit-search">Buscar en bitácora</label>
-      <input
-        id="audit-search"
-        class="input-control search-input"
-        type="search"
-        placeholder="Usuario, acción o referencia"
-        [value]="query()"
-        (input)="updateQuery($event)"
-      />
-      <label class="sr-label" for="audit-date">Filtrar por fecha</label>
-      <input
-        id="audit-date"
-        class="input-control"
-        type="date"
-        [value]="date()"
-        (change)="updateDate($event)"
-      />
-    </div>
-    @if (entries().length > 0) {
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha y hora</th>
-              <th>Usuario</th>
-              <th>Acción</th>
-              <th>Referencia</th>
-              <th>Detalle</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (entry of entries(); track entry.id) {
-              <tr>
-                <td>
-                  <strong>{{ entry.date }}</strong
-                  ><small class="cell-subtitle">{{ entry.time }}</small>
-                </td>
-                <td>{{ entry.actor }}</td>
-                <td>{{ entry.action }}</td>
-                <td>
-                  <span class="reference">{{ entry.reference }}</span>
-                </td>
-                <td>{{ entry.detail }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    } @else {
-      <p class="empty-state">No hay eventos que coincidan con los filtros.</p>
-    }
-  </section>
-</section>
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p role="status">Cargando auditoría…</p>
+} @else {
+  <div class="table-responsive bg-white border">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Cuándo</th>
+          <th scope="col">Quién</th>
+          <th scope="col">Acción</th>
+          <th scope="col">Reserva</th>
+          <th scope="col">Cambios</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.id) {
+          <tr>
+            <td class="text-nowrap">{{ entry.fecha }} {{ entry.hora }}</td>
+            <td>{{ entry.actor }}</td>
+            <td>{{ actionLabel(entry.accion) }}</td>
+            <td class="text-nowrap">{{ entry.reserva }}</td>
+            <td class="changes">{{ changes(entry).join(' · ') }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No hay acciones con esos filtros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

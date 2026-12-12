@@ -23,9 +23,18 @@ export function statusLabel(status: ReservationStatus): string {
   return labels[status];
 }
 
-// Hoy como "2026-12-15", el formato de los campos de fecha
-export function todayInputValue(): string {
+export const statusColors: Record<ReservationStatus, string> = {
+  pendiente: 'text-bg-warning',
+  confirmada: 'text-bg-success',
+  completada: 'text-bg-secondary',
+  no_asistio: 'text-bg-danger',
+  cancelada: 'text-bg-light border',
+};
+
+// Hoy como "2026-12-15", el formato de los campos de fecha. Con -30: hace 30 días
+export function todayInputValue(daysFromToday = 0): string {
   const today = new Date();
+  today.setDate(today.getDate() + daysFromToday);
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
   return `${today.getFullYear()}-${month}-${day}`;

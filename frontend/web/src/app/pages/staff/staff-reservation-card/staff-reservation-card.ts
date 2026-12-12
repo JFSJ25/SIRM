@@ -5,7 +5,7 @@ import { apiErrorMessage } from '../../../core/api-error';
 import { ReservationStatus } from '../../../core/reservations/reservation.models';
 import { AvailableTable, StaffReservation } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
-import { formatDate, formatPeople, statusLabel } from '../../../shared/format';
+import { formatDate, formatPeople, statusColors, statusLabel } from '../../../shared/format';
 
 // Botones que se ofrecen según el estado (sección 7.1). La base decide si el cambio se puede hacer.
 const statusActions: Record<ReservationStatus, { status: ReservationStatus; label: string }[]> = {
@@ -23,14 +23,6 @@ const statusActions: Record<ReservationStatus, { status: ReservationStatus; labe
   ],
   no_asistio: [{ status: 'completada', label: 'Corregir: llegó' }],
   cancelada: [],
-};
-
-const statusColors: Record<ReservationStatus, string> = {
-  pendiente: 'text-bg-warning',
-  confirmada: 'text-bg-success',
-  completada: 'text-bg-secondary',
-  no_asistio: 'text-bg-danger',
-  cancelada: 'text-bg-light border',
 };
 
 // Una reserva con las acciones del personal (RF-33 a RF-37)

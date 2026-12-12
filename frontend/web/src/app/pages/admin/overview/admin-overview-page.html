@@ -1,137 +1,72 @@
-<section>
-  @if (errorMessage()) {
-    <p class="inline-message error-message" role="alert">{{ errorMessage() }}</p>
-  }
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">VISTA GENERAL</p>
-      <h1>Buenos días</h1>
-      <p>{{ today }} · Aquí está el resumen de hoy.</p>
+<header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="page-title h2 mb-1">Resumen de hoy</h1>
+    <p class="text-secondary mb-0">{{ formatDate(today) }}</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/personal">Ver reservas</a>
+</header>
+
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+}
+
+@if (summary(); as summary) {
+  <dl class="row g-2 mb-3">
+    <div class="col-6 col-xl-3">
+      <div class="h-100 p-3 bg-white border">
+        <dt class="small text-secondary fw-normal">Reservas activas</dt>
+        <dd class="h3 mb-0">{{ summary.reservas_activas_hoy }}</dd>
+      </div>
     </div>
-    <a class="primary-button" routerLink="/personal"
-      >Ver reservas del día <span class="material-symbol" aria-hidden="true">arrow_forward</span></a
-    >
-  </header>
-
-  <div class="metric-grid">
-    <article class="metric-card">
-      <span class="metric-icon material-symbol" aria-hidden="true">event_note</span>
-      <span class="metric-label">Reservas activas hoy</span>
-      <strong>{{ data.activeReservationCount() }}</strong>
-      <small>Pendientes y confirmadas</small>
-    </article>
-    <article class="metric-card">
-      <span class="metric-icon material-symbol" aria-hidden="true">group</span>
-      <span class="metric-label">Comensales previstos</span>
-      <strong>{{ data.todayGuestCount() }}</strong>
-      <small>En las reservas del día</small>
-    </article>
-    <article class="metric-card">
-      <span class="metric-icon material-symbol" aria-hidden="true">table_restaurant</span>
-      <span class="metric-label">Mesas disponibles</span>
-      <strong
-        >{{ data.activeTableCount()
-        }}<small class="total"> / {{ data.totalTableCount() }}</small></strong
-      >
-      <small>Mesas activas del local</small>
-    </article>
-    <article class="metric-card">
-      <span class="metric-icon alert-icon material-symbol" aria-hidden="true">pending_actions</span>
-      <span class="metric-label">Por confirmar</span>
-      <strong>{{ data.pendingCount() }}</strong>
-      <small>Reservas registradas por personal</small>
-    </article>
-  </div>
-
-  <div class="dashboard-grid">
-    <section class="card today-card">
-      <div class="card-heading">
-        <div>
-          <h2>Agenda de hoy</h2>
-          <p>Reservas activas ordenadas por hora</p>
-        </div>
-        <a routerLink="/personal">Ver todas</a>
+    <div class="col-6 col-xl-3">
+      <div class="h-100 p-3 bg-white border">
+        <dt class="small text-secondary fw-normal">Personas esperadas</dt>
+        <dd class="h3 mb-0">{{ summary.comensales_hoy }}</dd>
       </div>
-      @if (data.activeReservations().length > 0) {
-        <div class="table-scroll">
-          <table>
-            <thead>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="h-100 p-3 bg-white border">
+        <dt class="small text-secondary fw-normal">Mesas reservadas</dt>
+        <dd class="h3 mb-0">{{ summary.mesas_reservadas_hoy }} de {{ summary.mesas_activas }}</dd>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="h-100 p-3 bg-white border">
+        <dt class="small text-secondary fw-normal">Por confirmar</dt>
+        <dd class="h3 mb-0">{{ summary.pendientes_hoy }}</dd>
+      </div>
+    </div>
+  </dl>
+
+  <section class="p-3 bg-white border">
+    <h2 class="h5">Agenda de hoy</h2>
+    @if (reservations().length > 0) {
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Hora</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Personas</th>
+              <th scope="col">Mesa</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reservation of reservations(); track reservation.codigo) {
               <tr>
-                <th>Hora</th>
-                <th>Cliente</th>
-                <th>Personas</th>
-                <th>Mesa</th>
-                <th>Estado</th>
+                <th scope="row">{{ reservation.hora }}</th>
+                <td>{{ reservation.nombre_contacto }}</td>
+                <td>{{ reservation.personas }}</td>
+                <td>{{ reservation.mesa }}</td>
+                <td>{{ statusLabel(reservation.estado) }}</td>
               </tr>
-            </thead>
-            <tbody>
-              @for (reservation of data.activeReservations(); track reservation.id) {
-                <tr>
-                  <td>
-                    <strong>{{ reservation.time }}</strong>
-                  </td>
-                  <td>
-                    {{ reservation.guestName
-                    }}<small class="cell-subtitle">{{ reservation.code }}</small>
-                  </td>
-                  <td>{{ reservation.guests }}</td>
-                  <td>#{{ reservation.tableNumber }}</td>
-                  <td>
-                    <span class="badge" [class.pending]="reservation.status === 'pendiente'">{{
-                      statusLabel(reservation.status)
-                    }}</span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <p class="empty-state">No hay reservas activas para hoy.</p>
-      }
-    </section>
-
-    <aside class="card capacity-card">
-      <h2>Ocupación estimada</h2>
-      <p>Comensales previstos frente a capacidad total de mesas activas.</p>
-      <div class="capacity-number">
-        <strong>{{ data.occupancyPercent() }}%</strong><span>del aforo configurado</span>
+            }
+          </tbody>
+        </table>
       </div>
-      <div
-        class="progress-track"
-        role="progressbar"
-        [attr.aria-valuenow]="data.occupancyPercent()"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-label="Ocupación estimada"
-      >
-        <span [style.width.%]="data.occupancyPercent()"></span>
-      </div>
-      <div class="capacity-legend">
-        <span><i></i>{{ data.todayGuestCount() }} previstos</span
-        ><span>{{ data.activeSeatCount() }} plazas activas</span>
-      </div>
-      <a routerLink="/admin/mesas">Gestionar mesas</a>
-    </aside>
-  </div>
-
-  <div class="quick-grid">
-    <a class="quick-link" routerLink="/admin/mesas"
-      ><span class="material-symbol" aria-hidden="true">table_restaurant</span
-      ><span
-        ><strong>Mesas y zonas</strong
-        ><small>{{ data.totalTableCount() }} mesas · Interior y terraza</small></span
-      ></a
-    >
-    <a class="quick-link" routerLink="/admin/configuracion"
-      ><span class="material-symbol" aria-hidden="true">schedule</span
-      ><span
-        ><strong>Horarios y reglas</strong><small>Atención, cierres y parámetros</small></span
-      ></a
-    >
-    <a class="quick-link" routerLink="/admin/reportes"
-      ><span class="material-symbol" aria-hidden="true">bar_chart</span
-      ><span><strong>Reportes</strong><small>Indicadores y exportación CSV</small></span></a
-    >
-  </div>
-</section>
+    } @else {
+      <p class="mb-0">No hay reservas activas para hoy.</p>
+    }
+  </section>
+}

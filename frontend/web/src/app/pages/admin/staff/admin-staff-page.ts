@@ -1,65 +1,87 @@
 import { Component, inject, signal } from '@angular/core';
-import { AdminApiService, adminApiErrorMessage } from '../../../core/admin/admin-api.service';
+import { type Observable } from 'rxjs';
+import { StaffAccount } from '../../../core/admin/admin.models';
+import { AdminService } from '../../../core/admin/admin.service';
+import { apiErrorMessage } from '../../../core/api-error';
 
+// Cuentas del personal de sala (RF-51)
 @Component({
   selector: 'app-admin-staff-page',
   templateUrl: './admin-staff-page.html',
-  styleUrl: '../admin-shared.css',
 })
 export class AdminStaffPage {
-  protected readonly data = inject(AdminApiService);
-  protected readonly showForm = signal(false);
+  private readonly admin = inject(AdminService);
+  protected readonly accounts = signal<StaffAccount[]>([]);
+  // Cuenta del formulario: 'new' al crear, null si está cerrado
+  protected readonly editing = signal<StaffAccount | 'new' | null>(null);
+  protected readonly loading = signal(true);
   protected readonly notice = signal('');
   protected readonly error = signal('');
-  protected readonly loading = signal(true);
 
   constructor() {
-    void this.load();
+    this.load();
   }
 
-  private async load(): Promise<void> {
-    this.loading.set(true);
-    this.error.set('');
-    try {
-      await this.data.loadStaff();
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudo cargar el personal.'));
-    } finally {
-      this.loading.set(false);
-    }
-  }
-
-  protected async addAccount(event: Event): Promise<void> {
-    event.preventDefault();
-    const form = event.target as HTMLFormElement;
-    const values = new FormData(form);
-    const name = String(values.get('name') ?? '').trim();
-    const email = String(values.get('email') ?? '').trim();
-    const password = String(values.get('password') ?? '');
-    this.error.set('');
-    try {
-      await this.data.createStaff(name, email, password);
-      form.reset();
-      this.showForm.set(false);
-      this.notice.set('Cuenta de personal creada. La contraseña fue almacenada con hash.');
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudo crear la cuenta de personal.'));
-    }
-  }
-
-  protected async toggleAccount(id: number, active: boolean): Promise<void> {
-    this.error.set('');
-    try {
-      await this.data.setStaffActive(id, !active);
-      this.notice.set(active ? 'Cuenta desactivada.' : 'Cuenta reactivada.');
-    } catch (error: unknown) {
-      this.error.set(adminApiErrorMessage(error, 'No se pudo actualizar la cuenta.'));
-    }
-  }
-
-  protected toggleForm(): void {
-    this.showForm.update((visible) => !visible);
+  protected openForm(account: StaffAccount | 'new'): void {
     this.notice.set('');
     this.error.set('');
+    this.editing.set(account);
+  }
+
+  // Datos con los que empieza el formulario
+  protected formValues(): Partial<StaffAccount> {
+    const account = this.editing();
+    return account === 'new' || account === null ? {} : account;
+  }
+
+  protected submit(event: Event): void {
+    event.preventDefault();
+    const data = new FormData(event.target as HTMLFormElement);
+    const password = String(data.get('contrasena'));
+    const request = {
+      nombre: String(data.get('nombre')),
+      correo: String(data.get('correo')),
+      ...(password && { contrasena: password }),
+    };
+    const account = this.editing();
+    if (account === 'new') {
+      this.save(this.admin.createStaff(request), 'Cuenta creada.');
+    } else if (account) {
+      this.save(this.admin.updateStaff(account.id, request), 'Cuenta modificada.');
+    }
+  }
+
+  protected toggleStatus(account: StaffAccount): void {
+    const active = account.estado === 'activo';
+    this.save(
+      this.admin.setAccountStatus(account.id, active ? 'inactivo' : 'activo'),
+      `La cuenta de ${account.nombre} quedó ${active ? 'desactivada' : 'activa'}.`,
+    );
+  }
+
+  private save(request: Observable<unknown>, message: string): void {
+    this.notice.set('');
+    this.error.set('');
+    request.subscribe({
+      next: () => {
+        this.editing.set(null);
+        this.notice.set(message);
+        this.load();
+      },
+      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+    });
+  }
+
+  private load(): void {
+    this.admin.getStaff().subscribe({
+      next: (accounts) => {
+        this.accounts.set(accounts);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(apiErrorMessage(error));
+        this.loading.set(false);
+      },
+    });
   }
 }

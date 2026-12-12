@@ -46,7 +46,12 @@
   --bs-btn-active-border-color: var(--color-forest-dark);
 }
 
-/* Títulos de las páginas del cliente */
+.form-check-input:checked {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+}
+
+/* Títulos de las páginas */
 .page-title {
   font-family: 'Playfair Display', Georgia, serif;
 }

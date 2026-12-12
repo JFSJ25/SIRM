@@ -1,0 +1,21 @@
+<div class="reservations-warning alert alert-warning" role="alert">
+  <p>
+    <strong>{{ warning().mensaje }}.</strong> Si continúas, cámbialas de mesa, modifícalas o
+    cancélalas desde Reservas.
+  </p>
+  <ul>
+    @for (reservation of warning().reservas; track reservation.codigo) {
+      <li>
+        {{ formatDate(reservation.fecha) }}, {{ reservation.hora }} · Mesa {{ reservation.mesa }} ·
+        {{ reservation.nombre_contacto }} (tel. {{ reservation.telefono_contacto }}) ·
+        {{ formatPeople(reservation.personas) }}
+      </li>
+    }
+  </ul>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="confirm-button btn btn-danger" type="button" (click)="confirmed.emit()">
+      Continuar de todas formas
+    </button>
+    <button class="btn btn-outline-primary" type="button" (click)="cancelled.emit()">Volver</button>
+  </div>
+</div>

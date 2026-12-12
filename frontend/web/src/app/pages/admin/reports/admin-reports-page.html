@@ -1,94 +1,153 @@
-<section>
-  @if (errorMessage()) {
-    <p class="inline-message error-message" role="alert">{{ errorMessage() }}</p>
-  }
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">ACTIVIDAD DEL RESTAURANTE</p>
-      <h1>Reportes</h1>
-      <p>Resumen de reservas, cancelaciones y asistencia.</p>
-    </div>
-    <button class="primary-button" type="button" (click)="exportCsv()">Descargar CSV</button>
-  </header>
+<h1 class="page-title h2 mb-3">Reportes</h1>
 
-  <div class="toolbar period-toolbar">
-    <label for="report-period">Periodo del reporte</label>
-    <select
-      id="report-period"
-      class="select-control"
-      [value]="period()"
-      (change)="updatePeriod($event)"
-    >
-      <option value="7">Últimos 7 días</option>
-      <option value="30">Últimos 30 días</option>
+<form class="report-filters row g-2 align-items-end mb-3" (submit)="submit($event)">
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="desde">Desde</label>
+    <input
+      class="form-control"
+      id="desde"
+      name="desde"
+      type="date"
+      [value]="filters().desde"
+      required
+    />
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="hasta">Hasta</label>
+    <input
+      class="form-control"
+      id="hasta"
+      name="hasta"
+      type="date"
+      [value]="filters().hasta"
+      required
+    />
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="agrupar">Reservas por</label>
+    <select class="form-select" id="agrupar" name="agrupar">
+      <option value="dia">Día</option>
+      <option value="semana">Semana</option>
     </select>
   </div>
-
-  <div class="report-metrics">
-    <article class="card report-metric">
-      <span>Reservas en el periodo</span><strong>{{ report().total }}</strong>
-    </article>
-    <article class="card report-metric">
-      <span>Completadas</span><strong>{{ report().completed }}</strong>
-    </article>
-    <article class="card report-metric">
-      <span>Cancelaciones</span><strong>{{ report().cancelled }}</strong>
-    </article>
-    <article class="card report-metric">
-      <span>Inasistencias</span><strong>{{ report().noShows }}</strong>
-    </article>
+  <div class="col-6 col-md-auto">
+    <button class="btn btn-primary" type="submit">Ver reportes</button>
   </div>
+</form>
 
-  <div class="report-grid">
-    <section class="card chart-card">
-      <h2 class="section-title">Reservas por franja horaria</h2>
-      <p class="chart-description">
-        Distribución de llegadas registradas en el periodo seleccionado.
-      </p>
-      <div class="bar-list">
-        @for (slot of report().byHour; track slot.label) {
-          <div class="bar-row">
-            <span>{{ slot.label }}</span>
-            <div
-              class="bar-track"
-              role="progressbar"
-              [attr.aria-valuenow]="slot.count"
-              [attr.aria-valuemax]="report().total || 1"
-              [attr.aria-label]="'Reservas ' + slot.label"
-            >
-              <span [style.width.%]="slot.percentage"></span>
-            </div>
-            <strong>{{ slot.count }}</strong>
-          </div>
-        }
-      </div>
-      <p class="peak-note">
-        Franja con más reservas:
-        <strong>{{
-          report().byHour[2].count >= report().byHour[0].count ? '18:00–20:00' : '12:00–14:00'
-        }}</strong>
-      </p>
-    </section>
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+}
 
-    <section class="card status-card">
-      <h2 class="section-title">Estado de las reservas</h2>
-      <div class="status-row">
-        <span><i class="status-dot confirmed"></i>Confirmadas</span
-        ><strong>{{ report().confirmed }}</strong>
+@if (loading()) {
+  <p role="status">Calculando reportes…</p>
+} @else {
+  <section class="mb-3 p-3 bg-white border">
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <h2 class="h5 mb-0">Ocupación por hora</h2>
+      <button class="btn btn-sm btn-outline-primary" type="button" (click)="download('ocupacion')">
+        Descargar CSV
+      </button>
+    </header>
+    <p class="text-secondary">
+      Porcentaje de mesas ocupadas en cada hora, sobre las mesas activas y los días de atención.
+      @if (peakHours().length > 0) {
+        <strong class="peak-hours">Hora pico: {{ peakHours().join(', ') }}.</strong>
+      }
+    </p>
+    @for (row of occupancy(); track row.franja) {
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <span class="bar-label">{{ row.franja }}</span>
+        <div
+          class="progress flex-grow-1"
+          role="progressbar"
+          [attr.aria-label]="'Ocupación a las ' + row.franja"
+          [attr.aria-valuenow]="row.porcentaje_ocupacion"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="progress-bar bg-success" [style.width.%]="row.porcentaje_ocupacion"></div>
+        </div>
+        <span class="bar-label text-end">{{ row.porcentaje_ocupacion }} %</span>
       </div>
-      <div class="status-row">
-        <span><i class="status-dot completed"></i>Completadas</span
-        ><strong>{{ report().completed }}</strong>
-      </div>
-      <div class="status-row">
-        <span><i class="status-dot cancelled"></i>Canceladas</span
-        ><strong>{{ report().cancelled }}</strong>
-      </div>
-      <div class="status-row">
-        <span><i class="status-dot no-show"></i>No asistió</span
-        ><strong>{{ report().noShows }}</strong>
-      </div>
-      <p class="chart-description">Cifras calculadas a partir de las reservas del período.</p>
-    </section>
-  </div>
-</section>
+    }
+  </section>
+
+  <section class="mb-3 p-3 bg-white border">
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <h2 class="h5 mb-0">Reservas por {{ filters().agrupar === 'semana' ? 'semana' : 'día' }}</h2>
+      <button class="btn btn-sm btn-outline-primary" type="button" (click)="download('reservas')">
+        Descargar CSV
+      </button>
+    </header>
+    <div class="table-responsive">
+      <table class="reservations-report table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">{{ filters().agrupar === 'semana' ? 'Semana del' : 'Día' }}</th>
+            <th scope="col" class="text-end">Reservas</th>
+            <th scope="col" class="text-end">Personas</th>
+            <th scope="col" class="text-end">Completadas</th>
+            <th scope="col" class="text-end">No asistió</th>
+            <th scope="col" class="text-end">Canceladas</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of reservations(); track row.periodo) {
+            <tr>
+              <th scope="row">{{ formatDate(row.periodo) }}</th>
+              <td class="text-end">{{ row.total }}</td>
+              <td class="text-end">{{ row.personas }}</td>
+              <td class="text-end">{{ row.completadas }}</td>
+              <td class="text-end">{{ row.no_asistio }}</td>
+              <td class="text-end">{{ row.canceladas }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">No hay reservas en ese periodo.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="p-3 bg-white border">
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <h2 class="h5 mb-0">Cancelaciones e inasistencias</h2>
+      <button
+        class="btn btn-sm btn-outline-primary"
+        type="button"
+        (click)="download('cancelaciones')"
+      >
+        Descargar CSV
+      </button>
+    </header>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Día</th>
+            <th scope="col" class="text-end">Canceladas</th>
+            <th scope="col" class="text-end">No asistió</th>
+            <th scope="col" class="text-end">Total de reservas</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of cancellations(); track row.fecha) {
+            <tr>
+              <th scope="row">{{ formatDate(row.fecha) }}</th>
+              <td class="text-end">{{ row.canceladas }}</td>
+              <td class="text-end">{{ row.no_asistio }}</td>
+              <td class="text-end">{{ row.total }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">No hubo cancelaciones ni inasistencias.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

@@ -1,4 +1,8 @@
-import { Reservation, ReservationRequest } from '../reservations/reservation.models';
+import {
+  Reservation,
+  ReservationRequest,
+  ReservationStatus,
+} from '../reservations/reservation.models';
 
 export type ReservationOrigin = 'cliente' | 'telefono' | 'presencial';
 
@@ -55,4 +59,17 @@ export interface AvailableTable {
   numero: number;
   capacidad: number;
   zona: string;
+}
+
+// Una mesa en una franja del día (RF-41). Sin código y sin bloqueo está libre
+export interface TableSlot {
+  mesa: number;
+  capacidad: number;
+  zona: string;
+  hora: string;
+  bloqueada: boolean;
+  codigo: string | null;
+  nombre_contacto: string | null;
+  personas: number | null;
+  estado: ReservationStatus | null;
 }

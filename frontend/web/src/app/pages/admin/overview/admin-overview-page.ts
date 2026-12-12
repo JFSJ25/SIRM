@@ -1,42 +1,36 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminApiService } from '../../../core/admin/admin-api.service';
-import { adminApiErrorMessage } from '../../../core/admin/admin-api.service';
+import { forkJoin } from 'rxjs';
+import { apiErrorMessage } from '../../../core/api-error';
+import { DaySummary, StaffReservation } from '../../../core/staff/staff.models';
+import { StaffService } from '../../../core/staff/staff.service';
+import { formatDate, statusLabel, todayInputValue } from '../../../shared/format';
 
+// Resumen y agenda de hoy (RF-40), con los mismos datos que ve el personal
 @Component({
   selector: 'app-admin-overview-page',
   imports: [RouterLink],
   templateUrl: './admin-overview-page.html',
-  styleUrl: '../admin-shared.css',
 })
 export class AdminOverviewPage {
-  protected readonly data = inject(AdminApiService);
-  protected readonly today = this.formatDate(new Date());
-  protected readonly errorMessage = signal('');
+  protected readonly today = todayInputValue();
+  protected readonly summary = signal<DaySummary | null>(null);
+  protected readonly reservations = signal<StaffReservation[]>([]);
+  protected readonly error = signal('');
+  protected readonly formatDate = formatDate;
+  protected readonly statusLabel = statusLabel;
 
   constructor() {
-    void this.data.loadOverview().catch((error: unknown) => {
-      this.errorMessage.set(adminApiErrorMessage(error, 'No se pudo cargar el resumen.'));
+    const staff = inject(StaffService);
+    forkJoin({
+      summary: staff.getDaySummary(),
+      reservations: staff.getReservations({ fecha: this.today, estado: 'activas' }),
+    }).subscribe({
+      next: ({ summary, reservations }) => {
+        this.summary.set(summary);
+        this.reservations.set(reservations);
+      },
+      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
     });
-  }
-
-  protected statusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      pendiente: 'Pendiente',
-      confirmada: 'Confirmada',
-    };
-    return labels[status] ?? status;
-  }
-
-  protected statusClass(status: string): string {
-    return status === 'pendiente' ? 'pending' : '';
-  }
-
-  private formatDate(date: Date): string {
-    return new Intl.DateTimeFormat('es-EC', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }).format(date);
   }
 }

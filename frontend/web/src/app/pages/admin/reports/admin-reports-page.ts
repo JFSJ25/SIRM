@@ -1,119 +1,93 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AdminApiService, adminApiErrorMessage } from '../../../core/admin/admin-api.service';
+import { forkJoin } from 'rxjs';
+import {
+  CancellationsReportRow,
+  OccupancyReportRow,
+  ReportFilters,
+  ReportType,
+  ReservationsReportRow,
+} from '../../../core/admin/admin.models';
+import { AdminService } from '../../../core/admin/admin.service';
+import { apiErrorMessage } from '../../../core/api-error';
+import { formatDate, todayInputValue } from '../../../shared/format';
 
+// Reportes calculados por la base (RF-53 a RF-55) y su descarga en CSV (RF-56)
 @Component({
   selector: 'app-admin-reports-page',
   templateUrl: './admin-reports-page.html',
-  styleUrl: '../admin-shared.css',
+  // El mismo ancho en todas las filas, para que las barras empiecen y terminen igual
+  styles: '.bar-label { width: 4rem }',
 })
 export class AdminReportsPage {
-  protected readonly data = inject(AdminApiService);
-  protected readonly period = signal(7);
-  protected readonly errorMessage = signal('');
-  protected readonly report = computed(() => {
-    const records = this.data.reportReservations();
-    const total = records.length;
-    const countStatus = (status: string) =>
-      records.filter((reservation) => reservation.status === status).length;
-    const byHour = [
-      {
-        label: '12:00–14:00',
-        count: records.filter((reservation) => this.minutes(reservation.time) < 14 * 60).length,
-      },
-      {
-        label: '14:00–16:00',
-        count: records.filter(
-          (reservation) =>
-            this.minutes(reservation.time) >= 14 * 60 && this.minutes(reservation.time) < 16 * 60,
-        ).length,
-      },
-      {
-        label: '18:00–20:00',
-        count: records.filter(
-          (reservation) =>
-            this.minutes(reservation.time) >= 18 * 60 && this.minutes(reservation.time) < 20 * 60,
-        ).length,
-      },
-      {
-        label: '20:00–22:00',
-        count: records.filter((reservation) => this.minutes(reservation.time) >= 20 * 60).length,
-      },
-    ];
-    const largestHourCount = Math.max(1, ...byHour.map((item) => item.count));
-    return {
-      records,
-      total,
-      cancelled: countStatus('cancelada'),
-      noShows: countStatus('no_asistio'),
-      completed: countStatus('completada'),
-      confirmed: countStatus('confirmada'),
-      byHour: byHour.map((item) => ({
-        ...item,
-        percentage: Math.round((item.count / largestHourCount) * 100),
-      })),
-    };
+  private readonly admin = inject(AdminService);
+  // Empieza con los últimos 30 días
+  protected readonly filters = signal<ReportFilters>({
+    desde: todayInputValue(-30),
+    hasta: todayInputValue(),
+    agrupar: 'dia',
+  });
+  protected readonly reservations = signal<ReservationsReportRow[]>([]);
+  protected readonly occupancy = signal<OccupancyReportRow[]>([]);
+  protected readonly cancellations = signal<CancellationsReportRow[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+  protected readonly formatDate = formatDate;
+
+  // Horas con el mayor porcentaje de ocupación
+  protected readonly peakHours = computed(() => {
+    const highest = Math.max(0, ...this.occupancy().map((row) => row.porcentaje_ocupacion));
+    return this.occupancy()
+      .filter((row) => highest > 0 && row.porcentaje_ocupacion === highest)
+      .map((row) => row.franja);
   });
 
   constructor() {
-    void this.loadReport();
+    this.load();
   }
 
-  protected updatePeriod(event: Event): void {
-    const period = Number((event.target as HTMLSelectElement).value);
-    if ([7, 30].includes(period)) {
-      this.period.set(period);
-      void this.loadReport();
-    }
+  protected submit(event: Event): void {
+    event.preventDefault();
+    const data = new FormData(event.target as HTMLFormElement);
+    this.filters.set({
+      desde: String(data.get('desde')),
+      hasta: String(data.get('hasta')),
+      agrupar: String(data.get('agrupar')),
+    });
+    this.load();
   }
 
-  protected exportCsv(): void {
-    const headers = [
-      'codigo',
-      'nombre',
-      'telefono',
-      'fecha',
-      'hora',
-      'personas',
-      'mesa',
-      'zona',
-      'estado',
-      'origen',
-    ];
-    const rows = this.report().records.map((reservation) => [
-      reservation.code,
-      reservation.guestName,
-      reservation.phone,
-      reservation.date,
-      reservation.time,
-      reservation.guests,
-      reservation.tableNumber,
-      reservation.zone,
-      reservation.status,
-      reservation.origin,
-    ]);
-    const csv = [headers, ...rows]
-      .map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(','))
-      .join('\r\n');
-    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `hermos-reservas-${this.period()}-dias.csv`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  protected download(type: ReportType): void {
+    this.error.set('');
+    this.admin.getReportCsv(type, this.filters()).subscribe({
+      next: (file) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = `${type}_${this.filters().desde}_${this.filters().hasta}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      },
+      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+    });
   }
 
-  private async loadReport(): Promise<void> {
-    try {
-      await this.data.loadReports(this.period());
-      this.errorMessage.set('');
-    } catch (error) {
-      this.errorMessage.set(adminApiErrorMessage(error, 'No se pudo cargar el reporte.'));
-    }
-  }
-
-  private minutes(time: string): number {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
+  private load(): void {
+    this.error.set('');
+    forkJoin({
+      reservations: this.admin.getReservationsReport(this.filters()),
+      occupancy: this.admin.getOccupancyReport(this.filters()),
+      cancellations: this.admin.getCancellationsReport(this.filters()),
+    }).subscribe({
+      next: ({ reservations, occupancy, cancellations }) => {
+        this.reservations.set(reservations);
+        this.occupancy.set(occupancy);
+        // Solo los días que tuvieron alguna
+        this.cancellations.set(cancellations.filter((row) => row.canceladas + row.no_asistio > 0));
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(apiErrorMessage(error));
+        this.loading.set(false);
+      },
+    });
   }
 }
