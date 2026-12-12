@@ -204,7 +204,8 @@ INSERT INTO configuracion (clave, valor, descripcion) VALUES
     ('maximo_personas_reserva',           '10',  'Maximo de personas por reserva.'),
     ('maximo_reservas_activas_cliente',   '3',   'Maximo de reservas activas por cliente.'),
     ('recordatorio_horas_antes',          '24',  'Anticipacion del recordatorio de reserva.'),
-    ('tolerancia_llegada_minutos',        '15',  'Tolerancia de llegada antes de marcar inasistencia.');
+    ('tolerancia_llegada_minutos',        '15',  'Tolerancia de llegada antes de marcar inasistencia.'),
+    ('zona_horaria', '"America/Guayaquil"', 'Zona horaria del restaurante.');
 
 SELECT setval(pg_get_serial_sequence('zonas', 'id'), max(id)) FROM zonas;
 SELECT setval(pg_get_serial_sequence('mesas', 'id'), max(id)) FROM mesas;
@@ -292,6 +293,31 @@ $$;
 CREATE OR REPLACE TRIGGER reservas_marcar_actualizacion
     BEFORE UPDATE ON reservas
     FOR EACH ROW EXECUTE FUNCTION fn_marcar_actualizacion();
+
+
+-- 002: zona horaria configurable y reloj del restaurante (BD-05)
+
+-- Lee un parámetro con su tipo: fn_config('x')::integer, fn_config('x') #>> '{}' para texto.
+-- Si falta es un fallo de instalación, no una regla: no usa P0001 para que la API responda 500.
+CREATE OR REPLACE FUNCTION fn_config(p_clave text) RETURNS jsonb
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_valor jsonb;
+BEGIN
+    SELECT c.valor INTO v_valor FROM configuracion c WHERE c.clave = p_clave;
+    IF v_valor IS NULL OR v_valor = 'null'::jsonb THEN
+        RAISE EXCEPTION 'Falta el parámetro de configuración "%".', p_clave
+            USING ERRCODE = 'no_data_found';
+    END IF;
+    RETURN v_valor;
+END;
+$$;
+
+-- Única fuente de "ahora": fecha y hora en la zona del restaurante
+CREATE OR REPLACE FUNCTION fn_ahora_local() RETURNS timestamp
+LANGUAGE sql STABLE AS $$
+    SELECT now() AT TIME ZONE (fn_config('zona_horaria') #>> '{}');
+$$;
 
 CREATE FUNCTION public.fn_horarios_disponibles(p_fecha date, p_personas smallint, p_zona_id bigint, p_intervalo_minutos integer, p_duracion_pequena integer, p_duracion_grande integer, p_anticipacion_minima_horas integer, p_anticipacion_maxima_dias integer) RETURNS TABLE(hora text)
     LANGUAGE sql STABLE
