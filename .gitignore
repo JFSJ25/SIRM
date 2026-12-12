@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (nunca se suben)
+.env
+.env.*
+!.env.example
+
+# Compilación
+dist/
+.angular/
+coverage/
+
+# Respaldos de la base
+*.dump
+*.backup
+respaldos/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,114 @@
+# SIRM: Sistema de Reserva de Mesas (proyecto académico)
+
+Caso ficticio "Hermos Restobar", un solo restaurante. No se despliega a producción: todo corre en local para la demo.
+Idioma de código, comentarios, mensajes al usuario y commits: **español**.
+
+## Fuente de verdad
+- `alcance_v4.md` (en la raíz) es la única versión vigente del alcance. Léelo completo antes de planificar.
+- No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
+
+## Estructura
+```
+SIRM/
+├── CLAUDE.md, alcance_v4.md, README.md
+├── frontend/
+│   ├── web/          Angular + Bootstrap (recuperado). Cliente, personal y administrador
+│   └── mobile/       Ionic + Angular + Capacitor (Android). Solo cliente
+└── backend/
+    ├── schemas/      Base de datos (compartida, no pertenece a ninguna API)
+    │   ├── schema.sql          base COMPLETA y actual
+    │   ├── migraciones/        001_descripcion.sql, 002_...
+    │   ├── datos_prueba.sql
+    │   ├── pruebas/            pruebas de reglas de negocio (node:test)
+    │   └── package.json        solo para ejecutar las pruebas (pg, dotenv)
+    ├── api-web/      Express, puerto 3000. Todos los roles + tarea de correos
+    └── api-mobile/   Express, puerto 3001. Solo cliente
+```
+- Cada aplicación tiene su propio `package.json`. **Web y móvil no comparten API ni código**; solo comparten la base de datos.
+- `api-mobile` expone solo lo del cliente (sección 11.2): registro, ingreso, perfil, disponibilidad, sus reservas (crear, ver, modificar, cancelar) y notificaciones in-app. En el ingreso rechaza cuentas de personal y administrador. No envía correos.
+- `api-web` expone todo (sección 11.1) y es la única que ejecuta la tarea programada de correos y recordatorios.
+- `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Sus llamadas usan rutas en inglés (`/api/reservations`, `/api/admin/tables`…) que deben pasar a las rutas en español de la sección 11.1. No existe todavía el panel del rol personal.
+- `frontend/mobile` puede copiar modelos y lógica del flujo de reserva de la web, adaptados a componentes Ionic; no los importa.
+
+## Base de datos (PostgreSQL, base `sirm`, ya creada)
+- **Las reglas de negocio viven en la base** (funciones y procedimientos, sección 10.3 del alcance). Las APIs no duplican reglas en JavaScript; así web y móvil dan el mismo resultado.
+- Defensa final contra dobles reservas: restricción de exclusión `reservas_mesa_sin_solapamiento` (requiere `btree_gist`).
+- Una reserva = una mesa. Máximo 10 personas. Nunca se unen mesas.
+- Parámetros siempre desde `configuracion`, `horarios_atencion` y `turnos_ingreso`; nunca constantes en el código.
+- Las rutinas lanzan `RAISE EXCEPTION` con mensaje en español apto para el usuario y el código de la regla en `DETAIL` (ej. `RN-11`).
+- **Todo cambio en la base es una migración:**
+  1. Crear `backend/schemas/migraciones/NNN_descripcion.sql` (correlativo de 3 dígitos; `IF NOT EXISTS` / `CREATE OR REPLACE` cuando se pueda).
+  2. Aplicarla con `psql`.
+  3. Actualizar `backend/schemas/schema.sql` para que en una base vacía produzca exactamente la base actual (extensiones, tablas, índices, restricciones, vistas, funciones, configuración base, permisos para `sirm_app`).
+  4. Migración y `schema.sql` en el mismo commit. Nunca se cambia la base sin migración, y ninguna API tiene migraciones propias.
+
+## Estilo del backend (obligatorio en `api-web` y `api-mobile`)
+JavaScript con módulos ES (`"type": "module"`), sin TypeScript, sin ORM. Dependencias: `express` 5, `pg`, `dotenv`; agregar solo cuando haga falta `bcrypt`, `jsonwebtoken`, `cors`, y en `api-web` `nodemailer` y `node-cron`.
+
+Capas: `src/routes/` → `src/controllers/` → `src/services/` → `src/repositories/` → `src/database/connection.js`. Un archivo por recurso (`reservas.routes.js`, `reservas.controller.js`, `reservas.service.js`, `reservas.repository.js`). Además: `src/middlewares/` (`autenticar.js`, `autorizar.js`) y `src/utils/errores.js`.
+
+Nombres en español. `export const` con funciones flecha `async`:
+- controladores: verbo de acción (`listarReservas`, `buscarReservaPorCodigo`, `registrarReserva`, `editarReserva`)
+- servicios: sufijo `Service` (`obtenerReservasService`, `crearReservaService`)
+- repositorios: sufijo `Repository` (`crearReservaRepository`)
+
+```js
+// src/database/connection.js
+import pg from 'pg'
+import dotenv from 'dotenv'
+dotenv.config()
+const { Pool } = pg
+export const pool = new Pool({
+  user: process.env.DB_USER, host: process.env.DB_HOST, database: process.env.DB_DATABASE,
+  password: process.env.DB_PASSWORD, port: Number(process.env.DB_PORT)
+})
+export const verificarConexion = async () => { /* SELECT NOW() y log */ }
+
+// src/app.js
+app.use(express.json())
+app.get('/', (req, res) => res.json({ mensaje: 'API web SIRM funcionando' }))
+app.use('/api/reservas', reservasRoutes)
+
+// controlador
+export const registrarReserva = async (req, res) => {
+  try {
+    const { fecha, hora, personas, zona, observaciones } = req.body
+    if (!fecha || !hora || !personas) {
+      return res.status(400).json({ mensaje: 'Fecha, hora y personas son obligatorias' })
+    }
+    const reserva = await crearReservaService(req.usuario.id, { fecha, hora, personas, zona, observaciones })
+    res.status(201).json({ mensaje: 'Reserva creada correctamente', reserva })
+  } catch (error) {
+    responderError(res, error, 'Error al crear la reserva')
+  }
+}
+
+// repositorio: solo SQL parametrizado; las operaciones de reserva llaman a rutinas
+export const crearReservaRepository = async (usuarioId, datos) => {
+  const resultado = await pool.query(
+    'SELECT sp_crear_reserva_cliente($1, $2, $3, $4, $5, $6) AS reserva',
+    [usuarioId, datos.fecha, datos.hora, datos.personas, datos.zona, datos.observaciones]
+  )
+  return resultado.rows[0].reserva
+}
+```
+
+Respuestas: éxito `{ mensaje, recurso }`; listados `{ mensaje, total, reservas }`; 404 `{ mensaje: 'Reserva no encontrada' }`.
+
+Reglas que mejoran el estilo base:
+- Nunca `MAX(id) + 1`: las tablas usan IDENTITY.
+- Nunca devolver `error.message` en un 500. `responderError` traduce: `P0001` (regla de negocio) → 400/409 con el mensaje de la rutina; `23P01` (solapamiento) → 409; `23505` (único) → 409; `23503` (llave foránea) → 409; otro → 500 genérico y el detalle solo a consola.
+- Cada endpoint verifica rol (`autorizar('personal', 'administrador')`) y propiedad del recurso.
+- Rutas en español según la sección 11 del alcance.
+- Scripts: `dev` (`node --watch src/app.js`), `start`, `test` (`node --test`).
+- `.env.example` sin valores en cada API. **Nunca** leas, muestres ni subas archivos `.env`.
+
+## Forma de trabajo
+1. Una fase por vez, en el orden de la sección 15 del alcance. Antes de escribir código de una fase, presenta un **plan** y espera aprobación.
+2. Una fase termina cuando cumple su "definición de terminado": corre las pruebas, haz commit (mensaje en español, un commit por tarea) y resume qué quedó y qué falta.
+3. No crees endpoints, tablas ni pantallas fuera del alcance.
+4. Si una decisión del alcance debe cambiar, avisa para actualizar `alcance_v4.md` (sección 18).
+5. Al terminar cada fase, agrega aquí abajo los comandos nuevos.
+
+## Comandos
+Completar a medida que existan (instalar, aplicar una migración, recrear la base desde `schema.sql`, pruebas, arranque de cada API y de cada frontend).

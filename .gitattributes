@@ -1,0 +1,5 @@
+* text=auto
+# LF fijo: los cuerpos de las funciones deben guardarse idénticos en todos los equipos
+*.sql text eol=lf
+# Volcado original en UTF-16; se elimina cuando schema.sql lo reemplace
+backend/schemas/schema_actual.sql binary

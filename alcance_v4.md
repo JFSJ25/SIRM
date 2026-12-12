@@ -1,0 +1,738 @@
+# Documento de Alcance del Proyecto
+## Sistema de Reserva de Mesas para un Restaurante — SIRM (aplicación web y aplicación móvil)
+
+| Campo | Detalle |
+|---|---|
+| **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
+| **Versión del documento** | 4.0 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Estado** | Vigente para la implementación |
+| **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
+| **Periodo académico** | 2026-2 |
+| **Caso simulado** | "Hermos Restobar" (ficticio) |
+| **Integrantes** | *(completar)* |
+| **Docente** | *(completar)* |
+| **Documento de referencia** | *Plan de Ingeniería y Organización del Proyecto* (Word). Los cambios de la sección 1.4 deben reflejarse también en el Plan. |
+
+> **Regla para quien implemente (personas o IA):** esta versión es la única vigente. No se asumen funcionalidades de versiones anteriores. Todo lo que no esté en la sección 6 está fuera del alcance.
+
+---
+
+## 1. Introducción
+
+### 1.1 Propósito
+Definir de forma verificable **qué se construye y qué no**, **cómo se organiza técnicamente** (base de datos, dos APIs, web y móvil) y **en qué orden se implementa**. Sirve como fuente única para el equipo y como contexto para Claude Code.
+
+### 1.2 Descripción general
+Sistema de reservas de mesas para **un único restaurante**. Lo forman:
+
+- Una **aplicación web** (Angular + Bootstrap) para los tres roles: cliente, personal de sala y administrador.
+- Una **aplicación móvil Android** (Ionic + Angular, con Capacitor) **solo para clientes**.
+- **Dos APIs independientes** en Node.js + Express: `api-web` para la web y `api-mobile` para la app.
+- **Una sola base de datos PostgreSQL**, donde viven las reglas de negocio (funciones y procedimientos). Ambas APIs las invocan, por lo que web y móvil aplican exactamente las mismas reglas sin compartir API.
+
+### 1.3 Problema que resuelve
+Las reservas por llamada y WhatsApp, anotadas en libreta u hoja de cálculo, provocan dobles reservas, falta de control de aforo, ausencia de confirmaciones y recordatorios, y falta de trazabilidad. El sistema centraliza la información y aplica reglas automáticas para evitarlo.
+
+### 1.4 Cambios respecto a versiones anteriores
+
+| ID | Cambio | Antes | Ahora (v4) |
+|---|---|---|---|
+| C-01 | **APIs separadas** | Una API compartida por web y móvil | `api-web` y `api-mobile` independientes, misma base de datos |
+| C-02 | **Reglas en la base de datos** | Lógica en el servidor | Reglas críticas en funciones y procedimientos de PostgreSQL; las APIs solo validan formato, autentican y llaman a las rutinas |
+| C-03 | **Tamaño máximo de grupo** | El personal registraba de 11 a 20 uniendo mesas | Máximo 10 personas en cualquier canal; nunca se unen mesas |
+| C-04 | **Mesas por reserva** | Tabla `ReservaMesa` | Columna `mesa_id` en `reservas` (una reserva = una mesa) |
+| C-05 | **Notificaciones** | Correo + push | Correo + centro de notificaciones dentro de la app (web y móvil). Sin push |
+| C-06 | **Recuperación de contraseña** | Incluida | Eliminada |
+| C-07 | **Inasistencia automática** | El sistema marcaba "No asistió" | La marca el personal al vencer la tolerancia |
+| C-08 | **Estado libre/ocupada de la mesa** | Marcado manual | Eliminado; la ocupación se deduce de las reservas |
+| C-09 | **Volumen de prueba** | 90 reservas/día, 30 usuarios concurrentes | ~100 reservas semilla, 10 usuarios concurrentes simulados |
+| C-10 | **Tecnología móvil** | Por definir | Ionic + Angular + Capacitor (Android) |
+| C-11 | **Estilo de backend** | Libre | Estilo del proyecto de referencia `backend-HR` (sección 13) |
+| C-12 | **Rutas de la API** | En inglés (`/api/reservations`) | En español (`/api/reservas`), como el proyecto de referencia |
+
+---
+
+## 2. Objetivos
+
+### 2.1 Objetivo general
+Diseñar, implementar y probar una aplicación web y una aplicación móvil para la gestión de reservas de mesas de un restaurante, que cubran el ciclo completo de una reserva y garanticen que no existan reservas duplicadas ni inválidas.
+
+### 2.2 Objetivos específicos
+
+| ID | Objetivo |
+|---|---|
+| OE-01 | Completar la base de datos PostgreSQL con sus restricciones, rutinas de negocio, datos semilla y pruebas. |
+| OE-02 | Implementar `api-web` y `api-mobile` con la arquitectura por capas del proyecto de referencia. |
+| OE-03 | Implementar registro y autenticación con tres roles (cliente, personal, administrador). |
+| OE-04 | Implementar la consulta de disponibilidad por zona y el ciclo de vida de la reserva (crear, modificar, cancelar, confirmar, completar, no asistió). |
+| OE-05 | Implementar las notificaciones por correo y el centro de notificaciones en web y móvil. |
+| OE-06 | Implementar el panel del personal y la administración del local. |
+| OE-07 | Garantizar que no existan solapamientos ni capacidades insuficientes, incluso con solicitudes simultáneas desde las dos APIs. |
+| OE-08 | Implementar reportes, auditoría y control de acceso por rol. |
+| OE-09 | Verificar el sistema con pruebas alineadas a ISO/IEC 9126 y documentar los resultados. |
+| OE-10 | Presentar una demo funcional (web y móvil) con su documentación técnica y de usuario. |
+
+---
+
+## 3. Contexto del negocio simulado
+
+Un único restaurante, un solo local. Todos los valores son **configurables** (tabla `configuracion`, `horarios_atencion`, `turnos_ingreso`), nunca constantes en el código.
+
+| Parámetro | Valor de referencia | Dónde se guarda |
+|---|---|---|
+| Mesas | 18: 6 de 2, 8 de 4, 3 de 6 y 1 de 10 (aforo 72) | `mesas` |
+| Zonas | Interior (mesas 1–10) y Terraza (mesas 11–18) | `zonas` |
+| Atención | Martes a domingo, 12:00–22:00. Lunes cerrado | `horarios_atencion` |
+| Turnos de ingreso | Almuerzo 12:00–15:30 (1–10 personas); Cena 18:00–20:30 (1–6); Cena grupos 18:00–20:00 (7–10) | `turnos_ingreso` |
+| Intervalo de horarios ofrecidos | 30 min | `configuracion` |
+| Duración | 90 min (hasta 6 personas), 120 min (7 a 10) | `configuracion` |
+| Anticipación | Mínima 2 h, máxima 30 días | `configuracion` |
+| Límite para que el cliente modifique o cancele | Hasta 2 h antes | `configuracion` |
+| Tolerancia de llegada | 15 min | `configuracion` |
+| Máximo de personas por reserva | 10 (todos los canales) | `configuracion` |
+| Reservas activas por cliente | Máximo 3 | `configuracion` |
+| Observaciones | Máximo 200 caracteres | `configuracion` y columna |
+| Recordatorio | 24 h antes (configurable para demostrarlo en minutos) | `configuracion` |
+| Alerta de inasistencias | 3 en 90 días | `configuracion` |
+| Zona horaria | America/Guayaquil | `configuracion` *(nueva clave)* |
+| Volumen de prueba | ~100 reservas semilla; 10 usuarios concurrentes simulados | Script semilla |
+| Idioma | Español. Sin pagos ni moneda | — |
+
+---
+
+## 4. Actores y permisos
+
+| Actor | Plataforma | API | Autenticación |
+|---|---|---|---|
+| **Cliente** | Web y app móvil | `api-web` y `api-mobile` | Registro e inicio de sesión con correo y contraseña |
+| **Personal de sala** | Web (PC o tablet; consulta desde el navegador del móvil) | `api-web` | Cuenta creada por el administrador |
+| **Administrador** | Web | `api-web` | Cuenta creada en la semilla |
+| **Visitante** | Web y app | Ambas | Solo ve el inicio, se registra o inicia sesión |
+
+| Operación | Cliente | Personal | Administrador |
+|---|---|---|---|
+| Consultar disponibilidad | Sí | Sí | Sí |
+| Crear, modificar y cancelar sus reservas | Sí (con límite de 2 h) | — | — |
+| Ver todas las reservas del día | No | Sí | Sí |
+| Registrar, modificar o cancelar reservas de otros | No | Sí (sin límite de tiempo; cancelar exige motivo) | Sí |
+| Marcar llegada, inasistencia y reasignar mesa | No | Sí | Sí |
+| Configurar mesas, horarios, turnos, bloqueos y parámetros | No | No | Sí |
+| Gestionar cuentas del personal; desactivar clientes | No | No | Sí |
+| Reportes y auditoría | No | No | Sí |
+| Datos personales | Solo los suyos | Solo los necesarios para atender | Todos |
+
+---
+
+## 5. Arquitectura
+
+```
+ ┌───────────────────────┐          ┌────────────────────────┐
+ │  frontend/web         │          │  frontend/mobile       │
+ │  (Angular+Bootstrap)  │          │  (Ionic+Angular+Cap.)  │
+ │  cliente, personal,   │          │  solo cliente          │
+ │  administrador        │          │                        │
+ └──────────┬────────────┘          └───────────┬────────────┘
+            │ HTTP/JSON + JWT                   │ HTTP/JSON + JWT
+ ┌──────────▼────────────┐          ┌───────────▼────────────┐
+ │  backend/api-web      │          │  backend/api-mobile    │
+ │  (:3000)              │          │  (:3001)               │
+ │  routes → controllers │          │  routes → controllers  │
+ │  → services →         │          │  → services →          │
+ │  repositories         │          │  repositories          │
+ │  + tarea de correos   │          │                        │
+ └──────────┬────────────┘          └───────────┬────────────┘
+            │  pg (consultas parametrizadas)    │
+            └──────────────┬────────────────────┘
+                 ┌─────────▼──────────┐
+                 │  PostgreSQL (sirm) │
+                 │  tablas + reglas   │
+                 │  (funciones, proc.)│
+                 └────────────────────┘
+```
+
+**Principios**
+
+1. **Las reglas de negocio viven en PostgreSQL.** Solapamientos, capacidad, horarios, turnos, anticipación, límites por cliente, plazos de cancelación, transiciones de estado, generación del código y auditoría se aplican en funciones y procedimientos. Así web y móvil se comportan igual aunque no compartan API (RNF-23).
+2. **Las APIs son delgadas.** Autentican (JWT), verifican el rol y la propiedad del recurso, validan el formato de la entrada, llaman a la rutina correspondiente y traducen los errores a respuestas HTTP.
+3. **La restricción de exclusión es la última defensa.** Aunque las rutinas validen, la tabla `reservas` rechaza cualquier solapamiento en la misma mesa (RN-01).
+4. **Una sola tarea de correos.** Las rutinas encolan las notificaciones en la tabla `notificaciones`. Solo `api-web` ejecuta la tarea programada que envía correos y genera recordatorios, para que no se dupliquen envíos.
+
+**Estructura del proyecto (`SIRM/`)**
+
+Se trabaja directamente sobre el proyecto recuperado.
+
+```
+SIRM/
+├── CLAUDE.md                     Guía para Claude Code
+├── alcance_v4.md                 Este documento (único contexto, junto a CLAUDE.md)
+├── README.md                     Instalación y ejecución de todo
+├── frontend/
+│   ├── web/                      Angular + Bootstrap (frontend recuperado); 3 roles
+│   └── mobile/                   Ionic + Angular + Capacitor (Android); solo cliente
+└── backend/
+    ├── schemas/                  Base de datos, compartida por las dos APIs
+    │   ├── schema.sql            Base COMPLETA y actual (siempre al día)
+    │   ├── migraciones/          001_descripcion.sql, 002_...
+    │   ├── datos_prueba.sql      Usuarios y reservas de prueba
+    │   └── pruebas/              Pruebas de reglas de negocio (node:test), incluida concurrencia
+    ├── api-web/                  Express, puerto 3000 (src/, test/, .env.example, package.json)
+    └── api-mobile/               Express, puerto 3001 (src/, test/, .env.example, package.json)
+```
+
+- Cada aplicación (`api-web`, `api-mobile`, `web`, `mobile`) tiene su propio `package.json` y **no comparten código** entre sí. Lo único compartido es la base de datos.
+- `backend/schemas/` no pertenece a ninguna API: es la única fuente del esquema. Ninguna API crea migraciones dentro de su carpeta.
+- La app móvil puede copiar modelos y lógica del flujo de reserva de la web y adaptarlos a componentes Ionic, pero no los importa.
+
+**Base de datos y migraciones**
+- La base ya existe. Ningún cambio se hace a mano en la base sin dejar rastro.
+- Todo cambio (tabla, columna, restricción, rutina, dato de configuración) se hace así:
+  1. Se crea `backend/schemas/migraciones/NNN_descripcion.sql` (número correlativo de tres dígitos, idempotente cuando sea posible: `IF NOT EXISTS`, `CREATE OR REPLACE`).
+  2. Se aplica a la base.
+  3. Se actualiza `backend/schemas/schema.sql` para que, ejecutado en una base vacía, produzca exactamente la base actual (extensiones, tablas, índices, restricciones, vistas, funciones, procedimientos, configuración base y permisos).
+  4. Migración y `schema.sql` van en el mismo commit.
+- El proyecto **no se despliega a producción**: no hace falta herramienta de migraciones ni tabla de control de versiones; las migraciones se aplican con `psql`.
+
+---
+
+## 6. Alcance: lo que SÍ se va a hacer
+
+**Prioridad (MoSCoW):** **M** = Debe, **S** = Debería, **C** = Podría.
+**Plataforma:** *Web* = aplicación web vía `api-web`; *Móvil* = app vía `api-mobile`.
+
+### 6.1 M1. Cuentas y autenticación
+
+| ID | Requisito | Prior. | Plataforma |
+|---|---|---|---|
+| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. | M | Web y Móvil |
+| RF-02 | El sistema rechaza un correo ya registrado (sin distinguir mayúsculas). | M | Web y Móvil |
+| RF-03 | El usuario inicia y cierra sesión. | M | Web y Móvil |
+| RF-04 | El acceso a pantallas y operaciones se restringe por rol; la API móvil solo acepta clientes. | M | Web y Móvil |
+| RF-05 | El cliente ve y edita su perfil (nombre y teléfono). | S | Web y Móvil |
+| RF-06 | El cliente cambia su contraseña estando autenticado. | C | Web y Móvil |
+| RF-07 | El cliente elimina su cuenta: debe cancelar antes sus reservas futuras; sus datos se anonimizan y el historial se conserva sin identificarlo. | C | Web y Móvil |
+
+### 6.2 M2. Consulta de disponibilidad
+
+| ID | Requisito | Prior. | Plataforma |
+|---|---|---|---|
+| RF-08 | El cliente indica fecha, número de personas (1–10) y zona (interior, terraza o sin preferencia) y obtiene los horarios disponibles. | M | Web y Móvil |
+| RF-09 | La disponibilidad considera horario, turnos (según tamaño del grupo), duración, capacidad, zona, mesas activas, reservas activas, fechas cerradas y bloqueos (`fn_horarios_disponibles`). | M | Web y Móvil |
+| RF-10 | Los horarios se ofrecen cada 30 minutos. | M | Web y Móvil |
+| RF-11 | Si no hay disponibilidad en la zona pedida, el sistema indica si la otra zona tiene horarios, sin cambiar de zona sin aceptación del cliente. | S | Web y Móvil |
+| RF-12 | No se ofrecen fechas pasadas, días cerrados, fechas bloqueadas, horas fuera de turno ni fechas fuera de la ventana de anticipación. | M | Web y Móvil |
+| RF-13 | Si el grupo supera 10 personas, se informa el máximo y se indica contactar al restaurante. | M | Web y Móvil |
+
+### 6.3 M3. Reservas del cliente
+
+| ID | Requisito | Prior. | Plataforma |
+|---|---|---|---|
+| RF-14 | El cliente crea una reserva con fecha, hora, personas, zona (opcional) y observaciones (opcional, ≤ 200). | M | Web y Móvil |
+| RF-15 | Se asigna automáticamente la mesa activa de **menor capacidad suficiente** en la zona pedida. | M | Web y Móvil |
+| RF-16 | La reserva nace **Confirmada** y recibe un código único (`RES-AAAAMMDD-NNNN`). | M | Web y Móvil |
+| RF-17 | Se muestra una pantalla de confirmación con el resumen. | M | Web y Móvil |
+| RF-18 | El cliente ve sus reservas próximas y su historial con el estado. | M | Web y Móvil |
+| RF-19 | El cliente consulta el detalle de una reserva. | M | Web y Móvil |
+| RF-20 | El cliente modifica fecha, hora, personas o zona de una reserva futura, sujeto a disponibilidad y al plazo de 2 h; si falla, la original queda intacta. | M | Web y Móvil |
+| RF-21 | El cliente cancela una reserva futura hasta 2 h antes. | M | Web y Móvil |
+| RF-22 | Un cliente no puede tener dos reservas activas solapadas. | S | Web y Móvil |
+| RF-23 | Un cliente tiene como máximo 3 reservas activas. | M | Web y Móvil |
+
+### 6.4 M4. Notificaciones
+
+| ID | Requisito | Prior. | Plataforma |
+|---|---|---|---|
+| RF-24 | Al crear, modificar o cancelar, se muestra un mensaje de confirmación en pantalla. | M | Web y Móvil |
+| RF-25 | Cada evento de reserva (creación, modificación, cancelación, cambio de estado) genera una notificación **in-app** para el cliente con cuenta. | M | Web y Móvil |
+| RF-26 | El cliente ve su centro de notificaciones y las marca como leídas. | M | Web y Móvil |
+| RF-27 | Se envía un correo de confirmación al crear la reserva. | S | Correo |
+| RF-28 | Se envía un correo cuando la reserva se modifica o cancela (por el cliente o por el restaurante). | S | Correo |
+| RF-29 | Se envía un recordatorio por correo 24 h antes, con enlace para confirmar asistencia o cancelar (respetando el plazo de 2 h). Confirmar pasa una reserva Pendiente a Confirmada. | S | Correo |
+| RF-30 | Cada envío se registra (canal, destinatario, estado, intentos). Un fallo no afecta la reserva y se reintenta. | S | — |
+
+### 6.5 M5. Panel del personal de sala (solo web)
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-31 | El personal ve las reservas del día ordenadas por hora y por mesa. | M |
+| RF-32 | El personal registra una reserva telefónica o presencial (hasta 10 personas) para un cliente con cuenta o solo con nombre y teléfono. Nace **Pendiente**. | M |
+| RF-33 | El personal confirma una reserva Pendiente. | M |
+| RF-34 | El personal modifica o cancela cualquier reserva sin límite de tiempo; cancelar exige motivo. | M |
+| RF-35 | El personal registra la llegada (pasa a **Completada**). | M |
+| RF-36 | El personal marca **No asistió** una vez vencida la tolerancia y puede corregir un estado marcado por error (queda en auditoría). | M |
+| RF-37 | El personal reasigna una reserva a otra mesa que cumpla capacidad, zona y horario. | S |
+| RF-38 | Se muestra una alerta cuando un cliente acumula 3 inasistencias en 90 días. | S |
+| RF-39 | Listado de reservas con filtros por fecha, estado, zona y cliente. | M |
+| RF-40 | Resumen de ocupación del día (reservas, personas esperadas, mesas reservadas). | S |
+| RF-41 | Vista de mesas por franja horaria (cuadrícula). | C |
+
+### 6.6 M6. Administración del local (solo web)
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-42 | Crear, editar y listar mesas (número, capacidad, zona). | M |
+| RF-43 | Activar o desactivar mesas; una mesa inactiva no recibe reservas. | M |
+| RF-44 | Impedir eliminar una mesa con reservas (solo desactivarla). | M |
+| RF-45 | Advertir cuántas reservas futuras se ven afectadas al desactivar o bloquear una mesa. | S |
+| RF-46 | Definir el horario de atención por día de la semana. | M |
+| RF-47 | Gestionar los turnos de ingreso (horas y rango de personas). | S |
+| RF-48 | Editar los parámetros de la sección 3. | S |
+| RF-49 | Registrar fechas cerradas (feriados, cierres). | S |
+| RF-50 | Bloquear una mesa o todo el restaurante por un rango de fechas (y opcionalmente horas), con motivo. | S |
+| RF-51 | Crear, editar y desactivar cuentas del personal. | S |
+| RF-52 | Desactivar y reactivar la cuenta de un cliente. | C |
+
+### 6.7 M7. Reportes (solo web)
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-53 | Reservas por día y por semana. | S |
+| RF-54 | Porcentaje de ocupación por franja horaria y horas pico. | S |
+| RF-55 | Cancelaciones e inasistencias de un periodo. | S |
+| RF-56 | Exportar reportes en CSV. | C |
+
+### 6.8 M8. Seguridad y auditoría
+
+| ID | Requisito | Prior. | Plataforma |
+|---|---|---|---|
+| RF-57 | Toda acción sobre una reserva se registra en `auditoria` (actor, acción, valor anterior y nuevo, fecha y hora), incluido el motivo de cancelación. | M | Web y Móvil |
+| RF-58 | El administrador consulta la auditoría filtrando por reserva, usuario y fecha. | S | Web |
+
+---
+
+## 7. Reglas de negocio
+
+| ID | Regla | Se aplica en |
+|---|---|---|
+| RN-01 | Una mesa no tiene dos reservas activas con intervalos solapados, aun con solicitudes simultáneas desde cualquiera de las dos APIs. | Restricción `reservas_mesa_sin_solapamiento` + rutinas |
+| RN-02 | La capacidad de la mesa asignada es ≥ número de personas. | `fn_crear_reserva_interna` |
+| RN-03 | Solo se reserva dentro del horario de atención y del turno que corresponde al tamaño del grupo. | `fn_horarios_disponibles` |
+| RN-04 | La reserva termina dentro del horario: inicio + duración ≤ cierre. | `fn_horarios_disponibles` |
+| RN-05 | Anticipación mínima 2 h y máxima 30 días. | Rutinas de creación y modificación |
+| RN-06 | Horarios ofrecidos cada 30 min. | `fn_horarios_disponibles` |
+| RN-07 | Duración 90 min (≤ 6 personas) o 120 min (7–10); la define el sistema. | Rutinas |
+| RN-08 | El cliente modifica o cancela hasta 2 h antes; después, solo el personal o el administrador. | Rutinas de modificación y cancelación |
+| RN-09 | El personal y el administrador modifican o cancelan en cualquier momento; cancelar exige motivo. | Rutinas del personal |
+| RN-10 | Máximo 10 personas por reserva en cualquier canal; cada reserva ocupa exactamente una mesa. | `CHECK` en tabla + rutinas |
+| RN-11 | Máximo 3 reservas activas por cliente. | `fn_validar_cliente_reserva` (bloquea la fila del cliente) |
+| RN-12 | Las reservas Canceladas o No asistió liberan la mesa. | Restricción de exclusión (solo aplica a activas) |
+| RN-13 | "No asistió" solo se marca al vencer la tolerancia de 15 min. | `sp_actualizar_estado_reserva` |
+| RN-14 | 3 inasistencias en 90 días generan una alerta; desactivar al cliente es decisión manual. | `fn_alertas_inasistencia` |
+| RN-15 | Estados: Pendiente, Confirmada, Cancelada, Completada, No asistió. Activa = Pendiente o Confirmada. | `CHECK` + rutinas |
+| RN-16 | El cliente solo ve y gestiona sus reservas; el personal ve lo necesario; el administrador todo. | APIs (propiedad y rol) |
+| RN-17 | Mesas inactivas o bloqueadas, días cerrados y fechas cerradas o bloqueadas no admiten reservas. | `fn_horarios_disponibles` + creación |
+| RN-18 | La llegada se registra el mismo día de la reserva. | `sp_actualizar_estado_reserva` |
+| RN-19 | Código único legible `RES-AAAAMMDD-NNNN`. | `fn_generar_codigo_reserva` |
+| RN-20 | Al modificar se revalida la disponibilidad; si falla, la original queda intacta (transacción). | `sp_modificar_reserva` |
+| RN-21 | Toda acción sobre una reserva se audita. | Todas las rutinas que cambian reservas |
+| RN-22 | Si se elige zona, solo se asignan mesas de esa zona. | FK `(mesa_id, zona_preferida_id)` + rutinas |
+| RN-23 | Observaciones de máximo 200 caracteres. | Columna `varchar(200)` |
+| RN-24 | Las reservas de clientes sin cuenta usan nombre y teléfono y no reciben correo ni notificación in-app. | Rutinas de notificación |
+| RN-25 | Un cliente no tiene dos reservas activas solapadas. | `fn_validar_cliente_reserva` |
+
+### 7.1 Estados de una reserva
+
+| Estado | Origen | Transiciones permitidas |
+|---|---|---|
+| **Pendiente** | Registrada por el personal | → Confirmada, → Cancelada, → No asistió |
+| **Confirmada** | Creada por el cliente, o Pendiente confirmada | → Completada, → Cancelada, → No asistió |
+| **Completada** | El cliente llegó | Final (el personal puede corregir, con auditoría) |
+| **No asistió** | Vencida la tolerancia | Final (corregible a Completada si llega tarde) |
+| **Cancelada** | Cliente, personal o administrador | Final |
+
+```
+Cliente (web/móvil) ─► Confirmada ──┬──► Completada
+                           ▲        ├──► No asistió
+Personal ─► Pendiente ─────┘        └──► Cancelada
+               └──► Cancelada / No asistió
+```
+
+---
+
+## 8. Alcance: lo que NO se va a hacer
+
+| ID | Exclusión | Justificación |
+|---|---|---|
+| NA-01 | Pagos, depósitos o anticipos | Requiere pasarelas y seguridad fuera del alcance académico |
+| NA-02 | SMS, WhatsApp y notificaciones push | Proveedores de pago o infraestructura adicional |
+| NA-03 | Recuperación de contraseña por correo | Eliminada en v3 |
+| NA-04 | Verificación del correo al registrarse | Solo se valida formato y unicidad |
+| NA-05 | Inicio de sesión con redes sociales | Integración externa |
+| NA-06 | Reserva hecha por un cliente sin cuenta | El personal sí registra clientes sin cuenta (RF-32) |
+| NA-07 | Grupos de más de 10 personas y unión de mesas (manual o automática) | Se atienden fuera del sistema |
+| NA-08 | Marcado automático de "No asistió" | Lo hace el personal (RF-36) |
+| NA-09 | Estado libre/ocupada de mesa marcado a mano | Se deduce de las reservas |
+| NA-10 | Menú, pedidos, comandas, facturación, POS | Otro sistema |
+| NA-11 | Múltiples sucursales | Complejidad sin valor académico proporcional |
+| NA-12 | Lista de espera | Requiere reasignación automática |
+| NA-13 | Plano visual interactivo del salón | No esencial |
+| NA-14 | Selección de mesa específica por el cliente | La asignación es automática |
+| NA-15 | Duración elegida por el cliente | La define el sistema |
+| NA-16 | Reservas recurrentes, fidelización, cupones, reseñas | Fuera del dominio |
+| NA-17 | Analítica avanzada y predicciones | Solo los reportes de M7 |
+| NA-18 | Bloqueo automático de clientes | Solo alerta; la desactivación es manual |
+| NA-19 | Integración con calendarios, mapas o redes sociales | Integración externa |
+| NA-20 | Multi-idioma y multi-moneda | Solo español, sin pagos |
+| NA-21 | Chat o chatbot | Fuera del dominio |
+| NA-22 | Nómina, turnos laborales o inventario | Solo cuentas del personal |
+| NA-23 | Permisos granulares por usuario | Tres roles fijos |
+| NA-24 | App móvil para personal o administrador | Usan la web |
+| NA-25 | API única compartida entre web y móvil | Decisión C-01 |
+| NA-26 | iOS y publicación en tiendas | Android en emulador o instalación directa (APK) |
+| NA-27 | Modo offline / PWA | No esencial |
+| NA-28 | Alta disponibilidad, balanceo, escalabilidad horizontal | Servicios gratuitos |
+| NA-29 | Seguridad avanzada (pentesting, WAF, 2FA, PCI-DSS) | Solo las medidas de la sección 9 |
+| NA-30 | Certificación formal LOPDP | Se aplican sus principios básicos |
+| NA-31 | Pruebas de carga masivas | Prueba ligera con 10 usuarios |
+| NA-32 | Despliegue continuo (CD) | La integración continua sí se incluye |
+| NA-33 | Accesibilidad certificada WCAG AA; navegadores antiguos | Buenas prácticas básicas y navegadores recientes |
+| NA-34 | ORM | Se usa `pg` con consultas parametrizadas, como el proyecto de referencia |
+
+### 8.1 Zonas grises
+
+| Situación | Decisión |
+|---|---|
+| ¿Reservar para el mismo día? | Sí, con 2 h de anticipación |
+| ¿Grupo de 11 o más? | No se acepta en ningún canal; se informa el máximo |
+| ¿El administrador confirma las reservas del cliente? | No: nacen Confirmadas. Solo las del personal nacen Pendientes |
+| ¿Se elimina físicamente una reserva? | No; queda Cancelada |
+| ¿Cliente que llama sin cuenta? | El personal lo registra con nombre y teléfono |
+| ¿Reservar a nombre de otra persona? | Sí, mediante observaciones; la reserva pertenece a la cuenta |
+| ¿Dónde se guarda el motivo de cancelación? | En `auditoria.valor_nuevo` (no hay columna en `reservas`) |
+| ¿Se valida el teléfono? | Solo el formato |
+| ¿Cliente que reserva desde la web y luego la ve en el móvil? | Sí: misma base de datos |
+
+---
+
+## 9. Requisitos no funcionales (ISO/IEC 9126)
+
+| ID | Característica | Requisito | Prior. |
+|---|---|---|---|
+| RNF-01 | Funcionalidad (seguridad) | Contraseñas con bcrypt (hash con sal). | M |
+| RNF-02 | Funcionalidad (seguridad) | Solo consultas parametrizadas (`$1, $2…`); nunca concatenar SQL. | M |
+| RNF-03 | Funcionalidad (exactitud) | Validación en el cliente (formularios) y en el servidor (API y BD). | M |
+| RNF-04 | Funcionalidad (seguridad) | Cada endpoint verifica rol y propiedad del recurso; ocultar botones no basta. | M |
+| RNF-05 | Funcionalidad (seguridad) | Los tokens JWT expiran (p. ej., 8 h en web, 7 días en móvil). | S |
+| RNF-06 | Funcionalidad (seguridad) | Datos personales mínimos; cada rol ve solo lo que le corresponde. Las respuestas de error 500 no exponen detalles internos. | M |
+| RNF-07 | Funcionalidad (exactitud) | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | M |
+| RNF-08 | Fiabilidad (madurez) | Crear y modificar reservas es atómico (una rutina = una transacción) y la BD tiene la restricción de exclusión. | M |
+| RNF-09 | Fiabilidad (tolerancia a fallos) | Un fallo del correo no cancela ni bloquea la reserva. | S |
+| RNF-10 | Fiabilidad (recuperabilidad) | Respaldo con `pg_dump` y procedimiento de restauración documentado y probado una vez. | M |
+| RNF-11 | Usabilidad | Una reserva se completa en máximo 4 pasos desde el inicio de sesión. | M |
+| RNF-12 | Usabilidad | Un cliente reserva en menos de 2 min (prueba con ≥ 5 usuarios). | S |
+| RNF-13 | Usabilidad | El personal aprende el panel en menos de 30 min (prueba con ≥ 3 personas). | S |
+| RNF-14 | Usabilidad | Web responsiva; panel del personal usable en tablet. | M |
+| RNF-15 | Usabilidad | Mensajes de error claros y en español (los de la BD también). | M |
+| RNF-16 | Eficiencia | Disponibilidad en ≤ 2 s (95 %) con 10 usuarios concurrentes y ~100 reservas. | S |
+| RNF-17 | Mantenibilidad | Parámetros configurables sin tocar el código. | M |
+| RNF-18 | Mantenibilidad | Arquitectura por capas en cada API; reglas de negocio solo en la BD (no se duplican). | M |
+| RNF-19 | Mantenibilidad | Pruebas automáticas de las reglas de negocio (rutinas SQL). | M |
+| RNF-20 | Mantenibilidad | Integración continua (GitHub Actions) que ejecuta las pruebas en cada push. | S |
+| RNF-21 | Portabilidad | Web en Chrome, Firefox y Edge recientes; app en Android 10 o superior. | S |
+| RNF-22 | Portabilidad | README con instalación y ejecución de cada parte, y `.env.example` por API. | M |
+| RNF-23 | Portabilidad (coexistencia) | La misma operación da el mismo resultado desde la web y desde la app. | M |
+| RNF-24 | Mantenibilidad | Control de versiones con Git; un commit por tarea terminada. | M |
+
+---
+
+## 10. Base de datos
+
+### 10.1 Estado actual
+La base `sirm` ya está creada en PostgreSQL con las tablas `zonas`, `usuarios`, `mesas`, `horarios_atencion`, `turnos_ingreso`, `configuracion`, `fechas_cerradas`, `bloqueos`, `reservas`, `notificaciones` y `auditoria`; los índices principales; la extensión `btree_gist`; la restricción de exclusión contra solapamientos; y los datos de zonas, horarios, turnos, configuración y 18 mesas. El script de referencia (`sirm.sql`) está comentado y **no incluye las rutinas**.
+
+**Primer paso de F1:** obtener el esquema real con `pg_dump --schema-only --no-owner` (más los datos de configuración), compararlo con este documento y guardarlo como `backend/schemas/schema.sql` inicial. Las correcciones de 10.2 y las rutinas de 10.3 se agregan después como migraciones.
+
+### 10.2 Correcciones necesarias
+
+| ID | Problema | Corrección |
+|---|---|---|
+| BD-01 | La restricción `EXCLUDE ... mesa_id WITH =` necesita la extensión `btree_gist`. Está instalada en la base, pero la instrucción no quedó en el script. | Incluir `CREATE EXTENSION IF NOT EXISTS btree_gist;` al inicio de `schema.sql` para que funcione en una base vacía. |
+| BD-02 | La FK compuesta `(mesa_id, zona_preferida_id) → mesas(id, zona_id)` **no se verifica cuando `zona_preferida_id` es NULL** ("sin preferencia"), así que `mesa_id` podría apuntar a una mesa inexistente. | Agregar también `FOREIGN KEY (mesa_id) REFERENCES mesas(id)`. |
+| BD-03 | `actualizada_en` no se actualiza sola. | Trigger `BEFORE UPDATE` en `reservas`. |
+| BD-04 | No hay mecanismo para generar el código `RES-AAAAMMDD-NNNN` sin colisiones. | `fn_generar_codigo_reserva(fecha)` con contador por fecha protegido por bloqueo (`pg_advisory_xact_lock`). |
+| BD-05 | `periodo` usa `tsrange` sin zona horaria; las comparaciones con "ahora" pueden fallar si el servidor no está en Ecuador. | Clave `zona_horaria` en `configuracion` y usar `now() AT TIME ZONE` esa zona en todas las rutinas. |
+| BD-06 | No hay tabla para el motivo de cancelación. | Guardarlo en `auditoria.valor_nuevo` (decisión: no se cambia la tabla). |
+| BD-07 | No hay un script completo y al día de la base. | `backend/schemas/schema.sql` completo + migraciones numeradas (sección 5). |
+| BD-08 | No hay usuarios ni reservas de prueba. | `backend/schemas/datos_prueba.sql`: 1 administrador, 2 personal, ~15 clientes y ~100 reservas en distintos estados y fechas. |
+
+### 10.3 Rutinas a implementar (por migraciones)
+Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos para mostrar** al usuario; el código de la regla va en `DETAIL` (por ejemplo, `RN-11`).
+
+| Rutina | Tipo | Responsabilidad |
+|---|---|---|
+| `fn_config(clave)` | Función | Lee un parámetro de `configuracion` con su tipo |
+| `fn_ahora_local()` | Función | Fecha y hora actuales en la zona del restaurante |
+| `fn_generar_codigo_reserva(fecha)` | Función | Código único legible |
+| `fn_horarios_disponibles(fecha, personas, zona_id)` | Función | Horarios disponibles y zonas con disponibilidad (RN-03 a RN-07, RN-17) |
+| `fn_validar_cliente_reserva(usuario_id, …)` | Función | Cliente activo, límite de 3 y sin solapamiento propio; bloquea la fila del cliente |
+| `fn_crear_reserva_interna(…)` | Función | Asigna la mesa de menor capacidad suficiente, inserta, audita y devuelve JSON |
+| `sp_crear_reserva_cliente(…)` | Procedimiento/función | Crea reserva Confirmada + notificaciones in-app y correo |
+| `sp_crear_reserva_personal(…)` | Procedimiento/función | Crea reserva Pendiente (con o sin cuenta) |
+| `sp_modificar_reserva(…)` | Procedimiento/función | Revalida y modifica; respeta el plazo si el actor es cliente (RN-08, RN-20) |
+| `sp_cancelar_reserva(…)` | Procedimiento/función | Cancela; plazo para clientes, motivo obligatorio para personal |
+| `sp_actualizar_estado_reserva(…)` | Procedimiento/función | Confirmar, completar, no asistió y correcciones (RN-13, RN-18) |
+| `sp_reasignar_mesa(…)` | Procedimiento/función | Cambia la mesa validando capacidad, zona y horario |
+| `fn_listar_reservas(filtros)` | Función | Listado para personal y administrador |
+| `fn_reservas_usuario(usuario_id)` | Función | Próximas e historial del cliente |
+| `fn_alertas_inasistencia()` | Función | Clientes con 3 inasistencias en 90 días |
+| `fn_reservas_futuras_mesa(mesa_id)` | Función | Para advertir al desactivar o bloquear |
+| `fn_reporte_*` | Funciones | Reservas por día/semana, ocupación por franja, cancelaciones e inasistencias |
+| `fn_encolar_recordatorios()` | Función | Crea los recordatorios pendientes (la llama la tarea de `api-web`) |
+| `v_reservas_detalle`, `v_resumen_diario`, `v_auditoria_detalle` | Vistas | Ya descritas en `REPORTE_RUTINAS_SQL.md` |
+
+> Las funciones que modifican datos se implementan como `FUNCTION ... RETURNS json` para poder devolver la reserva creada. Cada llamada desde la API es una transacción.
+
+---
+
+## 11. Contratos de las APIs
+
+Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: Bearer <token>`, respuestas `{ mensaje, ...datos }` y errores `{ mensaje }` (sección 13).
+
+### 11.1 `api-web` (puerto 3000)
+
+| Método | Ruta | Rol | Requisito |
+|---|---|---|---|
+| POST | `/api/auth/registro` | Público | RF-01, RF-02 |
+| POST | `/api/auth/ingresar` | Público | RF-03 |
+| GET | `/api/auth/yo` | Autenticado | RF-03 |
+| GET / PUT | `/api/perfil` | Cliente | RF-05 |
+| PUT | `/api/perfil/contrasena` | Cliente | RF-06 |
+| DELETE | `/api/perfil` | Cliente | RF-07 |
+| GET | `/api/disponibilidad?fecha&personas&zona` | Autenticado | RF-08 a RF-13 |
+| GET | `/api/reservas/mias` | Cliente | RF-18 |
+| GET | `/api/reservas/:codigo` | Cliente (propia) | RF-19 |
+| POST | `/api/reservas` | Cliente | RF-14 a RF-17 |
+| PUT | `/api/reservas/:codigo` | Cliente (propia) | RF-20 |
+| PATCH | `/api/reservas/:codigo/cancelar` | Cliente (propia) | RF-21 |
+| GET | `/api/notificaciones` | Cliente | RF-26 |
+| PATCH | `/api/notificaciones/:id/leida` | Cliente | RF-26 |
+| POST | `/api/recordatorios/responder` | Público con token firmado | RF-29 |
+| GET | `/api/personal/reservas?fecha&estado&zona&cliente` | Personal, Admin | RF-31, RF-39 |
+| GET | `/api/personal/resumen-dia` | Personal, Admin | RF-40 |
+| POST | `/api/personal/reservas` | Personal, Admin | RF-32 |
+| PUT | `/api/personal/reservas/:codigo` | Personal, Admin | RF-34 |
+| PATCH | `/api/personal/reservas/:codigo/estado` | Personal, Admin | RF-33, RF-35, RF-36, cancelación con motivo |
+| PATCH | `/api/personal/reservas/:codigo/mesa` | Personal, Admin | RF-37 |
+| GET | `/api/personal/alertas-inasistencia` | Personal, Admin | RF-38 |
+| GET / POST | `/api/admin/mesas` | Admin | RF-42 |
+| PUT / DELETE | `/api/admin/mesas/:id` | Admin | RF-42, RF-44 |
+| PATCH | `/api/admin/mesas/:id/estado` | Admin | RF-43, RF-45 |
+| GET | `/api/admin/zonas` | Admin | RF-42 |
+| GET / PUT | `/api/admin/horarios` | Admin | RF-46 |
+| GET / POST / PUT / DELETE | `/api/admin/turnos[/:id]` | Admin | RF-47 |
+| GET / PUT | `/api/admin/configuracion` | Admin | RF-48 |
+| GET / POST / DELETE | `/api/admin/fechas-cerradas[/:fecha]` | Admin | RF-49 |
+| GET / POST / DELETE | `/api/admin/bloqueos[/:id]` | Admin | RF-50 |
+| GET / POST / PUT | `/api/admin/personal[/:id]` | Admin | RF-51 |
+| PATCH | `/api/admin/usuarios/:id/estado` | Admin | RF-51, RF-52 |
+| GET | `/api/admin/reportes/reservas?desde&hasta&agrupar` | Admin | RF-53 |
+| GET | `/api/admin/reportes/ocupacion?desde&hasta` | Admin | RF-54 |
+| GET | `/api/admin/reportes/cancelaciones?desde&hasta` | Admin | RF-55 |
+| GET | `/api/admin/reportes/:tipo/csv` | Admin | RF-56 |
+| GET | `/api/admin/auditoria?reserva&usuario&desde&hasta` | Admin | RF-58 |
+
+### 11.2 `api-mobile` (puerto 3001) — solo clientes
+
+La app móvil cubre **solo las funciones del cliente**: registro, ingreso, perfil, disponibilidad, crear, ver, modificar y cancelar sus reservas, y notificaciones in-app. **No incluye** panel del personal, administración, reportes, auditoría, envío de correos ni la respuesta al recordatorio (el enlace del correo abre la web).
+
+| Método | Ruta | Requisito |
+|---|---|---|
+| POST | `/api/auth/registro` | RF-01, RF-02 |
+| POST | `/api/auth/ingresar` (rechaza roles distintos de cliente) | RF-03, RF-04 |
+| GET | `/api/auth/yo` | RF-03 |
+| GET / PUT | `/api/perfil` | RF-05 |
+| PUT | `/api/perfil/contrasena` | RF-06 |
+| DELETE | `/api/perfil` | RF-07 |
+| GET | `/api/disponibilidad?fecha&personas&zona` | RF-08 a RF-13 |
+| GET | `/api/reservas/mias` | RF-18 |
+| GET | `/api/reservas/:codigo` | RF-19 |
+| POST | `/api/reservas` | RF-14 a RF-17 |
+| PUT | `/api/reservas/:codigo` | RF-20 |
+| PATCH | `/api/reservas/:codigo/cancelar` | RF-21 |
+| GET | `/api/notificaciones` | RF-26 |
+| PATCH | `/api/notificaciones/:id/leida` | RF-26 |
+
+Las dos APIs tienen código propio (no comparten carpetas ni paquetes). Lo que comparten es la base de datos y sus rutinas.
+
+---
+
+## 12. Frontend web recuperado
+
+Se recuperaron 83 archivos del frontend Angular (versión del 26–27 de octubre) desde el historial local de VS Code. **Se reutiliza** como base de `frontend/web/`.
+
+| Estado | Detalle |
+|---|---|
+| Recuperado | Rutas, guards de cliente y administrador, servicio de autenticación con interceptor JWT, flujo de reserva (disponibilidad, horarios, datos, confirmación), "Mis reservas" (solo cancelar), ingreso y registro, panel de administración (resumen, reservas, mesas, configuración, personal, reportes, auditoría). |
+| Ubicación | `SIRM/frontend/web/`. Si faltan `package.json`, `angular.json` o `tsconfig*.json`, se regeneran con un proyecto Angular nuevo conservando `src/`. |
+| Adaptar | Las rutas de API están en inglés (`/api/reservations`, `/api/admin/tables`…): cambiar a las de la sección 11.1 en `auth.service.ts`, `reservations.service.ts` y `admin-api.service.ts`. Revisar los nombres de campos de cada respuesta. |
+| Falta construir | **Panel del personal** completo (no existía: rutas `/personal/...`, guard de personal), modificar reserva (cliente), perfil, centro de notificaciones, página de respuesta al recordatorio, alerta de inasistencias. |
+
+---
+
+## 13. Convenciones de código del backend (estilo `backend-HR`)
+
+Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-HR`:
+
+| Aspecto | Convención |
+|---|---|
+| Lenguaje | JavaScript con módulos ES (`"type": "module"`), sin TypeScript |
+| Dependencias base | `express` 5, `pg`, `dotenv`. Se agregan solo: `bcrypt`, `jsonwebtoken`, `cors`; en `api-web` además `nodemailer` y `node-cron` |
+| Scripts | `npm run dev` (`node --watch src/app.js`), `npm start`, `npm test` (`node --test`) |
+| Capas | `src/routes/` → `src/controllers/` → `src/services/` → `src/repositories/` → `src/database/connection.js` |
+| Archivos | Uno por recurso: `reservas.routes.js`, `reservas.controller.js`, `reservas.service.js`, `reservas.repository.js` |
+| Nombres | En español. Controladores con verbo de acción (`listarReservas`, `registrarReserva`); servicios con sufijo `Service` (`crearReservaService`); repositorios con sufijo `Repository` (`crearReservaRepository`) |
+| Exportaciones | `export const` con funciones flecha `async` |
+| Conexión | `Pool` de `pg` configurado con `DB_USER`, `DB_HOST`, `DB_DATABASE`, `DB_PASSWORD`, `DB_PORT`; `verificarConexion()` al iniciar |
+| Rutas en `app.js` | `app.use('/api/reservas', reservasRoutes)` y ruta `GET /` informativa |
+| Controladores | `try/catch`, validación de presencia y formato de los campos, `res.status(...).json({ mensaje, ... })` |
+| Respuestas | Éxito: `{ mensaje: 'Reserva creada correctamente', reserva }`; listados: `{ mensaje, total, reservas }`; 404: `{ mensaje: 'Reserva no encontrada' }` |
+| Repositorios | Solo SQL parametrizado (`$1`), devuelven `resultado.rows` o `resultado.rows[0]`. Las operaciones de reserva llaman a las rutinas: `SELECT sp_crear_reserva_cliente($1, $2, …)` |
+
+**Mejoras sobre el ejemplo (manteniendo el estilo)**
+
+1. **No calcular IDs con `MAX(id) + 1`:** las tablas usan `GENERATED BY DEFAULT AS IDENTITY`.
+2. **No enviar `error.message` en respuestas 500.** Se agrega un ayudante `src/utils/errores.js` con `responderError(res, error, mensajePorDefecto)` que traduce errores de PostgreSQL:
+   - `P0001` (regla de negocio de una rutina) → 400 o 409 con el mensaje en español de la rutina.
+   - `23P01` (exclusión: solapamiento) → 409 "La mesa ya no está disponible en ese horario".
+   - `23505` (único: correo repetido) → 409.
+   - `23503` (llave foránea) → 409.
+   - Cualquier otro → 500 con mensaje genérico; el detalle solo va a la consola.
+3. **Middlewares** en `src/middlewares/`: `autenticar.js` (verifica JWT) y `autorizar.js` (`autorizar('personal', 'administrador')`).
+4. **`.env.example`** con las variables sin valores; `.env` nunca se sube al repositorio.
+5. **Sin lógica de negocio en servicios:** el servicio arma los datos y llama al repositorio; las reglas están en la BD. El servicio sí aplica decisiones de la API (por ejemplo, el actor y el origen de la reserva).
+
+---
+
+## 14. Criterios de aceptación y pruebas
+
+### 14.1 Criterios generales
+
+| ID | Criterio |
+|---|---|
+| CA-01 | Un cliente inicia sesión, busca disponibilidad, crea, modifica y cancela una reserva, en la web y en la app. |
+| CA-02 | **Nunca** hay dos reservas activas solapadas en la misma mesa, incluso con solicitudes simultáneas desde `api-web` y `api-mobile`. |
+| CA-03 | **Nunca** se asigna una mesa con capacidad menor al grupo. |
+| CA-04 | Se rechazan reservas fuera de horario o turno, en días cerrados, fechas cerradas o bloqueadas, fechas pasadas y que terminarían después del cierre. |
+| CA-05 | El cliente no modifica ni cancela fuera del plazo de 2 h. |
+| CA-06 | Un cliente no ve ni modifica reservas ajenas (probado por URL y por API directa). La API móvil rechaza cuentas de personal y administrador. |
+| CA-07 | El personal ve el día, registra reservas (con o sin cuenta), confirma, marca llegada e inasistencia y reasigna mesas. |
+| CA-08 | Los cambios del administrador en mesas, horarios, turnos, parámetros y bloqueos afectan la disponibilidad. |
+| CA-09 | El cliente recibe notificaciones in-app; los correos de confirmación y recordatorio llegan, y un fallo de envío no afecta a la reserva. |
+| CA-10 | Toda acción sobre una reserva queda en la auditoría. |
+| CA-11 | Las contraseñas están con hash en la BD. |
+| CA-12 | La misma operación da el mismo resultado desde la web y desde la app. |
+| CA-13 | La demo del flujo completo se ejecuta sin errores. |
+
+### 14.2 Casos de prueba mínimos
+
+| ID | Escenario | Resultado esperado |
+|---|---|---|
+| CP-01 | Reservar mesa libre para 4. | Confirmada, mesa de capacidad ≥ 4 (la menor posible), código único |
+| CP-02 | Reservar con todas las mesas aptas de la zona ocupadas. | Sin horarios en esa zona; se indica la otra zona si tiene |
+| CP-03 | Solapamiento parcial con la única mesa apta. | Rechazo |
+| CP-04 | Reservar para 11 (cliente o personal). | Rechazo con el máximo (10) |
+| CP-05 | Reservar un lunes. | Rechazo: el restaurante no atiende |
+| CP-06 | 4 personas a las 20:30 y a las 21:00. | 20:30 aceptada; 21:00 no ofrecida |
+| CP-07 | 8 personas a las 20:30. | No ofrecida (último ingreso de grupos 20:00) |
+| CP-08 | Reservar a las 16:00. | Rechazo: fuera de turno |
+| CP-09 | Fecha pasada o con menos de 2 h. | Rechazo |
+| CP-10 | Reservas de 6 y de 7 personas. | 90 y 120 min |
+| CP-11 | Cliente cancela 3 h antes y 1 h antes. | Primera aceptada; segunda rechazada; el personal sí puede |
+| CP-12 | Modificar a un horario con y sin disponibilidad. | Primera actualizada; en la segunda la original intacta |
+| CP-13 | Dos clientes, uno por `api-web` y otro por `api-mobile`, reservan la última mesa a la vez. | Solo una reserva se crea; la otra recibe 409 |
+| CP-14 | Cuarta reserva activa. | Rechazo por límite de 3 |
+| CP-15 | Cliente abre la reserva de otro o entra a `/api/admin`. | 403/404 |
+| CP-16 | Personal entra a `/api/admin/configuracion`. | 403 |
+| CP-17 | Cuenta de personal intenta ingresar en `api-mobile`. | Rechazo |
+| CP-18 | Personal registra reserva telefónica sin cuenta. | Pendiente con nombre y teléfono, sin notificaciones |
+| CP-19 | Personal marca "No asistió" a los 10 min y a los 16 min. | Primera rechazada; segunda aceptada |
+| CP-20 | Cliente con 3 inasistencias en 90 días. | Alerta visible; el cliente sigue activo |
+| CP-21 | Desactivar mesa con reservas futuras y luego eliminarla. | Advertencia; eliminación rechazada |
+| CP-22 | Bloquear una fecha completa. | Sin disponibilidad ese día |
+| CP-23 | Crear reserva con el servicio de correo caído. | Reserva creada; notificación `fallida` con reintento |
+| CP-24 | Confirmar desde el enlace del recordatorio. | Confirmada y auditada |
+| CP-25 | Modificar una reserva. | Auditoría con valor anterior y nuevo |
+| CP-26 | Registro con correo repetido (mayúsculas distintas). | Rechazo con mensaje claro |
+| CP-27 | Disponibilidad con 10 usuarios concurrentes. | ≤ 2 s en el 95 % |
+
+Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`database/pruebas`). CP-13 usa dos conexiones simultáneas.
+
+---
+
+## 15. Plan de implementación con Claude Code
+
+### 15.1 Forma de trabajo
+1. **Una fase por sesión** de Claude Code, en orden. No se empieza una fase sin cerrar la anterior.
+2. Al inicio de cada sesión: Claude Code lee `CLAUDE.md` y este documento; se le pide **primero un plan** (modo plan) y se revisa antes de que escriba código.
+3. Cada fase termina con su **definición de terminado** verificada, un commit y una entrada en la bitácora de decisiones.
+4. Cualquier cosa que no esté en este alcance se rechaza o pasa por control de cambios (sección 18).
+
+### 15.2 Fases
+
+| Fase | Contenido | Definición de terminado | Sprint |
+|---|---|---|---|
+| **F0. Preparación** | Ordenar `SIRM/` según la sección 5 (mover el frontend recuperado a `frontend/web/`, crear `backend/schemas/` y `backend/api-web/` con `package.json` y `.env.example`), Git, `.gitignore` (incluye `.env` y `node_modules`). `frontend/mobile` y `backend/api-mobile` se crean en F6 y F7 | Estructura lista, `frontend/web` compila y primer commit | 1 |
+| **F1. Base de datos** | `schema.sql` inicial a partir de la base real; migraciones con BD-01 a BD-05 y las rutinas de 10.3; `datos_prueba.sql`; pruebas de reglas con `node:test` en `backend/schemas/pruebas/` (con su propio `package.json`) | `schema.sql` crea la base completa en una base vacía; CP-01 a CP-14 y CP-19 pasan, incluida la concurrencia | 1 |
+| **F2. `api-web` base** | Conexión, `utils/errores.js`, middlewares, auth (registro, ingreso, yo), perfil, disponibilidad, reservas del cliente, notificaciones in-app | Endpoints probados con Postman/REST Client; CP-15 pasa | 1 |
+| **F3. Web del cliente** | En `frontend/web/`: adaptar rutas de API, agregar modificar reserva, perfil y notificaciones | CA-01 en web | 2 |
+| **F4. Personal y administración** | Endpoints `/api/personal` y `/api/admin`; construir el panel del personal y conectar el panel de administración recuperado | CA-07, CA-08, CP-16, CP-18 a CP-22 | 2 |
+| **F5. Correos y recordatorios** | Tarea programada en `api-web` (`node-cron` + `nodemailer` con SMTP gratuito de pruebas), reintentos, enlace de respuesta | CA-09, CP-23, CP-24 | 3 |
+| **F6. `api-mobile`** | En `backend/api-mobile/`: misma estructura de capas que `api-web` (sin copiar código compartido), solo endpoints de la sección 11.2, rechazo de roles no cliente; sin migraciones propias | CP-13, CP-17 | 3 |
+| **F7. App móvil** | En `frontend/mobile/`, Ionic + Angular + Capacitor: ingreso, registro, disponibilidad, reservar, mis reservas, modificar, cancelar, notificaciones, perfil; APK de prueba | CA-01 y CA-12 en Android | 3 |
+| **F8. Cierre** | Reportes y auditoría pendientes, GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, ensayo de la demo | CA-01 a CA-13 | 4 |
+
+### 15.3 Estrategia si falta tiempo
+Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo lo **M**) es: base de datos con reglas y pruebas, `api-web` y web para los tres roles, `api-mobile` y app con el flujo del cliente.
+
+### 15.4 Roles del equipo
+*(Los del Plan, sección 8.1; completar nombres.)* Coordinador/Scrum Master (rota por sprint), responsable de producto, responsable de base de datos y backend, responsable de web, responsable de móvil, responsable de calidad y documentación.
+
+---
+
+## 16. Riesgos
+
+| ID | Riesgo | Prob. | Impacto | Mitigación |
+|---|---|---|---|---|
+| R-01 | Ampliar el alcance durante el desarrollo | Alta | Alto | Sección 8 y control de cambios; Claude Code instruido para no salir del alcance |
+| R-02 | Errores en disponibilidad y solapamientos | Media | Alto | F1 primero, con pruebas automáticas antes de cualquier API |
+| R-03 | Doble reserva por solicitudes simultáneas desde dos APIs | Media | Alto | Restricción de exclusión, bloqueo de fila del cliente y CP-13 |
+| R-04 | Las dos APIs divergen en comportamiento | Media | Alto | Reglas solo en la BD; APIs delgadas; CA-12 |
+| R-05 | Esfuerzo de web + móvil + dos APIs supera al equipo | Alta | Alto | `api-mobile` es un subconjunto pequeño; móvil reutiliza Angular; MoSCoW |
+| R-06 | Lógica en PL/pgSQL difícil de depurar para el equipo | Media | Medio | Rutinas pequeñas, mensajes claros, pruebas por regla y documentación en `REPORTE_RUTINAS_SQL.md` |
+| R-07 | Fallos del SMTP gratuito en la demo | Media | Medio | Notificación in-app como canal principal; reintentos; servicio de pruebas tipo Mailtrap/Ethereal |
+| R-08 | Errores de zona horaria | Media | Medio | `fn_ahora_local()` única; zona configurada |
+| R-09 | Pérdida del código otra vez | Media | Alto | Repositorio remoto en GitHub desde F0 y push al cerrar cada fase |
+| R-10 | Desbalance de carga en el equipo | Media | Medio | Kanban con límite de trabajo en curso y retrospectivas |
+
+---
+
+## 17. Supuestos y restricciones
+
+**Supuestos:** el sistema no se despliega a producción (se ejecuta en local para la demo); un único restaurante y local; datos ficticios; una sola zona horaria (America/Guayaquil); PostgreSQL 14 o superior; servidores locales o gratuitos suficientes para la demo; el cliente usa navegador moderno o Android 10+.
+
+**Restricciones:** solo herramientas gratuitas o académicas; entrega dentro del plazo académico *(completar fechas)*; web y app coherentes y demostrables en vivo; datos personales según principios de la LOPDP; documentación en los formatos de la materia.
+
+---
+
+## 18. Entregables y control de cambios
+
+| # | Entregable | Formato |
+|---|---|---|
+| E-01 | Plan de Ingeniería (actualizado con la sección 1.4) | `.docx` |
+| E-02 | Este documento de alcance | `.md` |
+| E-05 | Especificación de requisitos (SRS) con criterios e historias de usuario | `.docx` / `.pdf` |
+| E-06 | Casos de uso y modelos UML | `.pdf` / imagen |
+| E-07 | Modelo de datos (ER y diccionario) | `.pdf` / imagen |
+| E-08 | Arquitectura y wireframes web y móvil | Imagen / Figma |
+| E-09 | Código: `backend/schemas/`, `backend/api-web/`, `backend/api-mobile/`, `frontend/web/`, `frontend/mobile/` | Repositorio Git |
+| E-10 | Plan de pruebas y resultados por característica ISO/IEC 9126 | `.md` / `.xlsx` |
+| E-11 | Manual de instalación y de usuario | `.md` / `.pdf` |
+| E-12 | Demo final (web y móvil) | Presentación / video |
+
+**Control de cambios:** toda modificación de las secciones 6, 7 u 8 se documenta (qué, por qué, a qué afecta), se evalúa su impacto, la aprueba el equipo (y el docente si es significativa), se registra en la bitácora (DEC-xx) y el registro de cambios (CAM-xx) del Plan, y se incrementa la versión de este documento.
+
+| Versión | Fecha | Cambio | Autor |
+|---|---|---|---|
+| 1.0 | *(completar)* | Versión inicial | *(equipo)* |
+| 2.0 | *(completar)* | Realineado al Plan: web y móvil, tres roles, zonas, turnos, ISO/IEC 9126 | *(equipo)* |
+| 3.0 | 25-oct-2026 | Máximo 10 sin unión de mesas; sin push ni recuperación de contraseña; volumen reducido; `mesa_id` en reservas | *(equipo)* |
+| 4.0 | 11-dic-2026 | Estructura `frontend/{web,mobile}` y `backend/{schemas,api-web,api-mobile}`; migraciones; APIs separadas para web y móvil; reglas en PostgreSQL; Ionic; estilo `backend-HR`; correcciones de BD; frontend recuperado; plan con Claude Code | *(equipo)* |
