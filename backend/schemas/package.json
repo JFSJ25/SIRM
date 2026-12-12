@@ -1,0 +1,14 @@
+{
+  "name": "schemas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bd": "node bd.js",
+    "test": "node --test --test-concurrency=1 \"pruebas/*.test.js\""
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  }
+}
