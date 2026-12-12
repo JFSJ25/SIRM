@@ -10,7 +10,8 @@ export const registrarClienteService = async ({ nombre, correo, telefono, contra
     nombre: nombre.trim(),
     correo: correo.trim(),
     telefono: telefono.trim(),
-    contrasenaHash: await bcrypt.hash(contrasena, 10)
+    contrasenaHash: await bcrypt.hash(contrasena, 10),
+    rol: 'cliente'
   })
   return { usuario, token: crearToken(usuario) }
 }

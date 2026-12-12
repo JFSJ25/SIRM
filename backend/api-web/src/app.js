@@ -1,5 +1,6 @@
 import express from 'express'
 import { verificarConexion } from './database/connection.js'
+import adminRoutes from './routes/admin.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import disponibilidadRoutes from './routes/disponibilidad.routes.js'
 import notificacionesRoutes from './routes/notificaciones.routes.js'
@@ -19,6 +20,7 @@ app.use('/api/disponibilidad', disponibilidadRoutes)
 app.use('/api/reservas', reservasRoutes)
 app.use('/api/notificaciones', notificacionesRoutes)
 app.use('/api/personal', personalRoutes)
+app.use('/api/admin', adminRoutes)
 
 // Ninguna ruta coincidió
 app.use((req, res) => res.status(404).json({ mensaje: 'Ruta no encontrada' }))

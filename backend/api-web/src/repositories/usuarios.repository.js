@@ -2,12 +2,12 @@ import { pool } from '../database/connection.js'
 
 // El hash de la contraseña solo lo devuelven las consultas que lo necesitan para compararlo
 
-export const crearUsuarioRepository = async ({ nombre, correo, telefono, contrasenaHash }) => {
+export const crearUsuarioRepository = async ({ nombre, correo, telefono, contrasenaHash, rol }) => {
   const resultado = await pool.query(
     `INSERT INTO usuarios (nombre, correo, telefono, contrasena_hash, rol)
-     VALUES ($1, $2, $3, $4, 'cliente')
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING id, nombre, correo, telefono, rol, estado, creado_en`,
-    [nombre, correo, telefono, contrasenaHash]
+    [nombre, correo, telefono, contrasenaHash, rol]
   )
   return resultado.rows[0]
 }
@@ -49,4 +49,33 @@ export const actualizarHashRepository = async (id, contrasenaHash) => {
 
 export const eliminarCuentaRepository = async (id) => {
   await pool.query('SELECT sp_eliminar_cuenta($1)', [id])
+}
+
+export const obtenerPersonalRepository = async () => {
+  const resultado = await pool.query(
+    "SELECT id, nombre, correo, estado FROM usuarios WHERE rol = 'personal' ORDER BY nombre"
+  )
+  return resultado.rows
+}
+
+// Con contrasenaHash null conserva la contraseña actual
+export const editarPersonalRepository = async (id, { nombre, correo, contrasenaHash }) => {
+  const resultado = await pool.query(
+    `UPDATE usuarios SET nombre = $2, correo = $3, contrasena_hash = coalesce($4, contrasena_hash)
+     WHERE id = $1 AND rol = 'personal'
+     RETURNING id, nombre, correo, estado`,
+    [id, nombre, correo, contrasenaHash]
+  )
+  return resultado.rows[0]
+}
+
+// Nunca la de un administrador (se quedaría sin acceso) ni una cuenta que el cliente eliminó (RF-07)
+export const cambiarEstadoUsuarioRepository = async (id, estado) => {
+  const resultado = await pool.query(
+    `UPDATE usuarios SET estado = $2
+     WHERE id = $1 AND rol <> 'administrador' AND contrasena_hash <> 'eliminada'
+     RETURNING id, nombre, estado`,
+    [id, estado]
+  )
+  return resultado.rows[0]
 }

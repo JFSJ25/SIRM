@@ -179,8 +179,7 @@ test('CP-15: un cliente no ve, modifica ni cancela la reserva de otro', async ()
 
 test('CP-15: rutas de otro rol y peticiones sin sesión válida', async () => {
   const { token, usuario } = await registrar()
-  // En F4, cuando exista /api/admin, debe responder 403
-  assert.equal((await pedir('GET', '/api/admin/mesas', { token })).estado, 404)
+  assert.equal((await pedir('GET', '/api/admin/mesas', { token })).estado, 403)
 
   for (const ruta of ['/api/auth/yo', '/api/perfil', '/api/disponibilidad', '/api/reservas/mias', '/api/notificaciones']) {
     assert.equal((await pedir('GET', ruta)).estado, 401, ruta)
