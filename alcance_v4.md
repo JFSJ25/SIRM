@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.0 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.1 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -254,7 +254,7 @@ SIRM/
 | ID | Requisito | Prior. |
 |---|---|---|
 | RF-31 | El personal ve las reservas del día ordenadas por hora y por mesa. | M |
-| RF-32 | El personal registra una reserva telefónica o presencial (hasta 10 personas) para un cliente con cuenta o solo con nombre y teléfono. Nace **Pendiente**. | M |
+| RF-32 | El personal registra una reserva telefónica o presencial (hasta 10 personas) para un cliente con cuenta o solo con nombre y teléfono. Nace **Pendiente**. También exige 2 h de anticipación: no sirve para quien llega sin reserva para ese momento. | M |
 | RF-33 | El personal confirma una reserva Pendiente. | M |
 | RF-34 | El personal modifica o cancela cualquier reserva sin límite de tiempo; cancelar exige motivo. | M |
 | RF-35 | El personal registra la llegada (pasa a **Completada**). | M |
@@ -307,14 +307,14 @@ SIRM/
 | RN-02 | La capacidad de la mesa asignada es ≥ número de personas. | `fn_crear_reserva_interna` |
 | RN-03 | Solo se reserva dentro del horario de atención y del turno que corresponde al tamaño del grupo. | `fn_horarios_disponibles` |
 | RN-04 | La reserva termina dentro del horario: inicio + duración ≤ cierre. | `fn_horarios_disponibles` |
-| RN-05 | Anticipación mínima 2 h y máxima 30 días. | Rutinas de creación y modificación |
+| RN-05 | Anticipación mínima 2 h y máxima 30 días, para todos los roles. Modificar sin cambiar fecha ni hora no exige anticipación. | Rutinas de creación y modificación |
 | RN-06 | Horarios ofrecidos cada 30 min. | `fn_horarios_disponibles` |
 | RN-07 | Duración 90 min (≤ 6 personas) o 120 min (7–10); la define el sistema. | Rutinas |
 | RN-08 | El cliente modifica o cancela hasta 2 h antes; después, solo el personal o el administrador. | Rutinas de modificación y cancelación |
 | RN-09 | El personal y el administrador modifican o cancelan en cualquier momento; cancelar exige motivo. | Rutinas del personal |
 | RN-10 | Máximo 10 personas por reserva en cualquier canal; cada reserva ocupa exactamente una mesa. | `CHECK` en tabla + rutinas |
-| RN-11 | Máximo 3 reservas activas por cliente. | `fn_validar_cliente_reserva` (bloquea la fila del cliente) |
-| RN-12 | Las reservas Canceladas o No asistió liberan la mesa. | Restricción de exclusión (solo aplica a activas) |
+| RN-11 | Máximo 3 reservas activas por cliente, en cualquier canal. Solo cuentan las que todavía no terminaron. | `fn_validar_cliente_reserva` (bloquea la fila del cliente) |
+| RN-12 | Las reservas Canceladas o No asistió liberan la mesa. Una Completada la ocupa hasta su hora de fin. | Restricción de exclusión (activas) + `fn_mesas_libres` (activas y completadas) |
 | RN-13 | "No asistió" solo se marca al vencer la tolerancia de 15 min. | `sp_actualizar_estado_reserva` |
 | RN-14 | 3 inasistencias en 90 días generan una alerta; desactivar al cliente es decisión manual. | `fn_alertas_inasistencia` |
 | RN-15 | Estados: Pendiente, Confirmada, Cancelada, Completada, No asistió. Activa = Pendiente o Confirmada. | `CHECK` + rutinas |
@@ -335,7 +335,7 @@ SIRM/
 |---|---|---|
 | **Pendiente** | Registrada por el personal | → Confirmada, → Cancelada, → No asistió |
 | **Confirmada** | Creada por el cliente, o Pendiente confirmada | → Completada, → Cancelada, → No asistió |
-| **Completada** | El cliente llegó | Final (el personal puede corregir, con auditoría) |
+| **Completada** | El cliente llegó | Final (el personal puede corregir a Confirmada o No asistió, con auditoría) |
 | **No asistió** | Vencida la tolerancia | Final (corregible a Completada si llega tarde) |
 | **Cancelada** | Cliente, personal o administrador | Final |
 
@@ -437,7 +437,7 @@ Personal ─► Pendiente ─────┘        └──► Cancelada
 ## 10. Base de datos
 
 ### 10.1 Estado actual
-La base `sirm` ya está creada en PostgreSQL con las tablas `zonas`, `usuarios`, `mesas`, `horarios_atencion`, `turnos_ingreso`, `configuracion`, `fechas_cerradas`, `bloqueos`, `reservas`, `notificaciones` y `auditoria`; los índices principales; la extensión `btree_gist`; la restricción de exclusión contra solapamientos; y los datos de zonas, horarios, turnos, configuración y 18 mesas. El script de referencia (`sirm.sql`) está comentado y **no incluye las rutinas**.
+La base `sirm` ya está creada en PostgreSQL con las tablas `zonas`, `usuarios`, `mesas`, `horarios_atencion`, `turnos_ingreso`, `configuracion`, `fechas_cerradas`, `bloqueos`, `reservas`, `notificaciones` y `auditoria`; los índices principales; la extensión `btree_gist`; la restricción de exclusión contra solapamientos; y los datos de zonas, horarios, turnos, configuración y 18 mesas. La base tenía además 10 rutinas y 3 vistas de la versión anterior, que las migraciones 004 a 013 reemplazaron. El estado vigente es siempre `backend/schemas/schema.sql`.
 
 **Primer paso de F1:** obtener el esquema real con `pg_dump --schema-only --no-owner` (más los datos de configuración), compararlo con este documento y guardarlo como `backend/schemas/schema.sql` inicial. Las correcciones de 10.2 y las rutinas de 10.3 se agregan después como migraciones.
 
@@ -477,9 +477,11 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `fn_reservas_futuras_mesa(mesa_id)` | Función | Para advertir al desactivar o bloquear |
 | `fn_reporte_*` | Funciones | Reservas por día/semana, ocupación por franja, cancelaciones e inasistencias |
 | `fn_encolar_recordatorios()` | Función | Crea los recordatorios pendientes (la llama la tarea de `api-web`) |
-| `v_reservas_detalle`, `v_resumen_diario`, `v_auditoria_detalle` | Vistas | Ya descritas en `REPORTE_RUTINAS_SQL.md` |
+| `v_reservas_detalle`, `v_resumen_diario`, `v_auditoria_detalle` | Vistas | Detalle de reservas, resumen del día y auditoría legible |
 
 > Las funciones que modifican datos se implementan como `FUNCTION ... RETURNS json` para poder devolver la reserva creada. Cada llamada desde la API es una transacción.
+>
+> Cuando la reserva no existe o es de otro cliente, `DETAIL` es `NO_ENCONTRADA` y la API responde 404. Las funciones auxiliares (duración, validación de fecha y hora, mesas libres, auditoría, notificaciones) están documentadas en `schema.sql`.
 
 ---
 
@@ -654,7 +656,7 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
 | CP-26 | Registro con correo repetido (mayúsculas distintas). | Rechazo con mensaje claro |
 | CP-27 | Disponibilidad con 10 usuarios concurrentes. | ≤ 2 s en el 95 % |
 
-Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`database/pruebas`). CP-13 usa dos conexiones simultáneas.
+Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backend/schemas/pruebas`). CP-13 usa dos conexiones simultáneas.
 
 ---
 
@@ -697,7 +699,7 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | R-03 | Doble reserva por solicitudes simultáneas desde dos APIs | Media | Alto | Restricción de exclusión, bloqueo de fila del cliente y CP-13 |
 | R-04 | Las dos APIs divergen en comportamiento | Media | Alto | Reglas solo en la BD; APIs delgadas; CA-12 |
 | R-05 | Esfuerzo de web + móvil + dos APIs supera al equipo | Alta | Alto | `api-mobile` es un subconjunto pequeño; móvil reutiliza Angular; MoSCoW |
-| R-06 | Lógica en PL/pgSQL difícil de depurar para el equipo | Media | Medio | Rutinas pequeñas, mensajes claros, pruebas por regla y documentación en `REPORTE_RUTINAS_SQL.md` |
+| R-06 | Lógica en PL/pgSQL difícil de depurar para el equipo | Media | Medio | Rutinas pequeñas, mensajes claros, pruebas por regla y comentarios en `schema.sql` |
 | R-07 | Fallos del SMTP gratuito en la demo | Media | Medio | Notificación in-app como canal principal; reintentos; servicio de pruebas tipo Mailtrap/Ethereal |
 | R-08 | Errores de zona horaria | Media | Medio | `fn_ahora_local()` única; zona configurada |
 | R-09 | Pérdida del código otra vez | Media | Alto | Repositorio remoto en GitHub desde F0 y push al cerrar cada fase |
@@ -736,3 +738,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 2.0 | *(completar)* | Realineado al Plan: web y móvil, tres roles, zonas, turnos, ISO/IEC 9126 | *(equipo)* |
 | 3.0 | 25-oct-2026 | Máximo 10 sin unión de mesas; sin push ni recuperación de contraseña; volumen reducido; `mesa_id` en reservas | *(equipo)* |
 | 4.0 | 11-dic-2026 | Estructura `frontend/{web,mobile}` y `backend/{schemas,api-web,api-mobile}`; migraciones; APIs separadas para web y móvil; reglas en PostgreSQL; Ionic; estilo `backend-HR`; correcciones de BD; frontend recuperado; plan con Claude Code | *(equipo)* |
+| 4.1 | 11-dic-2026 | Aclaraciones de F1: anticipación para todos los roles, qué cuenta para el límite de 3, mesa ocupada por una Completada y correcciones de estado (RF-32, RN-05, RN-11, RN-12, 7.1); estado real de la base (10.1) | *(equipo)* |
