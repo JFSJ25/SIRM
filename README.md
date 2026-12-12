@@ -6,7 +6,7 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 | Parte | Estado |
 |---|---|
 | `backend/schemas`: base de datos con las reglas de negocio | Lista |
-| `frontend/web`: Angular 22 | Compila; falta conectarlo a la API |
+| `frontend/web`: Angular 22 | Pantallas del cliente listas. Faltan el panel del personal y conectar el de administración |
 | `backend/api-web` | Cuentas, disponibilidad, reservas del cliente y notificaciones. Faltan personal, administración y correos |
 | `backend/api-mobile`, `frontend/mobile` | Pendientes |
 
@@ -35,4 +35,8 @@ En pgAdmin:
 - `test/api-web.http`: todas las peticiones, para ejecutarlas a mano con la extensión REST Client de VS Code.
 
 ## Frontend web
-En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).
+1. Deja corriendo la API web (`npm run dev` en `backend/api-web`).
+2. En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).
+3. Ingresa con `cliente01@sirm.test` (contraseña `Sirm2026*`) o crea una cuenta.
+
+Pruebas: `npm test -- --watch=false`. No necesitan la API.
