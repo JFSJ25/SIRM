@@ -110,7 +110,7 @@ CREATE TABLE reservas (
     usuario_id         bigint REFERENCES usuarios (id) ON DELETE SET NULL,
     nombre_contacto    varchar(120) NOT NULL,
     telefono_contacto  varchar(30) NOT NULL,
-    mesa_id            bigint NOT NULL,
+    mesa_id            bigint NOT NULL REFERENCES mesas (id) ON DELETE RESTRICT,
     zona_preferida_id  bigint,
     fecha              date NOT NULL,
     hora_inicio        time NOT NULL,
@@ -276,6 +276,22 @@ CREATE VIEW public.v_auditoria_detalle AS
    FROM ((public.auditoria a
      LEFT JOIN public.usuarios u ON ((u.id = a.usuario_id)))
      LEFT JOIN public.reservas r ON ((r.id = a.reserva_id)));
+
+
+-- 001: integridad de reservas (BD-01, BD-02 y BD-03)
+
+-- BD-03: actualizada_en se mantiene sola
+CREATE OR REPLACE FUNCTION fn_marcar_actualizacion() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.actualizada_en := now();
+    RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER reservas_marcar_actualizacion
+    BEFORE UPDATE ON reservas
+    FOR EACH ROW EXECUTE FUNCTION fn_marcar_actualizacion();
 
 CREATE FUNCTION public.fn_horarios_disponibles(p_fecha date, p_personas smallint, p_zona_id bigint, p_intervalo_minutos integer, p_duracion_pequena integer, p_duracion_grande integer, p_anticipacion_minima_horas integer, p_anticipacion_maxima_dias integer) RETURNS TABLE(hora text)
     LANGUAGE sql STABLE
