@@ -1,0 +1,75 @@
+@import '../admin-shared.css';
+.notice {
+  margin: 0 0 11px;
+  padding: 10px;
+  background: #eaf0e9;
+  color: #315a40;
+  font-size: 9px;
+}
+.staff-form {
+  margin-bottom: 12px;
+  padding: 15px;
+}
+.section-heading h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+.section-heading p,
+.form-hint {
+  margin: 0;
+  color: #68766b;
+  font-size: 8px;
+}
+.form-fields {
+  margin: 13px 0 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+.form-fields label {
+  display: grid;
+  gap: 6px;
+  color: #334239;
+  font-size: 9px;
+  font-weight: 700;
+}
+.form-fields input {
+  min-height: 35px;
+  padding: 0 9px;
+  border: 1px solid #d8ded6;
+  font:
+    10px 'DM Sans',
+    sans-serif;
+}
+.form-hint {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.staff-card {
+  padding: 13px;
+}
+.staff-summary {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: #68766b;
+  font-size: 9px;
+}
+.staff-summary strong {
+  color: #25372d;
+  font:
+    500 21px 'Playfair Display',
+    Georgia,
+    serif;
+}
+.table-note {
+  margin: 10px 0 0;
+  color: #68766b;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.notice.error-message {
+  background: #fbe9e7;
+  color: #853d30;
+}

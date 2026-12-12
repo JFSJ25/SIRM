@@ -1,0 +1,49 @@
+<form class="details-form" (submit)="submit($event)">
+  <div class="field">
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" type="text" autocomplete="name" maxlength="120" [value]="name()" readonly />
+  </div>
+  <div class="field">
+    <label for="correo">Correo electrónico</label>
+    <input
+      id="correo"
+      type="email"
+      autocomplete="email"
+      maxlength="254"
+      [value]="email()"
+      readonly
+    />
+  </div>
+  <div class="field">
+    <label for="telefono">Teléfono</label>
+    <input
+      id="telefono"
+      type="tel"
+      autocomplete="tel"
+      maxlength="30"
+      [value]="phone()"
+      (input)="updatePhone($event)"
+      required
+    />
+  </div>
+  <div class="field">
+    <label for="observaciones">Algo que debamos saber <span>(opcional)</span></label>
+    <textarea
+      id="observaciones"
+      rows="3"
+      maxlength="200"
+      [value]="notes()"
+      (input)="updateNotes($event)"
+      placeholder="Alergias, silla para niño u otra nota"
+    ></textarea>
+    <span class="character-count">{{ notes().length }}/200</span>
+  </div>
+  <button class="button" type="submit" [disabled]="submitting()">
+    {{ submitting() ? 'Guardando reserva…' : 'Confirmar reserva' }}
+    <span class="material-symbol" aria-hidden="true">arrow_forward</span>
+  </button>
+  <p class="privacy-note">
+    El nombre y correo corresponden a tu cuenta. El teléfono y las observaciones se guardarán en la
+    reserva.
+  </p>
+</form>

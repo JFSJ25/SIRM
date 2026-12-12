@@ -1,0 +1,70 @@
+<section>
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">TRAZABILIDAD DE CAMBIOS</p>
+      <h1>Auditoría</h1>
+      <p>Registro de acciones sobre reservas y configuración.</p>
+    </div>
+    <span class="count-chip">{{ entries().length }} eventos</span>
+  </header>
+
+  <p class="audit-note">Acciones de reservas registradas en la base de datos.</p>
+  @if (errorMessage()) {
+    <p class="inline-message error-message" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <section class="card audit-card">
+    <div class="toolbar">
+      <label class="sr-label" for="audit-search">Buscar en bitácora</label>
+      <input
+        id="audit-search"
+        class="input-control search-input"
+        type="search"
+        placeholder="Usuario, acción o referencia"
+        [value]="query()"
+        (input)="updateQuery($event)"
+      />
+      <label class="sr-label" for="audit-date">Filtrar por fecha</label>
+      <input
+        id="audit-date"
+        class="input-control"
+        type="date"
+        [value]="date()"
+        (change)="updateDate($event)"
+      />
+    </div>
+    @if (entries().length > 0) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha y hora</th>
+              <th>Usuario</th>
+              <th>Acción</th>
+              <th>Referencia</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries(); track entry.id) {
+              <tr>
+                <td>
+                  <strong>{{ entry.date }}</strong
+                  ><small class="cell-subtitle">{{ entry.time }}</small>
+                </td>
+                <td>{{ entry.actor }}</td>
+                <td>{{ entry.action }}</td>
+                <td>
+                  <span class="reference">{{ entry.reference }}</span>
+                </td>
+                <td>{{ entry.detail }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty-state">No hay eventos que coincidan con los filtros.</p>
+    }
+  </section>
+</section>

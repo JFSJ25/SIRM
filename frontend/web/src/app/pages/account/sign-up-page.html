@@ -1,0 +1,59 @@
+<section class="account-page">
+  <div class="account-card">
+    <p class="eyebrow"><span></span> NOS ALEGRA QUE NOS ELIJAS</p>
+    <h1>Crea tu cuenta</h1>
+    <p class="intro">Guarda tus datos y encuentra tus reservas fácilmente.</p>
+    <form (submit)="submit($event)">
+      <div class="field">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required />
+      </div>
+      <div class="field">
+        <label for="correo">Correo electrónico</label>
+        <input
+          id="correo"
+          name="correo"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for="telefono">Teléfono <span>(opcional)</span></label>
+        <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="30" />
+      </div>
+      <div class="field">
+        <label for="contrasena">Contraseña</label>
+        <input
+          id="contrasena"
+          name="contrasena"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+        <small>Al menos 8 caracteres.</small>
+      </div>
+      <div class="field">
+        <label for="confirmacion">Repite tu contraseña</label>
+        <input
+          id="confirmacion"
+          name="confirmacion"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+      </div>
+      @if (error()) {
+        <p class="form-message error" role="alert">{{ error() }}</p>
+      }
+      <button class="button" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Creando cuenta…' : 'Crear cuenta' }}
+        <span class="material-symbol" aria-hidden="true">arrow_forward</span>
+      </button>
+    </form>
+    <p class="account-switch">¿Ya tienes una cuenta? <a routerLink="/ingresar">Ingresar</a></p>
+  </div>
+</section>

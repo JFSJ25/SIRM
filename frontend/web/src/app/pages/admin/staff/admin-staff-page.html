@@ -1,0 +1,111 @@
+<section>
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ACCESO DEL EQUIPO</p>
+      <h1>Personal</h1>
+      <p>Administra las cuentas de personal de sala.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="toggleForm()">
+      {{ showForm() ? 'Cerrar' : '+ Añadir personal' }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="notice error-message" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+  @if (loading()) {
+    <p class="empty-state" role="status">Cargando personal…</p>
+  }
+
+  @if (showForm()) {
+    <form class="card staff-form" (submit)="addAccount($event)">
+      <div class="section-heading">
+        <h2>Nueva cuenta de personal</h2>
+        <p>El rol asignado es personal de sala.</p>
+      </div>
+      <div class="form-fields">
+        <label
+          >Nombre completo<input
+            name="name"
+            type="text"
+            maxlength="120"
+            autocomplete="name"
+            required
+        /></label>
+        <label
+          >Correo electrónico<input
+            name="email"
+            type="email"
+            maxlength="254"
+            autocomplete="email"
+            required
+        /></label>
+        <label
+          >Contraseña inicial<input
+            name="password"
+            type="password"
+            minlength="12"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+        /></label>
+      </div>
+      <p class="form-hint">
+        Usa al menos 12 caracteres. La contraseña se almacenará con hash; entrégala al integrante
+        por un canal privado.
+      </p>
+      <button class="primary-button" type="submit">Añadir cuenta</button>
+    </form>
+  }
+
+  <section class="card staff-card">
+    <div class="staff-summary">
+      <strong>{{ data.staff().length }}</strong
+      ><span>cuentas de personal · {{ data.activeStaffCount() }} activas</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (account of data.staff(); track account.id) {
+            <tr>
+              <td>
+                <strong>{{ account.name }}</strong>
+              </td>
+              <td>{{ account.email }}</td>
+              <td>Personal de sala</td>
+              <td>
+                <span class="badge" [class.inactive]="!account.active">{{
+                  account.active ? 'Activo' : 'Inactivo'
+                }}</span>
+              </td>
+              <td>
+                <button
+                  class="action-button"
+                  type="button"
+                  (click)="toggleAccount(account.id, account.active)"
+                >
+                  {{ account.active ? 'Dar de baja' : 'Reactivar' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="table-note">
+    La baja lógica impide iniciar sesión y conserva la cuenta para referencia.
+  </p>
+</section>

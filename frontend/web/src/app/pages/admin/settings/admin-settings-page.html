@@ -1,0 +1,268 @@
+<section>
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">CONFIGURACIÓN DEL RESTAURANTE</p>
+      <h1>Horarios y reglas</h1>
+      <p>Define cuándo abre el local y los límites de las reservas.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="notice error-message" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+  @if (loading()) {
+    <p class="empty-state" role="status">Cargando configuración…</p>
+  }
+
+  @if (!loading() && !error()) {
+    <div class="settings-grid">
+      <section class="card settings-card">
+        <div class="section-heading">
+          <div>
+            <h2>Horario semanal</h2>
+            <p>El lunes aparece cerrado por defecto.</p>
+          </div>
+        </div>
+        <div class="schedule-list">
+          @for (day of data.days(); track day.day; let index = $index) {
+            <div class="schedule-row">
+              <label class="day-toggle"
+                ><input
+                  type="checkbox"
+                  [checked]="day.open"
+                  (change)="updateDayOpen(index, $event)"
+                /><span>{{ day.label }}</span></label
+              >
+              @if (day.open) {
+                <label class="time-field"
+                  ><span>Apertura</span
+                  ><input
+                    type="time"
+                    [value]="day.opens"
+                    (change)="updateDayTime(index, 'opens', $event)"
+                /></label>
+                <label class="time-field"
+                  ><span>Cierre</span
+                  ><input
+                    type="time"
+                    [value]="day.closes"
+                    (change)="updateDayTime(index, 'closes', $event)"
+                /></label>
+              } @else {
+                <span class="closed-label">Cerrado</span>
+              }
+            </div>
+          }
+        </div>
+        <button class="primary-button" type="button" (click)="saveSchedule()">
+          Guardar horarios
+        </button>
+      </section>
+
+      <section class="card settings-card turns-card">
+        <div class="section-heading">
+          <div>
+            <h2>Turnos de ingreso</h2>
+            <p>Horarios de llegada según tamaño del grupo.</p>
+          </div>
+        </div>
+        <div class="turns-table">
+          <div class="turns-head">
+            <span>Turno</span><span>Inicio</span><span>Último ingreso</span><span>Personas</span
+            ><span>Activo</span>
+          </div>
+          @for (turn of data.turns(); track turn.id; let index = $index) {
+            <div class="turn-row">
+              <label
+                ><span class="sr-label">Nombre del turno</span
+                ><input
+                  [value]="turn.name"
+                  (input)="updateTurn(index, 'name', $event)"
+                  maxlength="60"
+              /></label>
+              <label
+                ><span class="sr-label">Hora de inicio</span
+                ><input
+                  type="time"
+                  [value]="turn.starts"
+                  (change)="updateTurn(index, 'starts', $event)"
+              /></label>
+              <label
+                ><span class="sr-label">Último ingreso</span
+                ><input
+                  type="time"
+                  [value]="turn.lastEntry"
+                  (change)="updateTurn(index, 'lastEntry', $event)"
+              /></label>
+              <span class="guest-range"
+                ><label
+                  ><span class="sr-label">Personas mínimo</span
+                  ><input
+                    type="number"
+                    min="1"
+                    max="10"
+                    [value]="turn.minGuests"
+                    (input)="updateTurn(index, 'minGuests', $event)" /></label
+                >–<label
+                  ><span class="sr-label">Personas máximo</span
+                  ><input
+                    type="number"
+                    min="1"
+                    max="10"
+                    [value]="turn.maxGuests"
+                    (input)="updateTurn(index, 'maxGuests', $event)" /></label
+              ></span>
+              <label class="turn-active"
+                ><span class="sr-label">Turno activo</span
+                ><input
+                  type="checkbox"
+                  [checked]="turn.active"
+                  (change)="updateTurn(index, 'active', $event)"
+              /></label>
+            </div>
+          }
+        </div>
+        <button class="primary-button" type="button" (click)="saveTurns()">Guardar turnos</button>
+      </section>
+
+      <section class="card settings-card">
+        <div class="section-heading">
+          <div>
+            <h2>Reglas de reserva</h2>
+            <p>Los grupos grandes tienen un último ingreso más temprano.</p>
+          </div>
+        </div>
+        <div class="rules-form">
+          <label
+            >Duración hasta 6 personas
+            <span
+              ><input
+                type="number"
+                min="30"
+                step="30"
+                [value]="data.settings()!.smallGroupDuration"
+                (input)="updateSetting('smallGroupDuration', $event)"
+              />
+              min</span
+            ></label
+          >
+          <label
+            >Duración de 7 a 10 personas
+            <span
+              ><input
+                type="number"
+                min="30"
+                step="30"
+                [value]="data.settings()!.largeGroupDuration"
+                (input)="updateSetting('largeGroupDuration', $event)"
+              />
+              min</span
+            ></label
+          >
+          <label
+            >Anticipación mínima
+            <span
+              ><input
+                type="number"
+                min="0"
+                [value]="data.settings()!.minAdvanceHours"
+                (input)="updateSetting('minAdvanceHours', $event)"
+              />
+              horas</span
+            ></label
+          >
+          <label
+            >Anticipación máxima
+            <span
+              ><input
+                type="number"
+                min="1"
+                [value]="data.settings()!.maxAdvanceDays"
+                (input)="updateSetting('maxAdvanceDays', $event)"
+              />
+              días</span
+            ></label
+          >
+          <label
+            >Reservas activas por cliente
+            <span
+              ><input
+                type="number"
+                min="1"
+                [value]="data.settings()!.clientActiveReservationLimit"
+                (input)="updateSetting('clientActiveReservationLimit', $event)"
+              />
+              valor inicial 3</span
+            ></label
+          >
+          <label
+            >Tolerancia de llegada
+            <span
+              ><input
+                type="number"
+                min="0"
+                [value]="data.settings()!.noShowGraceMinutes"
+                (input)="updateSetting('noShowGraceMinutes', $event)"
+              />
+              min</span
+            ></label
+          >
+        </div>
+        <p class="rule-note">
+          Máximo 10 personas por reserva · no se combinan mesas · cambios de cliente hasta 2 h
+          antes.
+        </p>
+        <button class="primary-button" type="button" (click)="saveRules()">Guardar reglas</button>
+      </section>
+
+      <section class="card settings-card closures-card">
+        <div class="section-heading">
+          <div>
+            <h2>Fechas cerradas</h2>
+            <p>Agrega feriados, eventos privados o cierres especiales.</p>
+          </div>
+        </div>
+        <form class="closure-form" (submit)="addClosure($event)">
+          <label for="closure-date"
+            >Fecha<input
+              id="closure-date"
+              type="date"
+              [value]="closureDate()"
+              (change)="updateClosureDate($event)"
+              required
+          /></label>
+          <label for="closure-reason"
+            >Motivo<input
+              id="closure-reason"
+              type="text"
+              maxlength="200"
+              placeholder="Ej. Evento privado"
+              [value]="closureReason()"
+              (input)="updateClosureReason($event)"
+              required
+          /></label>
+          <button class="primary-button" type="submit">Añadir cierre</button>
+        </form>
+        @if (data.closures().length > 0) {
+          <ul class="closure-list">
+            @for (closure of data.closures(); track closure.id) {
+              <li>
+                <span
+                  ><strong>{{ closure.date }}</strong
+                  ><small>{{ closure.reason }}</small></span
+                ><button type="button" class="action-button" (click)="removeClosure(closure.date)">
+                  Quitar
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-state">No hay fechas especiales cerradas.</p>
+        }
+      </section>
+    </div>
+  }
+</section>

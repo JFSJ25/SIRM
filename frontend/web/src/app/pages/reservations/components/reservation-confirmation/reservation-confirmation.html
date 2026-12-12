@@ -1,0 +1,38 @@
+<section class="confirmation" aria-live="polite">
+  <span class="success-mark material-symbol" aria-hidden="true">check_circle</span>
+  <p class="eyebrow"><span></span> RESERVA CONFIRMADA</p>
+  <h2>¡Gracias, {{ guest().name }}!</h2>
+  <p class="intro">Tu reserva quedó guardada. Te esperamos en Hermos Restobar.</p>
+  <dl class="summary">
+    <div>
+      <dt>Fecha y hora</dt>
+      <dd>{{ criteria().date }} · {{ time() }}</dd>
+    </div>
+    <div>
+      <dt>Personas</dt>
+      <dd>{{ criteria().partySize }} {{ criteria().partySize === 1 ? 'persona' : 'personas' }}</dd>
+    </div>
+    <div>
+      <dt>Zona preferida</dt>
+      <dd>{{ criteria().zone }}</dd>
+    </div>
+    <div>
+      <dt>Mesa asignada automáticamente</dt>
+      <dd>#{{ tableNumber() }}</dd>
+    </div>
+    <div>
+      <dt>Contacto</dt>
+      <dd>{{ guest().email }}</dd>
+    </div>
+    <div>
+      <dt>Código de reserva</dt>
+      <dd>{{ code() }}</dd>
+    </div>
+  </dl>
+  <p class="demo-notice">
+    Guarda tu código de reserva. Puedes consultar tus visitas desde “Mis reservas”.
+  </p>
+  <button class="button" type="button" (click)="startAgain.emit()">
+    Hacer otra reserva <span class="material-symbol" aria-hidden="true">arrow_forward</span>
+  </button>
+</section>

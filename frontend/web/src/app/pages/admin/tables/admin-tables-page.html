@@ -1,0 +1,185 @@
+<section>
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">CONFIGURACIÓN DEL LOCAL</p>
+      <h1>Mesas y zonas</h1>
+      <p>Administra la capacidad y estado de las mesas.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="toggleForm()">
+      {{ showForm() ? 'Cerrar formulario' : '+ Añadir mesa' }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="inline-message error-message" role="alert">{{ error() }}</p>
+  }
+  @if (message()) {
+    <p class="inline-message" role="status">{{ message() }}</p>
+  }
+  @if (loading()) {
+    <p class="empty-state" role="status">Cargando mesas y bloqueos…</p>
+  }
+
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span>Total registradas</span><strong>{{ data.tables().length }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Activas</span><strong>{{ data.activeTables().length }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Interior / terraza</span
+      ><strong>{{ data.interiorTableCount() }} / {{ data.terraceTableCount() }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Capacidad máxima por reserva</span><strong>10 personas</strong>
+    </article>
+  </div>
+
+  @if (showForm()) {
+    <form class="card create-form" (submit)="createTable($event)">
+      <div>
+        <label for="capacity">Capacidad de la mesa</label
+        ><select class="select-control" id="capacity" name="capacity" required>
+          <option value="2">2 personas</option>
+          <option value="4">4 personas</option>
+          <option value="6">6 personas</option>
+          <option value="10">10 personas</option>
+        </select>
+      </div>
+      <div>
+        <label for="zone">Zona</label
+        ><select class="select-control" id="zone" name="zone" required>
+          <option>Interior</option>
+          <option>Terraza</option>
+        </select>
+      </div>
+      <button class="primary-button" type="submit">Crear mesa</button>
+    </form>
+  }
+
+  <section class="card block-card">
+    <div class="block-heading">
+      <div>
+        <h2>Bloquear una mesa</h2>
+        <p>Bloqueo de día completo por mantenimiento u otro motivo.</p>
+      </div>
+    </div>
+    <form class="block-form" (submit)="addBlock($event)">
+      <label
+        >Mesa<select
+          class="select-control"
+          [value]="blockTable()"
+          (change)="updateBlockTable($event)"
+          required
+        >
+          <option value="">Selecciona</option>
+          @for (table of data.activeTables(); track table.id) {
+            <option [value]="table.number">Mesa {{ table.number }} · {{ table.zone }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Desde<input
+          class="input-control"
+          type="date"
+          [value]="blockStart()"
+          (change)="updateBlockStart($event)"
+          required
+      /></label>
+      <label
+        >Hasta<input
+          class="input-control"
+          type="date"
+          [min]="blockStart()"
+          [value]="blockEnd()"
+          (change)="updateBlockEnd($event)"
+          required
+      /></label>
+      <label
+        >Motivo<input
+          class="input-control"
+          type="text"
+          maxlength="200"
+          placeholder="Ej. Mantenimiento"
+          [value]="blockReason()"
+          (input)="updateBlockReason($event)"
+          required
+      /></label>
+      <button class="primary-button" type="submit">Crear bloqueo</button>
+    </form>
+    @if (data.tableBlocks().length > 0) {
+      <ul class="block-list">
+        @for (block of data.tableBlocks(); track block.id) {
+          <li>
+            <span
+              ><strong
+                >Mesa {{ block.tableNumber }} · {{ block.from }}
+                @if (block.to !== block.from) {
+                  – {{ block.to }}
+                }</strong
+              ><small>{{ block.reason }}</small></span
+            ><button class="action-button" type="button" (click)="removeBlock(block.id)">
+              Quitar bloqueo
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card table-card">
+    <div class="toolbar">
+      <label for="zone-filter">Zona</label>
+      <select
+        id="zone-filter"
+        class="select-control"
+        [value]="filterZone()"
+        (change)="updateZone($event)"
+      >
+        <option>Todas</option>
+        <option>Interior</option>
+        <option>Terraza</option>
+      </select>
+      <span class="muted">{{ visibleTables().length }} mesas</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Mesa</th>
+            <th>Capacidad</th>
+            <th>Zona</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (table of visibleTables(); track table.id) {
+            <tr>
+              <td>
+                <strong>Mesa {{ table.number }}</strong>
+              </td>
+              <td>{{ table.capacity }} {{ table.capacity === 1 ? 'persona' : 'personas' }}</td>
+              <td>{{ table.zone }}</td>
+              <td>
+                <span class="badge" [class.inactive]="!table.active">{{
+                  table.active ? 'Activa' : 'Inactiva'
+                }}</span>
+              </td>
+              <td>
+                <button class="action-button" type="button" (click)="toggleTable(table.id)">
+                  {{ table.active ? 'Desactivar' : 'Activar' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="table-note">
+    Una mesa inactiva deja de recibir nuevas reservas. Las mesas se desactivan; no se eliminan si
+    existen reservas asociadas.
+  </p>
+</section>

@@ -1,0 +1,93 @@
+import { Routes } from '@angular/router';
+import { customerGuard } from './core/auth/customer.guard';
+import { adminGuard } from './core/auth/admin.guard';
+
+export const routes: Routes = [
+  {
+    path: '',
+    title: 'Hermos Restobar | Inicio',
+    loadComponent: () => import('./pages/home/home-page').then((page) => page.HomePage),
+  },
+  {
+    path: 'reservar',
+    title: 'Reservar | Hermos Restobar',
+    canActivate: [customerGuard],
+    loadComponent: () =>
+      import('./pages/reservations/reservation-page').then((page) => page.ReservationPage),
+  },
+  {
+    path: 'ingresar',
+    title: 'Ingresar | Hermos Restobar',
+    loadComponent: () => import('./pages/account/sign-in-page').then((page) => page.SignInPage),
+  },
+  {
+    path: 'crear-cuenta',
+    title: 'Crear cuenta | Hermos Restobar',
+    loadComponent: () => import('./pages/account/sign-up-page').then((page) => page.SignUpPage),
+  },
+  {
+    path: 'mis-reservas',
+    title: 'Mis reservas | Hermos Restobar',
+    canActivate: [customerGuard],
+    loadComponent: () =>
+      import('./pages/my-reservations/my-reservations-page').then(
+        (page) => page.MyReservationsPage,
+      ),
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin/admin-layout').then((page) => page.AdminLayout),
+    children: [
+      {
+        path: '',
+        title: 'Resumen | Administración',
+        loadComponent: () =>
+          import('./pages/admin/overview/admin-overview-page').then(
+            (page) => page.AdminOverviewPage,
+          ),
+      },
+      {
+        path: 'reservas',
+        title: 'Reservas | Administración',
+        loadComponent: () =>
+          import('./pages/admin/reservations/admin-reservations-page').then(
+            (page) => page.AdminReservationsPage,
+          ),
+      },
+      {
+        path: 'mesas',
+        title: 'Mesas | Administración',
+        loadComponent: () =>
+          import('./pages/admin/tables/admin-tables-page').then((page) => page.AdminTablesPage),
+      },
+      {
+        path: 'configuracion',
+        title: 'Configuración | Administración',
+        loadComponent: () =>
+          import('./pages/admin/settings/admin-settings-page').then(
+            (page) => page.AdminSettingsPage,
+          ),
+      },
+      {
+        path: 'personal',
+        title: 'Personal | Administración',
+        loadComponent: () =>
+          import('./pages/admin/staff/admin-staff-page').then((page) => page.AdminStaffPage),
+      },
+      {
+        path: 'reportes',
+        title: 'Reportes | Administración',
+        loadComponent: () =>
+          import('./pages/admin/reports/admin-reports-page').then((page) => page.AdminReportsPage),
+      },
+      {
+        path: 'auditoria',
+        title: 'Auditoría | Administración',
+        loadComponent: () =>
+          import('./pages/admin/audit/admin-audit-page').then((page) => page.AdminAuditPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

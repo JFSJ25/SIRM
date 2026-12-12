@@ -1,0 +1,94 @@
+<section>
+  @if (errorMessage()) {
+    <p class="inline-message error-message" role="alert">{{ errorMessage() }}</p>
+  }
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ACTIVIDAD DEL RESTAURANTE</p>
+      <h1>Reportes</h1>
+      <p>Resumen de reservas, cancelaciones y asistencia.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="exportCsv()">Descargar CSV</button>
+  </header>
+
+  <div class="toolbar period-toolbar">
+    <label for="report-period">Periodo del reporte</label>
+    <select
+      id="report-period"
+      class="select-control"
+      [value]="period()"
+      (change)="updatePeriod($event)"
+    >
+      <option value="7">Últimos 7 días</option>
+      <option value="30">Últimos 30 días</option>
+    </select>
+  </div>
+
+  <div class="report-metrics">
+    <article class="card report-metric">
+      <span>Reservas en el periodo</span><strong>{{ report().total }}</strong>
+    </article>
+    <article class="card report-metric">
+      <span>Completadas</span><strong>{{ report().completed }}</strong>
+    </article>
+    <article class="card report-metric">
+      <span>Cancelaciones</span><strong>{{ report().cancelled }}</strong>
+    </article>
+    <article class="card report-metric">
+      <span>Inasistencias</span><strong>{{ report().noShows }}</strong>
+    </article>
+  </div>
+
+  <div class="report-grid">
+    <section class="card chart-card">
+      <h2 class="section-title">Reservas por franja horaria</h2>
+      <p class="chart-description">
+        Distribución de llegadas registradas en el periodo seleccionado.
+      </p>
+      <div class="bar-list">
+        @for (slot of report().byHour; track slot.label) {
+          <div class="bar-row">
+            <span>{{ slot.label }}</span>
+            <div
+              class="bar-track"
+              role="progressbar"
+              [attr.aria-valuenow]="slot.count"
+              [attr.aria-valuemax]="report().total || 1"
+              [attr.aria-label]="'Reservas ' + slot.label"
+            >
+              <span [style.width.%]="slot.percentage"></span>
+            </div>
+            <strong>{{ slot.count }}</strong>
+          </div>
+        }
+      </div>
+      <p class="peak-note">
+        Franja con más reservas:
+        <strong>{{
+          report().byHour[2].count >= report().byHour[0].count ? '18:00–20:00' : '12:00–14:00'
+        }}</strong>
+      </p>
+    </section>
+
+    <section class="card status-card">
+      <h2 class="section-title">Estado de las reservas</h2>
+      <div class="status-row">
+        <span><i class="status-dot confirmed"></i>Confirmadas</span
+        ><strong>{{ report().confirmed }}</strong>
+      </div>
+      <div class="status-row">
+        <span><i class="status-dot completed"></i>Completadas</span
+        ><strong>{{ report().completed }}</strong>
+      </div>
+      <div class="status-row">
+        <span><i class="status-dot cancelled"></i>Canceladas</span
+        ><strong>{{ report().cancelled }}</strong>
+      </div>
+      <div class="status-row">
+        <span><i class="status-dot no-show"></i>No asistió</span
+        ><strong>{{ report().noShows }}</strong>
+      </div>
+      <p class="chart-description">Cifras calculadas a partir de las reservas del período.</p>
+    </section>
+  </div>
+</section>
