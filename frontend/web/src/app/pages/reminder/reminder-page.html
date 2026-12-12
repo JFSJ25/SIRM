@@ -1,0 +1,38 @@
+<section class="container py-5">
+  <h1 class="page-title">Recordatorio de tu reserva</h1>
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (reservation(); as reservation) {
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
+    <div class="my-4 p-4 bg-white border">
+      <app-reservation-summary [reservation]="reservation" />
+    </div>
+  } @else if (token) {
+    <p>¿Nos acompañas? Elige una opción para responder.</p>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <button
+        class="confirm-button btn btn-primary"
+        type="button"
+        [disabled]="sending()"
+        (click)="answer('confirmar')"
+      >
+        Confirmar asistencia
+      </button>
+      <button
+        class="cancel-button btn btn-outline-danger"
+        type="button"
+        [disabled]="sending()"
+        (click)="answer('cancelar')"
+      >
+        Cancelar reserva
+      </button>
+    </div>
+  } @else {
+    <p class="alert alert-danger" role="alert">
+      El enlace está incompleto. Ábrelo desde el correo del recordatorio.
+    </p>
+  }
+  <a routerLink="/">← Ir al inicio</a>
+</section>

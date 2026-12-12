@@ -5,6 +5,8 @@ import {
   AvailabilityResponse,
   CreateReservationRequest,
   CustomerReservation,
+  ReminderAction,
+  ReminderResponse,
   Reservation,
   ReservationRequest,
 } from './reservation.models';
@@ -48,6 +50,14 @@ export class ReservationsService {
 
   cancel(code: string): Observable<unknown> {
     return this.http.patch(`${this.url(code)}/cancelar`, {});
+  }
+
+  // Con el token del correo, sin sesión (RF-29)
+  answerReminder(token: string, action: ReminderAction): Observable<ReminderResponse> {
+    return this.http.post<ReminderResponse>('/api/recordatorios/responder', {
+      token,
+      accion: action,
+    });
   }
 
   private url(code: string): string {

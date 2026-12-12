@@ -39,3 +39,10 @@ export interface Reservation {
 export interface CustomerReservation extends Reservation {
   proxima: boolean;
 }
+
+export type ReminderAction = 'confirmar' | 'cancelar';
+
+export interface ReminderResponse {
+  mensaje: string;
+  reserva: Reservation;
+}

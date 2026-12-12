@@ -27,6 +27,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/account/sign-up-page').then((page) => page.SignUpPage),
   },
   {
+    path: 'recordatorio',
+    title: 'Recordatorio | Hermos Restobar',
+    loadComponent: () => import('./pages/reminder/reminder-page').then((page) => page.ReminderPage),
+  },
+  {
     path: 'mis-reservas',
     title: 'Mis reservas | Hermos Restobar',
     canActivate: [customerGuard],
