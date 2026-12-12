@@ -1,6 +1,9 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { apiErrorMessage } from '../../../../core/api-error';
-import { AvailabilityResponse, Reservation } from '../../../../core/reservations/reservation.models';
+import {
+  AvailabilityResponse,
+  Reservation,
+} from '../../../../core/reservations/reservation.models';
 import { ReservationsService } from '../../../../core/reservations/reservations.service';
 import { ReservationCriteria, SelectedSlot } from '../../reservation.models';
 import { TimeSlotList } from '../time-slot-list/time-slot-list';

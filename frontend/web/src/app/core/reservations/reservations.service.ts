@@ -13,7 +13,11 @@ import {
 export class ReservationsService {
   private readonly http = inject(HttpClient);
 
-  getAvailability(date: string, partySize: number, zone?: string): Observable<AvailabilityResponse> {
+  getAvailability(
+    date: string,
+    partySize: number,
+    zone?: string,
+  ): Observable<AvailabilityResponse> {
     const params = { fecha: date, personas: partySize, ...(zone && { zona: zone }) };
     return this.http.get<AvailabilityResponse>('/api/disponibilidad', { params });
   }

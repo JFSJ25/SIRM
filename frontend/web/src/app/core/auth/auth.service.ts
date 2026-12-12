@@ -1,7 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, tap, type Observable } from 'rxjs';
-import { AuthSession, AuthUser, LoginRequest, ProfileRequest, RegisterRequest } from './auth.models';
+import {
+  AuthSession,
+  AuthUser,
+  LoginRequest,
+  ProfileRequest,
+  RegisterRequest,
+} from './auth.models';
 
 const sessionKey = 'sirm.auth-session';
 

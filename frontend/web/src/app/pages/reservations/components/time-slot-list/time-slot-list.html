@@ -2,7 +2,11 @@
   <h3 class="page-title h5">{{ title() }}</h3>
   <div class="d-flex flex-wrap gap-2">
     @for (time of times(); track time) {
-      <button class="time-option btn btn-outline-primary" type="button" (click)="selected.emit(time)">
+      <button
+        class="time-option btn btn-outline-primary"
+        type="button"
+        (click)="selected.emit(time)"
+      >
         {{ time }}
       </button>
     }

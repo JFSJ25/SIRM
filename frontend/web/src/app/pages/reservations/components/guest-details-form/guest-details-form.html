@@ -1,7 +1,7 @@
 <form class="details-form" (submit)="submit($event)">
   <p>
-    Reserva a nombre de <strong>{{ user()?.nombre }}</strong
-    >, teléfono {{ user()?.telefono }}. <a routerLink="/perfil">Cambiar mis datos</a>
+    Reserva a nombre de <strong>{{ user()?.nombre }}</strong>, teléfono {{ user()?.telefono }}.
+    <a routerLink="/perfil">Cambiar mis datos</a>
   </p>
   <div class="mb-3">
     <label class="form-label" for="observaciones">
