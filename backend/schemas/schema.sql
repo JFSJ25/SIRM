@@ -583,138 +583,184 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public.fn_crear_reserva_interna(p_actor_id bigint, p_usuario_id bigint, p_nombre_contacto text, p_telefono_contacto text, p_zona_id bigint, p_fecha date, p_hora_inicio time without time zone, p_hora_fin time without time zone, p_personas smallint, p_observaciones text, p_origen text) RETURNS jsonb
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-    v_mesa record;
-    v_id bigint;
-    v_codigo text;
-    v_reserva jsonb;
-BEGIN
-    SELECT m.id, m.numero, z.nombre
-    INTO v_mesa
-    FROM mesas m
-    JOIN zonas z ON z.id = m.zona_id AND z.activa = true
-    WHERE m.activa = true
-      AND m.capacidad >= p_personas
-      AND (p_zona_id IS NULL OR m.zona_id = p_zona_id)
-      AND NOT EXISTS (
-          SELECT 1
-          FROM reservas r
-          WHERE r.mesa_id = m.id
-            AND r.fecha = p_fecha
-            AND r.estado IN ('pendiente', 'confirmada')
-            AND r.periodo && tsrange(p_fecha + p_hora_inicio, p_fecha + p_hora_fin, '[)')
-      )
-      AND NOT EXISTS (
-          SELECT 1
-          FROM bloqueos b
-          WHERE (b.mesa_id IS NULL OR b.mesa_id = m.id)
-            AND p_fecha BETWEEN b.fecha_inicio AND b.fecha_fin
-            AND (
-                b.hora_inicio IS NULL
-                OR tsrange(p_fecha + b.hora_inicio, p_fecha + b.hora_fin, '[)')
-                   && tsrange(p_fecha + p_hora_inicio, p_fecha + p_hora_fin, '[)')
-            )
-      )
-    ORDER BY m.capacidad, m.numero
-    LIMIT 1
-    FOR UPDATE OF m SKIP LOCKED;
 
-    IF NOT FOUND THEN
-        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'SIRM:SLOT_UNAVAILABLE';
+-- 007: creación de reservas (RF-14 a RF-17, RF-32; RN-01, RN-02, RN-10, RN-22 a RN-24)
+
+-- Rol del usuario que actúa. Las rutinas lo leen de la base; no confían en lo que diga la API.
+CREATE OR REPLACE FUNCTION fn_rol_actor(p_actor_id bigint) RETURNS text
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_rol text;
+BEGIN
+    SELECT u.rol INTO v_rol FROM usuarios u WHERE u.id = p_actor_id AND u.estado = 'activo';
+    IF v_rol IS NULL THEN
+        RAISE EXCEPTION 'La cuenta no existe o está inactiva.' USING DETAIL = 'RN-16';
+    END IF;
+    RETURN v_rol;
+END;
+$$;
+
+-- Atiende de una en una las asignaciones de mesa de una misma fecha (RN-01).
+-- Orden de bloqueos en todas las rutinas: reserva, cliente, fecha.
+CREATE OR REPLACE FUNCTION fn_bloquear_fecha(p_fecha date) RETURNS void
+LANGUAGE sql AS $$
+    SELECT pg_advisory_xact_lock(hashtext('sirm_reservas'), p_fecha - DATE '2000-01-01');
+$$;
+
+CREATE OR REPLACE FUNCTION fn_reserva_json(p_reserva_id bigint) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object(
+        'id', d.id, 'codigo', d.codigo,
+        'fecha', to_char(d.fecha, 'YYYY-MM-DD'),
+        'hora', to_char(d.hora_inicio, 'HH24:MI'),
+        'hora_fin', to_char(d.hora_fin, 'HH24:MI'),
+        'personas', d.personas, 'mesa', d.mesa, 'zona', d.zona,
+        'zona_preferida_id', d.zona_preferida_id,
+        'estado', d.estado, 'observaciones', d.observaciones, 'origen', d.origen,
+        'nombre_contacto', d.nombre_contacto, 'telefono_contacto', d.telefono_contacto)
+    FROM v_reservas_detalle d
+    WHERE d.id = p_reserva_id::text;
+$$;
+
+-- RN-21. No guarda nombre ni teléfono, para que el historial siga siendo anónimo si se elimina la cuenta (RF-07).
+CREATE OR REPLACE FUNCTION fn_auditar_reserva(
+    p_reserva_id bigint, p_actor_id bigint, p_accion text, p_anterior jsonb, p_nuevo jsonb
+) RETURNS void
+LANGUAGE sql AS $$
+    INSERT INTO auditoria (reserva_id, usuario_id, accion, valor_anterior, valor_nuevo)
+    VALUES (p_reserva_id, p_actor_id, p_accion,
+            p_anterior - 'nombre_contacto' - 'telefono_contacto',
+            p_nuevo - 'nombre_contacto' - 'telefono_contacto');
+$$;
+
+-- RN-24: sin cuenta no hay notificaciones. La in-app queda disponible al instante;
+-- el correo queda pendiente para la tarea programada de api-web.
+CREATE OR REPLACE FUNCTION fn_notificar_reserva(
+    p_reserva_id bigint, p_asunto text, p_contenido text, p_con_correo boolean
+) RETURNS void
+LANGUAGE sql AS $$
+    INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido, estado, enviada_en)
+    SELECT u.id, r.id, 'in_app', NULL, p_asunto, p_contenido, 'enviada', now()
+    FROM reservas r JOIN usuarios u ON u.id = r.usuario_id
+    WHERE r.id = p_reserva_id
+    UNION ALL
+    SELECT u.id, r.id, 'correo', u.correo, p_asunto, p_contenido, 'pendiente', NULL
+    FROM reservas r JOIN usuarios u ON u.id = r.usuario_id
+    WHERE r.id = p_reserva_id AND p_con_correo;
+$$;
+
+-- Con cuenta (p_usuario_id), el nombre y el teléfono salen de la cuenta.
+CREATE OR REPLACE FUNCTION fn_crear_reserva_interna(
+    p_actor_id bigint, p_usuario_id bigint, p_nombre text, p_telefono text,
+    p_fecha date, p_hora time, p_personas integer, p_zona_id bigint,
+    p_observaciones text, p_origen text, p_estado text
+) RETURNS json
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_motivo        record;
+    v_nombre        text := nullif(btrim(p_nombre), '');
+    v_telefono      text := nullif(btrim(p_telefono), '');
+    v_observaciones text := nullif(btrim(p_observaciones), '');
+    v_maximo        integer := fn_config('maximo_caracteres_observaciones')::integer;
+    v_hora_fin      time;
+    v_mesa_id       bigint;
+    v_id            bigint;
+    v_reserva       jsonb;
+BEGIN
+    IF p_hora IS NULL THEN
+        RAISE EXCEPTION 'Indica la hora de la reserva.' USING DETAIL = 'RN-03';
     END IF;
 
-    v_id := nextval(pg_get_serial_sequence('reservas', 'id'));
-    v_codigo := 'RES-' || to_char(p_fecha, 'YYYYMMDD') || '-' || lpad(v_id::text, 4, '0');
+    SELECT * INTO v_motivo FROM fn_motivo_no_reservable(p_fecha, p_hora, p_personas);
+    IF FOUND THEN
+        RAISE EXCEPTION '%', v_motivo.mensaje USING DETAIL = v_motivo.codigo;
+    END IF;
 
-    INSERT INTO reservas (
-        id, codigo, usuario_id, nombre_contacto, telefono_contacto, mesa_id,
-        zona_preferida_id, fecha, hora_inicio, hora_fin, numero_personas,
-        estado, observaciones, origen
-    )
-    VALUES (
-        v_id, v_codigo, p_usuario_id, p_nombre_contacto, p_telefono_contacto, v_mesa.id,
-        p_zona_id, p_fecha, p_hora_inicio, p_hora_fin, p_personas,
-        'confirmada', p_observaciones, p_origen
-    );
+    IF length(v_observaciones) > v_maximo THEN
+        RAISE EXCEPTION 'Las observaciones admiten un máximo de % caracteres.', v_maximo USING DETAIL = 'RN-23';
+    END IF;
 
-    v_reserva := jsonb_build_object(
-        'id', v_id::text,
-        'codigo', v_codigo,
-        'fecha', to_char(p_fecha, 'YYYY-MM-DD'),
-        'hora', to_char(p_hora_inicio, 'HH24:MI'),
-        'hora_fin', to_char(p_hora_fin, 'HH24:MI'),
-        'personas', p_personas::integer,
-        'mesa', v_mesa.numero::integer,
-        'zona', v_mesa.nombre,
-        'estado', 'confirmada',
-        'observaciones', p_observaciones
-    );
+    PERFORM fn_validar_zona(p_zona_id);
+    v_hora_fin := p_hora + fn_duracion_reserva(p_personas);
 
-    INSERT INTO auditoria (reserva_id, usuario_id, accion, valor_nuevo)
-    VALUES (
-        v_id,
-        p_actor_id,
-        'reserva_creada',
-        CASE WHEN p_origen = 'cliente'
-             THEN v_reserva
-             ELSE v_reserva || jsonb_build_object('origen', p_origen)
-        END
-    );
+    IF p_usuario_id IS NOT NULL THEN
+        SELECT c.nombre, c.telefono INTO v_nombre, v_telefono
+        FROM fn_validar_cliente_reserva(p_usuario_id, p_fecha, p_hora, v_hora_fin) c;
+    END IF;
 
+    IF v_nombre IS NULL OR v_telefono IS NULL THEN
+        RAISE EXCEPTION 'La reserva necesita un nombre y un teléfono de contacto.' USING DETAIL = 'RN-24';
+    END IF;
+
+    PERFORM fn_bloquear_fecha(p_fecha);
+
+    SELECT l.mesa_id INTO v_mesa_id
+    FROM fn_mesas_libres(p_fecha, p_hora, v_hora_fin, p_personas, p_zona_id) l
+    ORDER BY l.capacidad, l.numero
+    LIMIT 1;
+
+    IF v_mesa_id IS NULL THEN
+        RAISE EXCEPTION 'No hay mesas disponibles en ese horario. Elige otro horario u otra zona.' USING DETAIL = 'RN-01';
+    END IF;
+
+    INSERT INTO reservas (codigo, usuario_id, nombre_contacto, telefono_contacto, mesa_id, zona_preferida_id,
+                          fecha, hora_inicio, hora_fin, numero_personas, estado, observaciones, origen)
+    VALUES (fn_generar_codigo_reserva(p_fecha), p_usuario_id, v_nombre, v_telefono, v_mesa_id, p_zona_id,
+            p_fecha, p_hora, v_hora_fin, p_personas, p_estado, v_observaciones, p_origen)
+    RETURNING id INTO v_id;
+
+    v_reserva := fn_reserva_json(v_id);
+    PERFORM fn_auditar_reserva(v_id, p_actor_id, 'reserva_creada', NULL, v_reserva);
+    RETURN v_reserva::json;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION sp_crear_reserva_cliente(
+    p_usuario_id bigint, p_fecha date, p_hora time, p_personas integer,
+    p_zona_id bigint DEFAULT NULL, p_observaciones text DEFAULT NULL
+) RETURNS json
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_reserva json;
+BEGIN
+    v_reserva := fn_crear_reserva_interna(p_usuario_id, p_usuario_id, NULL, NULL,
+        p_fecha, p_hora, p_personas, p_zona_id, p_observaciones, 'cliente', 'confirmada');
+
+    PERFORM fn_notificar_reserva((v_reserva ->> 'id')::bigint,
+        format('Reserva confirmada %s', v_reserva ->> 'codigo'),
+        format('Tu reserva para el %s a las %s fue confirmada. Mesa %s, %s.',
+            to_char(p_fecha, 'DD/MM/YYYY'), v_reserva ->> 'hora', v_reserva ->> 'mesa', v_reserva ->> 'zona'),
+        true);
     RETURN v_reserva;
 END;
 $$;
 
-CREATE PROCEDURE public.sp_crear_reserva_cliente(IN p_usuario_id bigint, IN p_telefono text, IN p_zona_id bigint, IN p_fecha date, IN p_hora_inicio time without time zone, IN p_hora_fin time without time zone, IN p_personas smallint, IN p_observaciones text, OUT p_resultado jsonb)
-    LANGUAGE plpgsql
-    AS $$
+-- RF-32: nace Pendiente. Con cuenta se envía p_usuario_id; sin cuenta, nombre y teléfono.
+CREATE OR REPLACE FUNCTION sp_crear_reserva_personal(
+    p_actor_id bigint, p_usuario_id bigint, p_nombre text, p_telefono text,
+    p_fecha date, p_hora time, p_personas integer,
+    p_zona_id bigint DEFAULT NULL, p_observaciones text DEFAULT NULL, p_origen text DEFAULT 'telefono'
+) RETURNS json
+LANGUAGE plpgsql AS $$
 DECLARE
-    v_nombre text;
-    v_correo text;
-    v_limite integer;
+    v_reserva json;
 BEGIN
-    SELECT (c.valor #>> '{}')::integer
-    INTO v_limite
-    FROM configuracion c
-    WHERE c.clave = 'maximo_reservas_activas_cliente';
-
-    IF v_limite IS NULL OR v_limite < 1 THEN
-        RAISE EXCEPTION 'La configuración del límite de reservas activas no es válida.';
+    IF fn_rol_actor(p_actor_id) = 'cliente' THEN
+        RAISE EXCEPTION 'No tienes permiso para registrar reservas de otras personas.' USING DETAIL = 'RN-16';
+    END IF;
+    IF p_origen IS NULL OR p_origen NOT IN ('telefono', 'presencial') THEN
+        RAISE EXCEPTION 'El origen debe ser telefónico o presencial.' USING DETAIL = 'RF-32';
     END IF;
 
-    SELECT c.nombre, c.correo
-    INTO v_nombre, v_correo
-    FROM fn_validar_cliente_reserva(p_usuario_id, v_limite) c;
+    v_reserva := fn_crear_reserva_interna(p_actor_id, p_usuario_id, p_nombre, p_telefono,
+        p_fecha, p_hora, p_personas, p_zona_id, p_observaciones, p_origen, 'pendiente');
 
-    p_resultado := fn_crear_reserva_interna(
-        p_usuario_id, p_usuario_id, v_nombre, p_telefono, p_zona_id,
-        p_fecha, p_hora_inicio, p_hora_fin, p_personas, p_observaciones, 'cliente'
-    );
-
-    INSERT INTO notificaciones (usuario_id, reserva_id, canal, destinatario, asunto, contenido)
-    VALUES
-        (p_usuario_id, (p_resultado ->> 'id')::bigint, 'in_app', NULL,
-         'Reserva confirmada ' || (p_resultado ->> 'codigo'),
-         format('Tu reserva para el %s a las %s fue confirmada. Mesa %s.',
-                p_resultado ->> 'fecha', p_resultado ->> 'hora', p_resultado ->> 'mesa')),
-        (p_usuario_id, (p_resultado ->> 'id')::bigint, 'correo', v_correo,
-         'Reserva confirmada ' || (p_resultado ->> 'codigo'),
-         format('Tu reserva para el %s a las %s fue confirmada. Mesa %s.',
-                p_resultado ->> 'fecha', p_resultado ->> 'hora', p_resultado ->> 'mesa'));
-END;
-$$;
-
-CREATE PROCEDURE public.sp_crear_reserva_personal(IN p_actor_id bigint, IN p_nombre text, IN p_telefono text, IN p_zona_id bigint, IN p_fecha date, IN p_hora_inicio time without time zone, IN p_hora_fin time without time zone, IN p_personas smallint, IN p_observaciones text, IN p_origen text, OUT p_resultado jsonb)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    p_resultado := fn_crear_reserva_interna(
-        p_actor_id, NULL, p_nombre, p_telefono, p_zona_id, p_fecha,
-        p_hora_inicio, p_hora_fin, p_personas, p_observaciones, p_origen
-    );
+    PERFORM fn_notificar_reserva((v_reserva ->> 'id')::bigint,
+        format('Reserva registrada %s', v_reserva ->> 'codigo'),
+        format('Registramos tu reserva para el %s a las %s. Está pendiente de confirmación. Mesa %s, %s.',
+            to_char(p_fecha, 'DD/MM/YYYY'), v_reserva ->> 'hora', v_reserva ->> 'mesa', v_reserva ->> 'zona'),
+        true);
+    RETURN v_reserva;
 END;
 $$;
 
