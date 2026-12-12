@@ -6,7 +6,9 @@ import disponibilidadRoutes from './routes/disponibilidad.routes.js'
 import notificacionesRoutes from './routes/notificaciones.routes.js'
 import perfilRoutes from './routes/perfil.routes.js'
 import personalRoutes from './routes/personal.routes.js'
+import recordatoriosRoutes from './routes/recordatorios.routes.js'
 import reservasRoutes from './routes/reservas.routes.js'
+import { iniciarTareaCorreos } from './tareas/correos.tarea.js'
 
 const app = express()
 const puerto = process.env.PORT || 3000
@@ -19,6 +21,7 @@ app.use('/api/perfil', perfilRoutes)
 app.use('/api/disponibilidad', disponibilidadRoutes)
 app.use('/api/reservas', reservasRoutes)
 app.use('/api/notificaciones', notificacionesRoutes)
+app.use('/api/recordatorios', recordatoriosRoutes)
 app.use('/api/personal', personalRoutes)
 app.use('/api/admin', adminRoutes)
 
@@ -39,4 +42,6 @@ app.listen(puerto, (error) => {
   if (error) throw error // por ejemplo, el puerto ya está en uso
   console.log(`API web escuchando en http://localhost:${puerto}`)
   verificarConexion()
+  // Solo al ejecutar app.js; las pruebas lo importan y llaman al servicio por su cuenta
+  if (import.meta.main) iniciarTareaCorreos()
 })
