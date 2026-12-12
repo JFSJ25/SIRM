@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.1 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.2 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -471,6 +471,7 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `sp_cancelar_reserva(…)` | Procedimiento/función | Cancela; plazo para clientes, motivo obligatorio para personal |
 | `sp_actualizar_estado_reserva(…)` | Procedimiento/función | Confirmar, completar, no asistió y correcciones (RN-13, RN-18) |
 | `sp_reasignar_mesa(…)` | Procedimiento/función | Cambia la mesa validando capacidad, zona y horario |
+| `sp_eliminar_cuenta(usuario_id)` | Procedimiento/función | Exige no tener reservas próximas, anonimiza la cuenta y conserva el historial (RF-07) |
 | `fn_listar_reservas(filtros)` | Función | Listado para personal y administrador |
 | `fn_reservas_usuario(usuario_id)` | Función | Próximas e historial del cliente |
 | `fn_alertas_inasistencia()` | Función | Clientes con 3 inasistencias en 90 días |
@@ -487,7 +488,7 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 
 ## 11. Contratos de las APIs
 
-Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: Bearer <token>`, respuestas `{ mensaje, ...datos }` y errores `{ mensaje }` (sección 13).
+Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: Bearer <token>`, respuestas `{ mensaje, ...datos }` y errores `{ mensaje }` (sección 13). `zona` es el nombre de la zona (`Interior` o `Terraza`); si no se envía, es sin preferencia.
 
 ### 11.1 `api-web` (puerto 3000)
 
@@ -597,8 +598,9 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
    - `23P01` (exclusión: solapamiento) → 409 "La mesa ya no está disponible en ese horario".
    - `23505` (único: correo repetido) → 409.
    - `23503` (llave foránea) → 409.
+   - `22xxx` de formato (por ejemplo, una fecha inexistente) → 400.
    - Cualquier otro → 500 con mensaje genérico; el detalle solo va a la consola.
-3. **Middlewares** en `src/middlewares/`: `autenticar.js` (verifica JWT) y `autorizar.js` (`autorizar('personal', 'administrador')`).
+3. **Middlewares** en `src/middlewares/`: `autenticar.js` (verifica JWT) y `autorizar.js` (`autorizar('personal', 'administrador')`). Sin sesión válida o con la cuenta desactivada → 401; rol no permitido → 403.
 4. **`.env.example`** con las variables sin valores; `.env` nunca se sube al repositorio.
 5. **Sin lógica de negocio en servicios:** el servicio arma los datos y llama al repositorio; las reglas están en la BD. El servicio sí aplica decisiones de la API (por ejemplo, el actor y el origen de la reserva).
 
@@ -739,3 +741,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 3.0 | 25-oct-2026 | Máximo 10 sin unión de mesas; sin push ni recuperación de contraseña; volumen reducido; `mesa_id` en reservas | *(equipo)* |
 | 4.0 | 11-dic-2026 | Estructura `frontend/{web,mobile}` y `backend/{schemas,api-web,api-mobile}`; migraciones; APIs separadas para web y móvil; reglas en PostgreSQL; Ionic; estilo `backend-HR`; correcciones de BD; frontend recuperado; plan con Claude Code | *(equipo)* |
 | 4.1 | 11-dic-2026 | Aclaraciones de F1: anticipación para todos los roles, qué cuenta para el límite de 3, mesa ocupada por una Completada y correcciones de estado (RF-32, RN-05, RN-11, RN-12, 7.1); estado real de la base (10.1); simplificación de las rutinas | *(equipo)* |
+| 4.2 | 11-dic-2026 | F2: `sp_eliminar_cuenta` para RF-07 (10.3); respuestas 400 por formato, 401 y 403 (13); la zona se envía por nombre (11) | *(equipo)* |
