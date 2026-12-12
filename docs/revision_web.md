@@ -1,0 +1,108 @@
+# Revisión de la web
+
+Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web; la móvil se revisa en F6 y F7.
+
+**Cómo se comprobó**
+- **Base:** pruebas de `backend/schemas/pruebas`.
+- **API:** pruebas de `backend/api-web/test`.
+- **Navegador:** recorrido automatizado con los datos de prueba en Chrome, Edge y Firefox, usando las pantallas como lo haría cada rol.
+
+## Requisitos funcionales
+
+| ID | Requisito | Estado | Comprobación |
+|---|---|---|---|
+| RF-01 | Registro | Cumple | API `api.test.js`; navegador |
+| RF-02 | Correo repetido | Cumple | API (CP-26); navegador, con `CLIENTE01@sirm.test` |
+| RF-03 | Iniciar y cerrar sesión | Corregido | El panel de administración no tenía "Salir"; navegador |
+| RF-04 | Acceso por rol | Cumple | API (CP-15, CP-16); navegador: `/admin` y `/personal` con otro rol llevan al inicio |
+| RF-05 | Ver y editar el perfil | Cumple | API; navegador |
+| RF-06 | Cambiar la contraseña | Cumple | API; navegador |
+| RF-07 | Eliminar la cuenta | Cumple | Base `eliminar_cuenta.test.js`; API; navegador, con y sin reservas próximas |
+| RF-08 | Buscar horarios | Cumple | API; navegador |
+| RF-09 | Reglas de disponibilidad | Cumple | Base `disponibilidad.test.js`; API (CA-08) |
+| RF-10 | Cada 30 minutos | Cumple | Base; navegador |
+| RF-11 | Avisar si hay en la otra zona | Cumple | API; navegador: 8 personas en Interior sugiere Terraza |
+| RF-12 | No ofrecer fechas que no valen | Cumple | Base; navegador: un lunes y a más de 30 días |
+| RF-13 | Más de 10 personas | Cumple | API (CP-04); navegador, con el mensaje de contactar al restaurante |
+| RF-14 | Crear una reserva | Cumple | Base; API; navegador |
+| RF-15 | Mesa de menor capacidad suficiente | Cumple | Base (CP-01) |
+| RF-16 | Nace confirmada y con código único | Cumple | Base; API; navegador |
+| RF-17 | Pantalla de confirmación | Cumple | Navegador |
+| RF-18 | Próximas e historial | Cumple | API; navegador |
+| RF-19 | Detalle | Cumple | API; navegador |
+| RF-20 | Modificar | Cumple | Base (CP-12); API; navegador |
+| RF-21 | Cancelar hasta 2 h antes | Cumple | Base (CP-11); API; navegador |
+| RF-22 | Sin reservas propias solapadas | Cumple | Base; navegador |
+| RF-23 | Máximo 3 activas | Cumple | Base (CP-14) |
+| RF-24 | Mensaje al crear, modificar o cancelar | Cumple | Navegador |
+| RF-25 | Notificación en la aplicación | Cumple | API; navegador |
+| RF-26 | Centro de notificaciones | Cumple | API; navegador |
+| RF-27 | Correo al crear | Cumple | API `correos.test.js` (CA-09) |
+| RF-28 | Correo al modificar o cancelar | Cumple | API `correos.test.js` (CA-09) |
+| RF-29 | Recordatorio con enlace | Cumple | Base; API (CP-24); navegador, desde el archivo `.html` |
+| RF-30 | Registro de envíos y reintentos | Cumple | API `correos.test.js` (CP-23) |
+| RF-31 | Reservas del día | Cumple | API (CA-07); navegador |
+| RF-32 | Reserva telefónica o presencial | Cumple | API (CP-18); navegador, con y sin cuenta |
+| RF-33 | Confirmar | Cumple | API; navegador |
+| RF-34 | Modificar o cancelar con motivo | Cumple | API; navegador |
+| RF-35 | Registrar la llegada | Cumple | API; navegador |
+| RF-36 | No asistió y correcciones | Cumple | API (CP-19); en el navegador, el rechazo antes de tiempo y la corrección |
+| RF-37 | Cambiar de mesa | Cumple | Base; API; navegador |
+| RF-38 | Alerta de inasistencias | Cumple | API (CP-20); navegador |
+| RF-39 | Filtros | Corregido | Al cambiar un filtro, la lista anterior seguía activa y se podía actuar sobre otra reserva; navegador y `staff-reservations-page.spec.ts` |
+| RF-40 | Resumen del día | Cumple | API; navegador |
+| RF-41 | Cuadrícula de mesas | Corregido | Al cambiar la fecha mostraba un momento las mesas de la anterior; API; navegador |
+| RF-42 | Crear, editar y listar mesas | Cumple | Base; API `admin.test.js`; navegador |
+| RF-43 | Activar y desactivar mesas | Cumple | API; navegador |
+| RF-44 | No eliminar una mesa con reservas | Cumple | API (CP-21); navegador |
+| RF-45 | Advertir las reservas afectadas | Cumple | API; navegador, al desactivar y al cerrar una fecha |
+| RF-46 | Horario por día | Cumple | API; navegador |
+| RF-47 | Turnos | Cumple | API; navegador |
+| RF-48 | Parámetros | Cumple | API; navegador, 15 editables con los dos nuevos |
+| RF-49 | Fechas cerradas | Cumple | API; navegador |
+| RF-50 | Bloqueos | Cumple | API (CP-22); navegador |
+| RF-51 | Cuentas del personal | Cumple | API; navegador |
+| RF-52 | Desactivar y reactivar clientes | Cumple | API; navegador |
+| RF-53 | Reservas por día y semana | Cumple | Base; API `reportes.test.js`; navegador |
+| RF-54 | Ocupación y horas pico | Cumple | API; navegador |
+| RF-55 | Cancelaciones e inasistencias | Cumple | API; navegador |
+| RF-56 | CSV | Cumple | API; navegador, descarga del reporte de ocupación |
+| RF-57 | Auditar cada acción | Cumple | Base; API (CP-25) |
+| RF-58 | Consultar la auditoría | Cumple | API; navegador, por usuario y por reserva |
+
+## Requisitos no funcionales
+
+| ID | Requisito | Estado | Comprobación |
+|---|---|---|---|
+| RNF-01 | bcrypt | Cumple | API (CA-11) |
+| RNF-02 | SQL parametrizado | Cumple | Lectura de los repositorios: lo único que se inserta en el texto es una lista fija de columnas |
+| RNF-03 | Validación en cliente y servidor | Cumple | Campos obligatorios en los formularios; API y base |
+| RNF-04 | Rol y propiedad en cada endpoint | Cumple | API (CP-15, CP-16). El del recordatorio es público y usa un token firmado |
+| RNF-05 | El token vence | Cumple | Código: 8 h. El del recordatorio, a la hora de la reserva |
+| RNF-06 | Datos mínimos y errores 500 genéricos | Cumple | Código (`errores.js`); la búsqueda de clientes no devuelve el correo |
+| RNF-07 | Cero solapamientos | Cumple en la base | CP-13 con conexiones simultáneas. Con las dos APIs, en F6 |
+| RNF-08 | Operaciones atómicas | Cumple | Base (CP-12) |
+| RNF-09 | Un correo fallido no afecta la reserva | Cumple | API (CP-23) |
+| RNF-10 | Respaldo y restauración | Pendiente | F8 |
+| RNF-11 | Reservar en 4 pasos o menos | Cumple | 4 desde el ingreso: "Reservar mesa", "Ver horarios", elegir la hora y "Confirmar reserva" |
+| RNF-12 | Reservar en menos de 2 min | Pendiente | Prueba con personas: `guion_pruebas_usuarios.md` |
+| RNF-13 | Aprender el panel en 30 min | Pendiente | Prueba con personas: `guion_pruebas_usuarios.md` |
+| RNF-14 | Web responsiva | Cumple | Las páginas a 375, 820 y 1366 px de ancho, sin desbordes |
+| RNF-15 | Errores claros y en español | Cumple | API; navegador |
+| RNF-16 | Disponibilidad en 2 s o menos | Cumple | CP-27: 200 consultas de 10 usuarios a la vez con 97 reservas, 95 % en unos 30 ms (en local) |
+| RNF-17 | Parámetros configurables | Cumple, con observación | API (CA-08). Ver la observación 1 |
+| RNF-18 | Capas y reglas en la base | Cumple | Lectura del código |
+| RNF-19 | Pruebas de reglas | Cumple | 54 pruebas de la base |
+| RNF-20 | Integración continua | Pendiente | F8 |
+| RNF-21 | Chrome, Firefox y Edge | Cumple | Recorrido de los tres roles en los tres. Firefox fue el de Playwright, no el instalado en Windows |
+| RNF-22 | README y `.env.example` | Cumple | Revisado para lo que existe hoy |
+| RNF-23 | Mismo resultado en web y móvil | Pendiente | F6 y F7 |
+| RNF-24 | Un commit por tarea | Cumple | Historial de Git |
+
+## Corregido en esta revisión
+1. El panel de administración no tenía botón "Salir".
+2. En las reservas del personal, al cambiar un filtro se podía pulsar un botón de la lista anterior mientras llegaba la nueva. Ahora la lista se vacía y se descarta la consulta anterior. La cuadrícula de mesas tenía un problema parecido.
+3. Si PostgreSQL se reiniciaba, la API se cerraba. Ahora lo anota en la consola y vuelve a conectarse.
+
+## Observaciones
+1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.

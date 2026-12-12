@@ -17,6 +17,7 @@ Proyecto académico: no va a producción y el equipo debe poder explicar cada pa
 ```
 SIRM/
 ├── CLAUDE.md, alcance_v4.md, README.md
+├── docs/             Revisión de la web y guion de pruebas con personas
 ├── frontend/
 │   ├── web/          Angular + Bootstrap (recuperado). Cliente, personal y administrador
 │   └── mobile/       Ionic + Angular + Capacitor (Android). Solo cliente
@@ -32,7 +33,8 @@ SIRM/
 ```
 - Cada aplicación tiene su propio `package.json`. **Web y móvil no comparten API ni código**; solo comparten la base de datos.
 - `api-mobile` expone solo lo del cliente (sección 11.2): registro, ingreso, perfil, disponibilidad, sus reservas (crear, ver, modificar, cancelar) y notificaciones in-app. En el ingreso rechaza cuentas de personal y administrador. No envía correos.
-- `api-web` expone todo (sección 11.1) y es la única que ejecuta la tarea programada de correos y recordatorios. **Los correos son simulados:** se escriben como `.html` en `backend/api-web/correos-simulados/` (ignorada por Git) y se marca la notificación como `enviada`. No se usa SMTP, `nodemailer`, Mailtrap ni Ethereal, y no hace falta configurar nada en `.env` para correos.
+- `api-web` expone todo (sección 11.1) y es la única que ejecuta la tarea programada de correos y recordatorios. **Los correos son simulados:** se escriben como `.html` en `backend/api-web/correos-simulados/` (ignorada por Git) y se marca la notificación como `enviada`. No se usa SMTP, `nodemailer`, Mailtrap ni Ethereal, y no hace falta configurar nada en `.env` para correos. La tarea está en `src/tareas/correos.tarea.js` (cada minuto) y solo arranca al ejecutar `app.js`, no en las pruebas.
+- El enlace del recordatorio abre `/recordatorio` en la web. Su token lleva `codigo` y `cliente`, nunca `id`, para que no sirva como sesión.
 - `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Las pantallas del cliente ya usan `api-web` y Bootstrap (solo su CSS; colores en `src/styles.css`). El panel del personal (`core/staff`, `pages/staff`, ruta `/personal`) también lo usa el administrador para las reservas. El panel de administración (`core/admin`, `pages/admin`, ruta `/admin`) usa las rutas de la sección 11.1; desactivar, cerrar o bloquear con reservas futuras muestra `reservations-warning` y repite la petición con `confirmar: true` (RF-45).
 - `frontend/mobile` puede copiar modelos y lógica del flujo de reserva de la web, adaptados a componentes Ionic; no los importa.
 
@@ -127,6 +129,6 @@ Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan
 
 **Pruebas de la base** (desde `backend/schemas`): `npm install` y `npm test`. Borran y recrean la base `sirm_pruebas`, nunca `sirm`. El `.env` de esa carpeta se usa solo para las pruebas.
 
-**API web** (desde `backend/api-web`): `npm install`, `npm run dev` (puerto 3000) y `npm test`. Las pruebas recrean `sirm_pruebas` con el `.env` de `backend/schemas` y levantan la API en el puerto 3100 con el suyo (`sirm_app`); los archivos se ejecutan de uno en uno porque comparten esa base. Peticiones manuales: `test/api-web.http` (REST Client).
+**API web** (desde `backend/api-web`): `npm install`, `npm run dev` (puerto 3000) y `npm test`. Las pruebas recrean `sirm_pruebas` con el `.env` de `backend/schemas` y levantan la API en el puerto 3100 con el suyo (`sirm_app`); los archivos se ejecutan de uno en uno porque comparten esa base. Si una prueba necesita algo de `src/`, se carga con `await import()` después de `apoyo.js`; con `import ... from` se conectaría a `sirm` (`apoyo.js` lo detecta y se detiene). Peticiones manuales: `test/api-web.http` (REST Client).
 
 **Frontend web** (desde `frontend/web`): `npm ci`, `npm start` (puerto 4200; `proxy.conf.json` envía `/api` al 3000, así que `api-web` debe estar corriendo), `npm run build`, `npm test -- --watch=false`

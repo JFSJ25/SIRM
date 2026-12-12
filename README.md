@@ -1,13 +1,13 @@
 # SIRM
 
 Sistema de reserva de mesas para "Hermos Restobar" (caso ficticio, proyecto académico). Todo se ejecuta en local.
-El alcance está en [alcance_v4.md](alcance_v4.md).
+El alcance está en [alcance_v4.md](alcance_v4.md). La revisión de la web y el guion de pruebas con personas están en [docs](docs).
 
 | Parte | Estado |
 |---|---|
 | `backend/schemas`: base de datos con las reglas de negocio | Lista |
-| `frontend/web`: Angular 22 | Pantallas del cliente, del personal y del administrador listas. Falta la respuesta al recordatorio |
-| `backend/api-web` | Cuentas, disponibilidad, reservas del cliente, notificaciones, personal y administración. Faltan los correos |
+| `frontend/web`: Angular 22 | Lista: cliente, personal y administrador |
+| `backend/api-web` | Lista: todos los roles, correos simulados y recordatorios |
 | `backend/api-mobile`, `frontend/mobile` | Pendientes |
 
 ## Requisitos
@@ -40,6 +40,15 @@ Si tu base ya existía, aplica en orden las migraciones de `backend/schemas/migr
 1. Deja corriendo la API web (`npm run dev` en `backend/api-web`).
 2. En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).
 3. Ingresa con una cuenta de prueba (contraseña `Sirm2026*`): `cliente01@sirm.test` para reservar, `personal1@sirm.test` para atender las reservas del día o `admin@sirm.test` para administrar el local.
+
+### Correos simulados y recordatorio
+No se envía ningún correo. Cada minuto, la API web guarda los pendientes como archivos `.html` en `backend/api-web/correos-simulados`, y lo anuncia en su consola.
+
+Para probar el recordatorio sin esperar 24 horas (CP-24):
+1. Como personal, registra una reserva para un cliente con cuenta. Queda pendiente.
+2. Como administrador, en "Horarios y reglas", sube "Anticipación del recordatorio por correo (horas)" hasta que cubra esa reserva. El máximo es 168 (7 días).
+3. Espera un minuto y abre en el navegador el archivo del recordatorio.
+4. Pulsa el enlace y luego "Confirmar asistencia". La web debe estar corriendo en el puerto 4200.
 
 ### Probar la inasistencia sin esperar (CP-19)
 1. Como personal, registra una reserva para 8 personas en cualquier fecha y copia su código. Usa la mesa 18, que los datos de prueba no ocupan.

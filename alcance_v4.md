@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.5 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.6 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -94,6 +94,7 @@ Un único restaurante, un solo local. Todos los valores son **configurables** (t
 | Observaciones | Máximo 200 caracteres | `configuracion` y columna |
 | Recordatorio | 24 h antes (configurable para demostrarlo en minutos) | `configuracion` |
 | Alerta de inasistencias | 3 en 90 días | `configuracion` |
+| Correos simulados | Hasta 3 intentos, uno cada 5 min | `configuracion` |
 | Zona horaria | America/Guayaquil | `configuracion` *(nueva clave)* |
 | Volumen de prueba | ~100 reservas semilla; 10 usuarios concurrentes simulados | Script semilla |
 | Idioma | Español. Sin pagos ni moneda | — |
@@ -166,6 +167,7 @@ SIRM/
 ├── CLAUDE.md                     Guía para Claude Code
 ├── alcance_v4.md                 Este documento (único contexto, junto a CLAUDE.md)
 ├── README.md                     Instalación y ejecución de todo
+├── docs/                         Revisión de la web y guion de pruebas con personas
 ├── frontend/
 │   ├── web/                      Angular + Bootstrap (frontend recuperado); 3 roles
 │   └── mobile/                   Ionic + Angular + Capacitor (Android); solo cliente
@@ -240,6 +242,10 @@ SIRM/
 ### 6.4 M4. Notificaciones
 
 **Correos simulados.** No se usa ningún servidor SMTP ni cuenta externa (ni Mailtrap ni Ethereal). "Enviar" un correo significa: guardarlo como archivo `.html` en `backend/api-web/correos-simulados/` (carpeta ignorada por Git) con destinatario, asunto, contenido y enlaces, escribir una línea en la consola y marcar la notificación como `enviada` en la tabla `notificaciones`. Así se demuestran el contenido, el recordatorio y su enlace sin configurar nada. El canal principal para el usuario es el centro de notificaciones in-app.
+
+- La tarea de `api-web` se ejecuta cada minuto. Si un correo falla, queda `fallida` y se reintenta según `configuracion`; al llegar al máximo de intentos se abandona.
+- Si una reserva cambia de fecha u hora, recibe un recordatorio nuevo.
+- El enlace abre la página pública `/recordatorio` de la web. Abrirla no cambia nada: el cliente pulsa "Confirmar asistencia" o "Cancelar reserva". El token vence a la hora de la reserva y no sirve para iniciar sesión.
 
 | ID | Requisito | Prior. | Plataforma |
 |---|---|---|---|
@@ -481,7 +487,7 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `sp_editar_mesa(…)` | Procedimiento/función | Edita una mesa; no reduce la capacidad si una reserva próxima ya no cabe (RF-42) |
 | `fn_cuadricula_mesas(fecha)` | Función | Cada mesa y franja del día: libre, bloqueada o reservada (RF-41) |
 | `fn_reporte_*` | Funciones | Reservas por día/semana, ocupación por franja, cancelaciones e inasistencias |
-| `fn_encolar_recordatorios()` | Función | Crea los recordatorios pendientes (la llama la tarea de `api-web`) |
+| `fn_encolar_recordatorios()` | Función | Crea los recordatorios pendientes, uno por cada fecha y hora de la reserva (la llama la tarea de `api-web`) |
 | `v_reservas_detalle`, `v_resumen_diario`, `v_auditoria_detalle` | Vistas | Detalle de reservas, resumen del día y auditoría legible |
 
 > Las funciones que modifican datos se implementan como `FUNCTION ... RETURNS json` para poder devolver la reserva creada. Cada llamada desde la API es una transacción.
@@ -543,6 +549,8 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 **Advertencia de RF-45:** al desactivar una mesa, cerrar una fecha o crear un bloqueo con reservas futuras afectadas, la API no hace el cambio y responde 409 con `{ mensaje, total, reservas }`. La petición se repite con `confirmar: true`. Las reservas afectadas no se cancelan solas.
 
 **Cuentas del personal:** al editar, `contrasena` es opcional; permite al administrador asignar una nueva, porque no hay recuperación de contraseña (C-06). `/api/admin/usuarios/:id/estado` nunca cambia la cuenta de un administrador.
+
+**Recordatorio:** `/api/recordatorios/responder` recibe `{ token, accion }`, con `accion` `confirmar` o `cancelar`. Un enlace vencido o no válido responde 400; una reserva ya cancelada o fuera de plazo, 409; una ya confirmada, 200 con un aviso.
 
 **Configuración:** cada parámetro tiene su rango permitido en la tabla `configuracion`. `zona_horaria` no se edita desde la web.
 
@@ -759,3 +767,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.3 | 11-dic-2026 | F4: `/api/personal/clientes` (sin él no se puede registrar a un cliente con cuenta, RF-32) y `/api/personal/reservas/:codigo/mesas-disponibles` (el personal no tiene otra forma de ver las mesas, RF-37) (11.1) | *(equipo)* |
 | 4.4 | 12-dic-2026 | F4: reportes y auditoría pasan de F8 a F4; `/api/personal/cuadricula` (RF-41); advertencia con `confirmar` (RF-45), también al cerrar una fecha; contraseña opcional al editar al personal (RF-51); rango permitido de cada parámetro (RF-48); rutinas nuevas (10.3) | *(equipo)* |
 | 4.5 | 12-dic-2026 | Correos simulados en archivos `.html`; sin SMTP, `nodemailer` ni cuentas externas (OE-05, 5, 6.4, NA-02, RNF-09, 13, CA-09, CP-23, F5, R-07). Trabajo por bloques de fases (15.1) | *(equipo)* |
+| 4.6 | 12-dic-2026 | F5: reintentos de correos configurables (3, 6.4), recordatorio nuevo al cambiar la fecha u hora y página `/recordatorio` (RF-29, 6.4, 10.3, 11.1). Cierre de la web: carpeta `docs/` con la revisión y el guion de pruebas (5) | *(equipo)* |
