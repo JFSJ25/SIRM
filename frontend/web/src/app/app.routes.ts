@@ -35,6 +35,24 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'mis-reservas/:codigo',
+    title: 'Detalle de la reserva | Hermos Restobar',
+    canActivate: [customerGuard],
+    loadComponent: () =>
+      import('./pages/reservation-detail/reservation-detail-page').then(
+        (page) => page.ReservationDetailPage,
+      ),
+  },
+  {
+    path: 'mis-reservas/:codigo/modificar',
+    title: 'Modificar reserva | Hermos Restobar',
+    canActivate: [customerGuard],
+    loadComponent: () =>
+      import('./pages/edit-reservation/edit-reservation-page').then(
+        (page) => page.EditReservationPage,
+      ),
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadComponent: () => import('./pages/admin/admin-layout').then((page) => page.AdminLayout),

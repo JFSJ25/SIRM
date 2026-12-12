@@ -1,8 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CustomerReservation, ReservationStatus } from '../../core/reservations/reservation.models';
+import { apiErrorMessage } from '../../core/api-error';
+import { CustomerReservation } from '../../core/reservations/reservation.models';
 import { ReservationsService } from '../../core/reservations/reservations.service';
+import { formatDate, formatPeople, statusLabel } from '../../shared/format';
 
 type ReservationTab = 'upcoming' | 'history';
 
@@ -10,7 +11,6 @@ type ReservationTab = 'upcoming' | 'history';
   selector: 'app-my-reservations-page',
   imports: [RouterLink],
   templateUrl: './my-reservations-page.html',
-  styleUrl: './my-reservations-page.css',
 })
 export class MyReservationsPage {
   private readonly reservationService = inject(ReservationsService);
@@ -20,14 +20,15 @@ export class MyReservationsPage {
   protected readonly loading = signal(true);
   protected readonly cancellingCode = signal('');
   private readonly reservations = signal<CustomerReservation[]>([]);
-  protected readonly visibleReservations = computed(() => {
-    const today = this.toDateInputValue(new Date());
-    return this.reservations().filter((reservation) =>
-      this.activeTab() === 'upcoming'
-        ? reservation.fecha >= today && this.isActive(reservation.estado)
-        : reservation.fecha < today || !this.isActive(reservation.estado),
-    );
-  });
+  // La base decide cuáles son próximas, con la hora del restaurante
+  protected readonly visibleReservations = computed(() =>
+    this.reservations().filter(
+      (reservation) => reservation.proxima === (this.activeTab() === 'upcoming'),
+    ),
+  );
+  protected readonly formatDate = formatDate;
+  protected readonly formatPeople = formatPeople;
+  protected readonly statusLabel = statusLabel;
 
   constructor() {
     this.loadReservations();
@@ -36,50 +37,26 @@ export class MyReservationsPage {
   protected selectTab(tab: ReservationTab): void {
     this.activeTab.set(tab);
     this.notice.set('');
+    this.error.set('');
   }
 
   protected cancel(code: string): void {
     if (this.cancellingCode()) return;
+    if (!confirm(`¿Cancelar la reserva ${code}? No se puede deshacer.`)) return;
+    this.notice.set('');
     this.error.set('');
     this.cancellingCode.set(code);
     this.reservationService.cancel(code).subscribe({
       next: () => {
         this.cancellingCode.set('');
-        this.notice.set('La reserva fue cancelada.');
+        this.notice.set(`La reserva ${code} fue cancelada.`);
         this.loadReservations();
       },
       error: (error: unknown) => {
         this.cancellingCode.set('');
-        this.error.set(this.errorMessage(error));
+        this.error.set(apiErrorMessage(error));
       },
     });
-  }
-
-  protected statusLabel(status: ReservationStatus): string {
-    const labels: Record<ReservationStatus, string> = {
-      pendiente: 'Pendiente',
-      confirmada: 'Confirmada',
-      completada: 'Completada',
-      no_asistio: 'No asistió',
-      cancelada: 'Cancelada',
-    };
-    return labels[status];
-  }
-
-  protected canCancel(reservation: CustomerReservation): boolean {
-    return (
-      this.isActive(reservation.estado) && reservation.fecha >= this.toDateInputValue(new Date())
-    );
-  }
-
-  protected formatDate(value: string): string {
-    const [year, month, day] = value.split('-').map(Number);
-    return new Intl.DateTimeFormat('es-EC', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(new Date(year, month - 1, day));
   }
 
   private loadReservations(): void {
@@ -90,27 +67,9 @@ export class MyReservationsPage {
         this.loading.set(false);
       },
       error: (error: unknown) => {
-        this.error.set(this.errorMessage(error));
+        this.error.set(apiErrorMessage(error));
         this.loading.set(false);
       },
     });
-  }
-
-  private isActive(status: ReservationStatus): boolean {
-    return status === 'pendiente' || status === 'confirmada';
-  }
-
-  private errorMessage(error: unknown): string {
-    if (error instanceof HttpErrorResponse && typeof error.error?.error?.mensaje === 'string') {
-      return error.error.error.mensaje;
-    }
-    return 'No se pudo conectar con el servidor. Intenta de nuevo.';
-  }
-
-  private toDateInputValue(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
   }
 }

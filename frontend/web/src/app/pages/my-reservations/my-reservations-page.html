@@ -1,87 +1,82 @@
-<section class="reservations-page">
-  <header class="page-heading">
-    <p class="eyebrow"><span></span> TU ESPACIO PERSONAL</p>
-    <h1>Mis reservas</h1>
-    <p>Consulta tus próximas visitas y las que ya disfrutaste.</p>
-  </header>
+<section class="container py-5">
+  <h1 class="page-title">Mis reservas</h1>
+  <p class="text-secondary">Consulta tus próximas visitas y las que ya disfrutaste.</p>
 
   @if (error()) {
-    <p class="action-notice error" role="alert">{{ error() }}</p>
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
   }
-
   @if (notice()) {
-    <p class="action-notice" role="status">{{ notice() }}</p>
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
   }
 
-  @if (loading()) {
-    <p class="action-notice" role="status">Cargando tus reservas…</p>
-  }
-
-  <div class="tabs" role="tablist" aria-label="Filtrar reservas">
-    <button
-      type="button"
-      role="tab"
-      [attr.aria-selected]="activeTab() === 'upcoming'"
-      [class.selected]="activeTab() === 'upcoming'"
-      (click)="selectTab('upcoming')"
-    >
-      Próximas
-    </button>
-    <button
-      type="button"
-      role="tab"
-      [attr.aria-selected]="activeTab() === 'history'"
-      [class.selected]="activeTab() === 'history'"
-      (click)="selectTab('history')"
-    >
-      Historial
-    </button>
-  </div>
-
-  @if (visibleReservations().length > 0) {
-    <div class="reservation-list">
-      @for (reservation of visibleReservations(); track reservation.codigo) {
-        <article class="reservation-card">
-          <div class="card-date">
-            <span>{{ reservation.fecha.slice(8, 10) }}</span>
-            <span>{{ reservation.fecha.slice(5, 7) }}/{{ reservation.fecha.slice(0, 4) }}</span>
-          </div>
-          <div class="reservation-info">
-            <div class="reservation-title">
-              <h2>{{ formatDate(reservation.fecha) }}</h2>
-              <span class="status">{{ statusLabel(reservation.estado) }}</span>
-            </div>
-            <p>
-              {{ reservation.hora }} · {{ reservation.personas }}
-              {{ reservation.personas === 1 ? 'persona' : 'personas' }} · {{ reservation.zona }} ·
-              Mesa #{{ reservation.mesa }}
-            </p>
-            <span class="code">Código {{ reservation.codigo }}</span>
-          </div>
-          @if (canCancel(reservation)) {
-            <button
-              class="cancel-button"
-              type="button"
-              [disabled]="cancellingCode() === reservation.codigo"
-              (click)="cancel(reservation.codigo)"
-            >
-              {{ cancellingCode() === reservation.codigo ? 'Cancelando…' : 'Cancelar' }}
-            </button>
-          }
-        </article>
-      }
-    </div>
-  } @else if (!loading() && !error()) {
-    <div class="empty-state">
-      <span class="material-symbol" aria-hidden="true">event_busy</span>
-      <h2>No hay reservas en esta sección</h2>
-      <p>Cuando tengas una visita, podrás verla aquí.</p>
-      <a class="button" routerLink="/reservar"
-        >Hacer una reserva <span class="material-symbol" aria-hidden="true">arrow_forward</span></a
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        type="button"
+        [class.active]="activeTab() === 'upcoming'"
+        [attr.aria-pressed]="activeTab() === 'upcoming'"
+        (click)="selectTab('upcoming')"
       >
-    </div>
+        Próximas
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        type="button"
+        [class.active]="activeTab() === 'history'"
+        [attr.aria-pressed]="activeTab() === 'history'"
+        (click)="selectTab('history')"
+      >
+        Historial
+      </button>
+    </li>
+  </ul>
+
+  @for (reservation of visibleReservations(); track reservation.codigo) {
+    <article class="reservation-card mb-3 p-3 bg-white border">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 class="page-title h5 mb-0">{{ formatDate(reservation.fecha) }}</h2>
+        <span class="badge text-bg-light border">{{ statusLabel(reservation.estado) }}</span>
+      </div>
+      <p class="my-2">
+        {{ reservation.hora }} a {{ reservation.hora_fin }} ·
+        {{ formatPeople(reservation.personas) }} · Mesa {{ reservation.mesa }},
+        {{ reservation.zona }}
+      </p>
+      <p class="small text-secondary">Código {{ reservation.codigo }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a
+          class="btn btn-sm btn-outline-primary"
+          [routerLink]="['/mis-reservas', reservation.codigo]"
+          >Ver detalle</a
+        >
+        @if (reservation.proxima) {
+          <a
+            class="btn btn-sm btn-outline-primary"
+            [routerLink]="['/mis-reservas', reservation.codigo, 'modificar']"
+            >Modificar</a
+          >
+          <button
+            class="cancel-button btn btn-sm btn-outline-danger"
+            type="button"
+            [disabled]="cancellingCode() === reservation.codigo"
+            (click)="cancel(reservation.codigo)"
+          >
+            {{ cancellingCode() === reservation.codigo ? 'Cancelando…' : 'Cancelar' }}
+          </button>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (loading()) {
+      <p role="status">Cargando tus reservas…</p>
+    } @else if (!error()) {
+      <div class="p-5 bg-white border text-center">
+        <p>No hay reservas en esta sección.</p>
+        <a class="btn btn-primary" routerLink="/reservar">Hacer una reserva</a>
+      </div>
+    }
   }
-  <p class="cancel-note">
-    Puedes cancelar una reserva hasta el límite configurado por el restaurante.
-  </p>
 </section>
