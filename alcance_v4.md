@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.7 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.8 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -205,12 +205,12 @@ SIRM/
 
 | ID | Requisito | Prior. | Plataforma |
 |---|---|---|---|
-| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. | M | Web y Móvil |
+| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. La contraseña es fuerte: de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo. | M | Web y Móvil |
 | RF-02 | El sistema rechaza un correo ya registrado (sin distinguir mayúsculas). | M | Web y Móvil |
 | RF-03 | El usuario inicia y cierra sesión. | M | Web y Móvil |
 | RF-04 | El acceso a pantallas y operaciones se restringe por rol; la API móvil solo acepta clientes. | M | Web y Móvil |
 | RF-05 | El cliente ve y edita su perfil (nombre y teléfono). | S | Web y Móvil |
-| RF-06 | El cliente cambia su contraseña estando autenticado. | C | Web y Móvil |
+| RF-06 | El cliente cambia su contraseña estando autenticado. La nueva cumple la misma regla que en RF-01. | C | Web y Móvil |
 | RF-07 | El cliente elimina su cuenta: debe cancelar antes sus reservas futuras; sus datos se anonimizan y el historial se conserva sin identificarlo. | C | Web y Móvil |
 
 ### 6.2 M2. Consulta de disponibilidad
@@ -425,7 +425,7 @@ La calidad se define con el modelo de ISO/IEC 9126-1: 6 características y sus 2
 | RNF-03 | Funcionalidad | Exactitud | Validación en el cliente (formularios) y en el servidor (API y BD). | Pruebas de API con datos inválidos (400) | M |
 | RNF-07 | Funcionalidad | Exactitud | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | CP-03, CP-13 | M |
 | RNF-26 | Funcionalidad | Interoperabilidad | Las apps solo se comunican con su API por HTTP/JSON según el contrato de la sección 11; fechas en formato ISO 8601 (`AAAA-MM-DD`, `HH:MM`). | `test/api-web.http` y pruebas de API | M |
-| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). | CA-11: consulta a `usuarios` | M |
+| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). Las nuevas son fuertes (RF-01); la web y la API validan la misma regla, también al crear o editar al personal (RF-51). Las pantallas permiten ver u ocultar lo escrito. | CA-11: consulta a `usuarios`; pruebas de API con contraseñas débiles (400) | M |
 | RNF-02 | Funcionalidad | Seguridad | Solo consultas parametrizadas (`$1, $2…`); nunca concatenar SQL. | Revisión de `repositories/` | M |
 | RNF-04 | Funcionalidad | Seguridad | Cada endpoint verifica rol y propiedad del recurso; ocultar botones no basta. | CP-15, CP-16, CP-17 | M |
 | RNF-05 | Funcionalidad | Seguridad | Los tokens JWT expiran (8 h en web, 7 días en móvil). | Prueba con token vencido (401) | S |
@@ -806,3 +806,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.5 | 12-dic-2026 | Correos simulados en archivos `.html`; sin SMTP, `nodemailer` ni cuentas externas (OE-05, 5, 6.4, NA-02, RNF-09, 13, CA-09, CP-23, F5, R-07). Trabajo por bloques de fases (15.1) | *(equipo)* |
 | 4.6 | 12-dic-2026 | F5: reintentos de correos configurables (3, 6.4), recordatorio nuevo al cambiar la fecha u hora y página `/recordatorio` (RF-29, 6.4, 10.3, 11.1). Cierre de la web: carpeta `docs/` con la revisión y el guion de pruebas (5) | *(equipo)* |
 | 4.7 | 13-dic-2026 | Sección 9 completa según ISO/IEC 9126: las 27 subcaracterísticas con requisito y verificación (RNF-25 a RNF-36), calidad en uso (RNF-37 a RNF-40) y matriz de trazabilidad (9.3); F8 y E-10 | *(equipo)* |
+| 4.8 | 13-dic-2026 | Contraseña fuerte (8 a 72 caracteres con mayúscula, minúscula, número y símbolo) al registrarse, cambiarla y asignarla al personal (RF-01, RF-06, RF-51, RNF-01); botón para ver u ocultar la contraseña en la web | *(equipo)* |
