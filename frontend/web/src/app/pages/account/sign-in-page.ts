@@ -3,12 +3,13 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import type { UserRole } from '../../core/auth/auth.models';
+import { PasswordInput } from '../../shared/password-input/password-input';
 import { TableMark } from '../../shared/table-mark/table-mark';
 import { ReservationSearchService } from '../reservations/reservation-search.service';
 
 @Component({
   selector: 'app-sign-in-page',
-  imports: [RouterLink, TableMark],
+  imports: [RouterLink, PasswordInput, TableMark],
   templateUrl: './sign-in-page.html',
   styleUrl: './account-page.css',
 })

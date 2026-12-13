@@ -2,13 +2,15 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { PasswordInput } from '../../shared/password-input/password-input';
+import { isStrongPassword, weakPasswordMessage } from '../../shared/password-rules';
 import { TableMark } from '../../shared/table-mark/table-mark';
 import { ReservationSearchService } from '../reservations/reservation-search.service';
 import { getPostLoginUrl } from './sign-in-page';
 
 @Component({
   selector: 'app-sign-up-page',
-  imports: [RouterLink, TableMark],
+  imports: [RouterLink, PasswordInput, TableMark],
   templateUrl: './sign-up-page.html',
   styleUrl: './account-page.css',
 })
@@ -28,6 +30,10 @@ export class SignUpPage {
     const password = String(data.get('contrasena') ?? '');
     const confirmation = String(data.get('confirmacion') ?? '');
 
+    if (!isStrongPassword(password)) {
+      this.error.set(weakPasswordMessage);
+      return;
+    }
     if (password !== confirmation) {
       this.error.set('Las contraseñas no coinciden.');
       return;

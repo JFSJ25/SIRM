@@ -42,28 +42,16 @@
       </div>
       <div class="mb-3">
         <label class="form-label" for="contrasena">Contraseña</label>
-        <input
-          class="form-control"
-          id="contrasena"
+        <app-password-input
+          inputId="contrasena"
           name="contrasena"
-          type="password"
           autocomplete="new-password"
-          minlength="8"
-          required
+          [showRules]="true"
         />
-        <div class="form-text">Al menos 8 caracteres.</div>
       </div>
       <div class="mb-3">
         <label class="form-label" for="confirmacion">Repite tu contraseña</label>
-        <input
-          class="form-control"
-          id="confirmacion"
-          name="confirmacion"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        />
+        <app-password-input inputId="confirmacion" name="confirmacion" autocomplete="new-password" />
       </div>
       @if (error()) {
         <p class="alert alert-danger" role="alert">{{ error() }}</p>

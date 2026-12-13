@@ -26,14 +26,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label" for="contrasena">Contraseña</label>
-        <input
-          class="form-control"
-          id="contrasena"
-          name="contrasena"
-          type="password"
-          autocomplete="current-password"
-          required
-        />
+        <app-password-input inputId="contrasena" name="contrasena" />
       </div>
       @if (error()) {
         <p class="alert alert-danger" role="alert">{{ error() }}</p>

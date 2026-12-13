@@ -60,38 +60,23 @@
           <h2 class="section-title">Cambiar contraseña</h2>
           <div class="mb-3">
             <label class="form-label" for="actual">Contraseña actual</label>
-            <input
-              class="form-control"
-              id="actual"
-              name="actual"
-              type="password"
-              autocomplete="current-password"
-              required
-            />
+            <app-password-input inputId="actual" name="actual" />
           </div>
           <div class="mb-3">
             <label class="form-label" for="nueva">Contraseña nueva</label>
-            <input
-              class="form-control"
-              id="nueva"
+            <app-password-input
+              inputId="nueva"
               name="nueva"
-              type="password"
               autocomplete="new-password"
-              minlength="8"
-              required
+              [showRules]="true"
             />
-            <div class="form-text">Al menos 8 caracteres.</div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="confirmacion">Repite la contraseña nueva</label>
-            <input
-              class="form-control"
-              id="confirmacion"
+            <app-password-input
+              inputId="confirmacion"
               name="confirmacion"
-              type="password"
               autocomplete="new-password"
-              minlength="8"
-              required
             />
           </div>
           <button class="btn btn-primary" type="submit" [disabled]="saving()">

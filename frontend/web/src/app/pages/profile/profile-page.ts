@@ -4,11 +4,13 @@ import { apiErrorMessage } from '../../core/api-error';
 import { AuthUser } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { PasswordInput } from '../../shared/password-input/password-input';
+import { isStrongPassword, weakPasswordMessage } from '../../shared/password-rules';
 
 // Datos de la cuenta, contraseña y eliminar cuenta (RF-05 a RF-07)
 @Component({
   selector: 'app-profile-page',
-  imports: [ConfirmDialog],
+  imports: [ConfirmDialog, PasswordInput],
   templateUrl: './profile-page.html',
 })
 export class ProfilePage {
@@ -50,6 +52,10 @@ export class ProfilePage {
     const form = event.target as HTMLFormElement;
     const data = new FormData(form);
     const next = String(data.get('nueva') ?? '');
+    if (!isStrongPassword(next)) {
+      this.showError(weakPasswordMessage);
+      return;
+    }
     if (next !== String(data.get('confirmacion') ?? '')) {
       this.showError('Las contraseñas no coinciden.');
       return;
