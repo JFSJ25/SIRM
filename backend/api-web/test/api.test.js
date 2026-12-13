@@ -1,6 +1,7 @@
 // Reglas de negocio: backend/schemas/pruebas. Aquí se prueban token, rol, propiedad y códigos HTTP.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import jwt from 'jsonwebtoken'
 import { base, CONTRASENA, JUEVES, LUNES, pedir, registrar, reservar, VIERNES } from './apoyo.js'
 
 test('La API se conecta con sirm_app', async () => {
@@ -192,6 +193,14 @@ test('CP-15: rutas de otro rol y peticiones sin sesión válida', async () => {
     assert.equal((await pedir('GET', ruta, { token })).estado, 403, ruta)
   }
   assert.equal((await pedir('GET', `/api/disponibilidad?fecha=${JUEVES}&personas=2`, { token })).estado, 200)
+})
+
+test('RNF-05: un token de sesión vencido responde 401', async () => {
+  const { usuario } = await registrar()
+  // Firmado con la clave de la API, pero con el vencimiento hace un minuto
+  const vencido = jwt.sign({ id: usuario.id, exp: Math.floor(Date.now() / 1000) - 60 }, process.env.JWT_SECRETO)
+  const respuesta = await pedir('GET', '/api/auth/yo', { token: vencido })
+  assert.deepEqual([respuesta.estado, respuesta.mensaje], [401, 'Inicia sesión para continuar'])
 })
 
 test('Un cuerpo que no es JSON responde 400', async () => {
