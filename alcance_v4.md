@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.6 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.7 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -167,7 +167,7 @@ SIRM/
 ├── CLAUDE.md                     Guía para Claude Code
 ├── alcance_v4.md                 Este documento (único contexto, junto a CLAUDE.md)
 ├── README.md                     Instalación y ejecución de todo
-├── docs/                         Revisión de la web y guion de pruebas con personas
+├── docs/                         Revisión de la web, guion de pruebas con personas y trazabilidad ISO/IEC 9126
 ├── frontend/
 │   ├── web/                      Angular + Bootstrap (frontend recuperado); 3 roles
 │   └── mobile/                   Ionic + Angular + Capacitor (Android); solo cliente
@@ -413,32 +413,69 @@ Personal ─► Pendiente ─────┘        └──► Cancelada
 
 ## 9. Requisitos no funcionales (ISO/IEC 9126)
 
-| ID | Característica | Requisito | Prior. |
+La calidad se define con el modelo de ISO/IEC 9126-1: 6 características y sus 27 subcaracterísticas. Cada subcaracterística tiene **al menos un requisito** y **una forma simple de verificarlo**. Es un proyecto académico: se usan pruebas que ya existen, revisiones con lista de chequeo y una prueba corta con usuarios, sin herramientas especiales.
+
+> La ISO/IEC 9126 fue reemplazada por la ISO/IEC 25010 (2011). Se usa la 9126 porque la pide la materia; sus características tienen equivalente directo en la 25010.
+
+### 9.1 Calidad interna y externa (ISO/IEC 9126-1)
+
+| ID | Característica | Subcaracterística | Requisito | Verificación | Prior. |
+|---|---|---|---|---|---|
+| RNF-25 | Funcionalidad | Idoneidad | Todos los RF de prioridad M están implementados y cada uno tiene al menos una prueba o un paso del guion de demo que lo verifica. | Matriz RF → prueba en `docs/trazabilidad_iso9126.md` | M |
+| RNF-03 | Funcionalidad | Exactitud | Validación en el cliente (formularios) y en el servidor (API y BD). | Pruebas de API con datos inválidos (400) | M |
+| RNF-07 | Funcionalidad | Exactitud | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | CP-03, CP-13 | M |
+| RNF-26 | Funcionalidad | Interoperabilidad | Las apps solo se comunican con su API por HTTP/JSON según el contrato de la sección 11; fechas en formato ISO 8601 (`AAAA-MM-DD`, `HH:MM`). | `test/api-web.http` y pruebas de API | M |
+| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). | CA-11: consulta a `usuarios` | M |
+| RNF-02 | Funcionalidad | Seguridad | Solo consultas parametrizadas (`$1, $2…`); nunca concatenar SQL. | Revisión de `repositories/` | M |
+| RNF-04 | Funcionalidad | Seguridad | Cada endpoint verifica rol y propiedad del recurso; ocultar botones no basta. | CP-15, CP-16, CP-17 | M |
+| RNF-05 | Funcionalidad | Seguridad | Los tokens JWT expiran (8 h en web, 7 días en móvil). | Prueba con token vencido (401) | S |
+| RNF-06 | Funcionalidad | Seguridad | Cada rol ve solo lo que le corresponde. Las respuestas 500 no exponen detalles internos. | Prueba de error 500 genérico; revisión de respuestas | M |
+| RNF-27 | Funcionalidad | Cumplimiento | Datos personales según los principios de la LOPDP: solo los necesarios, acceso por rol, anonimización al eliminar la cuenta (RF-07), sin datos reales. | Lista de chequeo en la matriz | M |
+| RNF-08 | Fiabilidad | Madurez | Crear y modificar reservas es atómico (una rutina = una transacción) y la BD tiene la restricción de exclusión. Todas las pruebas automáticas pasan. | `npm test` en `schemas`, `api-web` y `api-mobile` | M |
+| RNF-09 | Fiabilidad | Tolerancia a fallos | Un fallo al generar el correo simulado no cancela ni bloquea la reserva. Si la base no responde, la API devuelve un mensaje claro y no se cae. | CP-23; prueba con la base detenida | S |
+| RNF-10 | Fiabilidad | Recuperabilidad | Respaldo de la base y procedimiento de restauración documentado y probado una vez. | Registro de la prueba de restauración | M |
+| RNF-28 | Fiabilidad | Cumplimiento | La integridad de los datos la garantiza la base (PK, FK, `CHECK`, exclusión), no solo la API. | Revisión de `schema.sql` | M |
+| RNF-12 | Usabilidad | Comprensibilidad | Un cliente reserva sin ayuda en menos de 2 min. | Prueba con ≥ 5 usuarios | S |
+| RNF-15 | Usabilidad | Comprensibilidad | Mensajes de error claros y en español (los de la BD también). | Revisión de mensajes en las pruebas | M |
+| RNF-13 | Usabilidad | Facilidad de aprendizaje | El personal aprende el panel en menos de 30 min. | Prueba con ≥ 3 personas | S |
+| RNF-11 | Usabilidad | Operabilidad | Una reserva se completa en máximo 4 pasos desde el inicio de sesión. | Conteo de pasos en web y móvil | M |
+| RNF-14 | Usabilidad | Operabilidad | Web responsiva; panel del personal usable en tablet. | Revisión en vista de tablet y celular | M |
+| RNF-29 | Usabilidad | Atractividad | Diseño consistente: misma paleta, letra y componentes en toda la web (`styles.css`) y estilo Ionic coherente en la app. Satisfacción media ≥ 4 de 5. | Encuesta de la prueba con usuarios | S |
+| RNF-30 | Usabilidad | Cumplimiento | Buenas prácticas básicas de accesibilidad: etiquetas en los campos, contraste legible, uso con teclado. Lighthouse (Accesibilidad) ≥ 80 en las páginas principales. | Lighthouse de Chrome | S |
+| RNF-16 | Eficiencia | Comportamiento temporal | Disponibilidad en ≤ 2 s (95 %) con 10 usuarios concurrentes y ~100 reservas. | CP-27 | S |
+| RNF-31 | Eficiencia | Utilización de recursos | Cada API usa un pool de máximo 10 conexiones y menos de 200 MB de memoria durante la prueba de CP-27. | Medición durante CP-27 | S |
+| RNF-32 | Eficiencia | Cumplimiento | Las búsquedas frecuentes (reservas por fecha y estado, por cliente) usan los índices definidos. | `EXPLAIN` de esas consultas, una vez | C |
+| RNF-18 | Mantenibilidad | Analizabilidad | Arquitectura por capas en cada API; reglas de negocio solo en la BD (no se duplican). | Revisión de la estructura | M |
+| RNF-17 | Mantenibilidad | Cambiabilidad | Parámetros configurables sin tocar el código. | CA-08: cambiar un parámetro y ver el efecto | M |
+| RNF-24 | Mantenibilidad | Cambiabilidad | Control de versiones con Git; un commit por tarea; todo cambio de base por migración. | Historial de Git y `migraciones/` | M |
+| RNF-33 | Mantenibilidad | Estabilidad | Un cambio no rompe lo anterior: todas las pruebas automáticas se corren antes de cerrar cada bloque. | Resultado de las pruebas al cierre | M |
+| RNF-19 | Mantenibilidad | Facilidad de prueba | Pruebas automáticas de las reglas de negocio (rutinas SQL) y de las APIs. | `npm test` | M |
+| RNF-20 | Mantenibilidad | Facilidad de prueba | Integración continua (GitHub Actions) que ejecuta las pruebas en cada push. | Ejecución en GitHub | S |
+| RNF-34 | Mantenibilidad | Cumplimiento | El código sigue las convenciones de la sección 13 y de `CLAUDE.md` (capas, nombres, respuestas). | Lista de chequeo en la matriz | M |
+| RNF-21 | Portabilidad | Adaptabilidad | Web en Chrome, Firefox y Edge recientes; app en Android 10 o superior. | Prueba en cada navegador y en el emulador | S |
+| RNF-22 | Portabilidad | Instalabilidad | README con instalación y ejecución de cada parte, y `.env.example` por API. La base se crea desde cero con `schema.sql`. | Instalación desde cero siguiendo el README | M |
+| RNF-23 | Portabilidad | Coexistencia | La web y la app funcionan a la vez sobre la misma base y dan el mismo resultado. | CA-12, CP-13 | M |
+| RNF-35 | Portabilidad | Reemplazabilidad | Para el cliente, la app móvil puede reemplazar a la web (y al revés): mismas funciones, misma cuenta y mismos datos. | Reserva creada en una y gestionada en la otra | M |
+| RNF-36 | Portabilidad | Cumplimiento | Solo tecnologías estándar y gratuitas: HTTP/JSON, PostgreSQL 14+, Node.js LTS; el README indica las versiones. | Revisión del README | M |
+
+### 9.2 Calidad en uso (ISO/IEC 9126-4)
+
+Se mide con **una sola prueba con usuarios** (guion en `docs/`): al menos 5 clientes y 3 personas en el rol de personal.
+
+| ID | Característica | Métrica | Meta |
 |---|---|---|---|
-| RNF-01 | Funcionalidad (seguridad) | Contraseñas con bcrypt (hash con sal). | M |
-| RNF-02 | Funcionalidad (seguridad) | Solo consultas parametrizadas (`$1, $2…`); nunca concatenar SQL. | M |
-| RNF-03 | Funcionalidad (exactitud) | Validación en el cliente (formularios) y en el servidor (API y BD). | M |
-| RNF-04 | Funcionalidad (seguridad) | Cada endpoint verifica rol y propiedad del recurso; ocultar botones no basta. | M |
-| RNF-05 | Funcionalidad (seguridad) | Los tokens JWT expiran (p. ej., 8 h en web, 7 días en móvil). | S |
-| RNF-06 | Funcionalidad (seguridad) | Datos personales mínimos; cada rol ve solo lo que le corresponde. Las respuestas de error 500 no exponen detalles internos. | M |
-| RNF-07 | Funcionalidad (exactitud) | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | M |
-| RNF-08 | Fiabilidad (madurez) | Crear y modificar reservas es atómico (una rutina = una transacción) y la BD tiene la restricción de exclusión. | M |
-| RNF-09 | Fiabilidad (tolerancia a fallos) | Un fallo al generar el correo simulado no cancela ni bloquea la reserva. | S |
-| RNF-10 | Fiabilidad (recuperabilidad) | Respaldo con `pg_dump` y procedimiento de restauración documentado y probado una vez. | M |
-| RNF-11 | Usabilidad | Una reserva se completa en máximo 4 pasos desde el inicio de sesión. | M |
-| RNF-12 | Usabilidad | Un cliente reserva en menos de 2 min (prueba con ≥ 5 usuarios). | S |
-| RNF-13 | Usabilidad | El personal aprende el panel en menos de 30 min (prueba con ≥ 3 personas). | S |
-| RNF-14 | Usabilidad | Web responsiva; panel del personal usable en tablet. | M |
-| RNF-15 | Usabilidad | Mensajes de error claros y en español (los de la BD también). | M |
-| RNF-16 | Eficiencia | Disponibilidad en ≤ 2 s (95 %) con 10 usuarios concurrentes y ~100 reservas. | S |
-| RNF-17 | Mantenibilidad | Parámetros configurables sin tocar el código. | M |
-| RNF-18 | Mantenibilidad | Arquitectura por capas en cada API; reglas de negocio solo en la BD (no se duplican). | M |
-| RNF-19 | Mantenibilidad | Pruebas automáticas de las reglas de negocio (rutinas SQL). | M |
-| RNF-20 | Mantenibilidad | Integración continua (GitHub Actions) que ejecuta las pruebas en cada push. | S |
-| RNF-21 | Portabilidad | Web en Chrome, Firefox y Edge recientes; app en Android 10 o superior. | S |
-| RNF-22 | Portabilidad | README con instalación y ejecución de cada parte, y `.env.example` por API. | M |
-| RNF-23 | Portabilidad (coexistencia) | La misma operación da el mismo resultado desde la web y desde la app. | M |
-| RNF-24 | Mantenibilidad | Control de versiones con Git; un commit por tarea terminada. | M |
+| RNF-37 | Efectividad | Tareas completadas sin ayuda | ≥ 90 % |
+| RNF-38 | Productividad | Tiempo por tarea | RNF-12 y RNF-13 |
+| RNF-39 | Seguridad (de uso) | Errores que dejan datos inválidos (reservas dobles, perdidas o en estado incorrecto) | 0 |
+| RNF-40 | Satisfacción | Encuesta corta de 1 a 5 al final | Media ≥ 4 |
+
+### 9.3 Trazabilidad
+
+`docs/trazabilidad_iso9126.md` relaciona cada fila de 9.1 y 9.2 con su evidencia. Columnas: característica, subcaracterística, RNF, dónde se implementa (archivo o rutina), evidencia (prueba, captura o registro) y estado (**Cumple**, **Parcial** o **Pendiente**). Incluye también la matriz RF → prueba de RNF-25.
+
+- No se marca **Cumple** sin evidencia concreta.
+- Lo que requiere personas (pruebas con usuarios, encuesta) queda **Pendiente** hasta que el equipo registre los resultados.
+- La matriz se actualiza al cerrar cada bloque.
 
 ---
 
@@ -704,7 +741,7 @@ Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backe
 | **F5. Correos simulados y recordatorios** | Tarea programada en `api-web` (`node-cron`) que procesa `notificaciones` pendientes y escribe los correos simulados en `correos-simulados/`, reintentos, recordatorios y enlace de respuesta. Sin SMTP ni cuentas externas | CA-09, CP-23, CP-24 | 3 |
 | **F6. `api-mobile`** | En `backend/api-mobile/`: misma estructura de capas que `api-web` (sin copiar código compartido), solo endpoints de la sección 11.2, rechazo de roles no cliente; sin migraciones propias | CP-13, CP-17 | 3 |
 | **F7. App móvil** | En `frontend/mobile/`, Ionic + Angular + Capacitor: ingreso, registro, disponibilidad, reservar, mis reservas, modificar, cancelar, notificaciones, perfil; APK de prueba | CA-01 y CA-12 en Android | 3 |
-| **F8. Cierre** | GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, ensayo de la demo | CA-01 a CA-13 | 4 |
+| **F8. Cierre** | GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, mediciones de 9.1 (CP-27, memoria, Lighthouse), ensayo de la demo | CA-01 a CA-13; matriz de 9.3 sin filas **Pendiente** salvo las que dependen de la prueba con usuarios | 4 |
 
 ### 15.3 Estrategia si falta tiempo
 Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo lo **M**) es: base de datos con reglas y pruebas, `api-web` y web para los tres roles, `api-mobile` y app con el flujo del cliente.
@@ -750,7 +787,7 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | E-07 | Modelo de datos (ER y diccionario) | `.pdf` / imagen |
 | E-08 | Arquitectura y wireframes web y móvil | Imagen / Figma |
 | E-09 | Código: `backend/schemas/`, `backend/api-web/`, `backend/api-mobile/`, `frontend/web/`, `frontend/mobile/` | Repositorio Git |
-| E-10 | Plan de pruebas y resultados por característica ISO/IEC 9126 | `.md` / `.xlsx` |
+| E-10 | Plan de pruebas, resultados y matriz de trazabilidad ISO/IEC 9126 (`docs/trazabilidad_iso9126.md`) | `.md` / `.xlsx` |
 | E-11 | Manual de instalación y de usuario | `.md` / `.pdf` |
 | E-12 | Demo final (web y móvil) | Presentación / video |
 
@@ -768,3 +805,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.4 | 12-dic-2026 | F4: reportes y auditoría pasan de F8 a F4; `/api/personal/cuadricula` (RF-41); advertencia con `confirmar` (RF-45), también al cerrar una fecha; contraseña opcional al editar al personal (RF-51); rango permitido de cada parámetro (RF-48); rutinas nuevas (10.3) | *(equipo)* |
 | 4.5 | 12-dic-2026 | Correos simulados en archivos `.html`; sin SMTP, `nodemailer` ni cuentas externas (OE-05, 5, 6.4, NA-02, RNF-09, 13, CA-09, CP-23, F5, R-07). Trabajo por bloques de fases (15.1) | *(equipo)* |
 | 4.6 | 12-dic-2026 | F5: reintentos de correos configurables (3, 6.4), recordatorio nuevo al cambiar la fecha u hora y página `/recordatorio` (RF-29, 6.4, 10.3, 11.1). Cierre de la web: carpeta `docs/` con la revisión y el guion de pruebas (5) | *(equipo)* |
+| 4.7 | 13-dic-2026 | Sección 9 completa según ISO/IEC 9126: las 27 subcaracterísticas con requisito y verificación (RNF-25 a RNF-36), calidad en uso (RNF-37 a RNF-40) y matriz de trazabilidad (9.3); F8 y E-10 | *(equipo)* |

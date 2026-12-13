@@ -17,7 +17,7 @@ Proyecto académico: no va a producción y el equipo debe poder explicar cada pa
 ```
 SIRM/
 ├── CLAUDE.md, alcance_v4.md, README.md
-├── docs/             Revisión de la web y guion de pruebas con personas
+├── docs/             Revisión de la web, guion de pruebas con personas y trazabilidad ISO/IEC 9126
 ├── frontend/
 │   ├── web/          Angular + Bootstrap (recuperado). Cliente, personal y administrador
 │   └── mobile/       Ionic + Angular + Capacitor (Android). Solo cliente
@@ -112,6 +112,12 @@ Reglas que mejoran el estilo base:
 - Rutas en español según la sección 11 del alcance.
 - Scripts: `dev` (`node --watch src/app.js`), `start`, `test` (`node --test`).
 - `.env.example` sin valores en cada API. **Nunca** leas, muestres ni subas archivos `.env`.
+
+## Calidad (ISO/IEC 9126)
+- La sección 9 del alcance define un requisito y una verificación por subcaracterística. `docs/trazabilidad_iso9126.md` registra la evidencia de cada uno.
+- Al cerrar cada bloque, actualiza la matriz con lo que el bloque implementó o probó. Nunca marques **Cumple** sin evidencia concreta (prueba, archivo, captura o registro); si falta, es **Parcial** o **Pendiente**.
+- Lo que depende de personas (pruebas con usuarios, encuesta) lo deja preparado y en **Pendiente**; no inventes resultados.
+- Cumplir la norma no justifica agregar complejidad: elige la verificación más simple que indica la sección 9.
 
 ## Forma de trabajo
 1. Se trabaja por **bloques** (varias fases juntas). Presenta un plan breve **solo al inicio del bloque**; una vez aprobado, ejecútalo completo sin pedir confirmación entre tareas.
