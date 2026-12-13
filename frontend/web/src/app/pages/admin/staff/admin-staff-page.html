@@ -41,15 +41,12 @@
         <label class="form-label" for="contrasena">{{
           editing() === 'new' ? 'Contraseña' : 'Contraseña nueva (opcional)'
         }}</label>
-        <input
-          class="form-control"
-          id="contrasena"
+        <app-password-input
+          inputId="contrasena"
           name="contrasena"
-          type="password"
-          minlength="8"
-          maxlength="72"
           autocomplete="new-password"
           [required]="editing() === 'new'"
+          [showRules]="true"
         />
       </div>
       <div class="col-12 d-flex gap-2">

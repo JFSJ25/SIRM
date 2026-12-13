@@ -3,10 +3,13 @@ import { type Observable } from 'rxjs';
 import { StaffAccount } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
 import { apiErrorMessage } from '../../../core/api-error';
+import { PasswordInput } from '../../../shared/password-input/password-input';
+import { isStrongPassword, weakPasswordMessage } from '../../../shared/password-rules';
 
 // Cuentas del personal de sala (RF-51)
 @Component({
   selector: 'app-admin-staff-page',
+  imports: [PasswordInput],
   templateUrl: './admin-staff-page.html',
 })
 export class AdminStaffPage {
@@ -38,6 +41,12 @@ export class AdminStaffPage {
     event.preventDefault();
     const data = new FormData(event.target as HTMLFormElement);
     const password = String(data.get('contrasena'));
+    // Al editar puede quedar vacía: conserva la contraseña anterior
+    if (password && !isStrongPassword(password)) {
+      this.notice.set('');
+      this.error.set(weakPasswordMessage);
+      return;
+    }
     const request = {
       nombre: String(data.get('nombre')),
       correo: String(data.get('correo')),

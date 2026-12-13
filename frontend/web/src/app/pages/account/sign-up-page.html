@@ -51,7 +51,11 @@
       </div>
       <div class="mb-3">
         <label class="form-label" for="confirmacion">Repite tu contraseña</label>
-        <app-password-input inputId="confirmacion" name="confirmacion" autocomplete="new-password" />
+        <app-password-input
+          inputId="confirmacion"
+          name="confirmacion"
+          autocomplete="new-password"
+        />
       </div>
       @if (error()) {
         <p class="alert alert-danger" role="alert">{{ error() }}</p>
