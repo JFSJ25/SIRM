@@ -42,6 +42,20 @@ test('CP-26: correo repetido con otras mayúsculas, y datos con mal formato', as
   }
 })
 
+test('RNF-03: la contraseña debe ser fuerte al registrarse y al cambiarla', async () => {
+  const datos = { nombre: 'Ana', correo: 'fuerte@sirm.test', telefono: '0991234567' }
+  // Falta, en orden: símbolo, mayúscula, minúscula, número; la última es muy corta
+  const debiles = ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']
+  for (const contrasena of debiles) {
+    const respuesta = await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
+    assert.deepEqual([respuesta.estado, respuesta.mensaje], [400, 'La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo'])
+  }
+  const { token } = await registrar()
+  const cambio = await pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: CONTRASENA, contrasena_nueva: 'clave2026*' } })
+  assert.equal(cambio.estado, 400)
+  assert.equal((await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena: 'Ñandú 2026!' } })).estado, 201)
+})
+
 test('Perfil y contraseña (RF-05, RF-06)', async () => {
   const { token, usuario } = await registrar()
   const editado = await pedir('PUT', '/api/perfil', { token, cuerpo: { nombre: 'Ana Pérez', telefono: '+593 99 123 4567' } })

@@ -1,6 +1,6 @@
 import { ingresarService, registrarClienteService } from '../services/auth.service.js'
 import { responderError } from '../utils/errores.js'
-import { esContrasena, esCorreo, esTelefono, esTexto } from '../utils/validaciones.js'
+import { MENSAJE_CONTRASENA, esContrasena, esCorreo, esTelefono, esTexto } from '../utils/validaciones.js'
 
 export const registrarCliente = async (req, res) => {
   try {
@@ -15,7 +15,7 @@ export const registrarCliente = async (req, res) => {
       return res.status(400).json({ mensaje: 'Escribe un teléfono válido' })
     }
     if (!esContrasena(contrasena)) {
-      return res.status(400).json({ mensaje: 'La contraseña debe tener entre 8 y 72 caracteres' })
+      return res.status(400).json({ mensaje: MENSAJE_CONTRASENA })
     }
     const sesion = await registrarClienteService({ nombre, correo, telefono, contrasena })
     res.status(201).json({ mensaje: 'Cuenta creada correctamente', ...sesion })

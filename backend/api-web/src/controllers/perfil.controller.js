@@ -1,6 +1,6 @@
 import { cambiarContrasenaService, editarPerfilService, eliminarCuentaService } from '../services/perfil.service.js'
 import { responderError } from '../utils/errores.js'
-import { esContrasena, esTelefono, esTexto } from '../utils/validaciones.js'
+import { MENSAJE_CONTRASENA, esContrasena, esTelefono, esTexto } from '../utils/validaciones.js'
 
 // autenticar ya cargó el usuario
 export const verPerfil = async (req, res) => {
@@ -30,7 +30,7 @@ export const cambiarContrasena = async (req, res) => {
       return res.status(400).json({ mensaje: 'Escribe tu contraseña actual' })
     }
     if (!esContrasena(nueva)) {
-      return res.status(400).json({ mensaje: 'La contraseña nueva debe tener entre 8 y 72 caracteres' })
+      return res.status(400).json({ mensaje: MENSAJE_CONTRASENA })
     }
     const cambiada = await cambiarContrasenaService(req.usuario.id, actual, nueva)
     if (!cambiada) {

@@ -2,9 +2,7 @@ import {
   cambiarEstadoCuentaService, crearPersonalService, editarPersonalService, obtenerPersonalService
 } from '../services/cuentas.service.js'
 import { responderError } from '../utils/errores.js'
-import { esContrasena, esCorreo, esTexto } from '../utils/validaciones.js'
-
-const MENSAJE_CONTRASENA = 'La contraseña debe tener entre 8 y 72 caracteres'
+import { MENSAJE_CONTRASENA, esContrasena, esCorreo, esTexto } from '../utils/validaciones.js'
 
 export const listarPersonal = async (req, res) => {
   try {
