@@ -11,7 +11,7 @@
 @if (editing()) {
   <form class="staff-form surface mb-4" (submit)="submit($event)">
     <h2 class="section-title">{{ editing() === 'new' ? 'Nueva cuenta' : 'Editar cuenta' }}</h2>
-    <div class="row g-3 align-items-end">
+    <div class="row g-3 align-items-start">
       <div class="col-md-4">
         <label class="form-label" for="nombre">Nombre</label>
         <input

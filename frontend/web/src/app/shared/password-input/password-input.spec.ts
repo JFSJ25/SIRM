@@ -50,13 +50,19 @@ describe('PasswordInput', () => {
     field.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
+    // Sin el ícono: solo el texto del requisito y su estado para el lector de pantalla
     const met = [...element.querySelectorAll('.rules li.met')].map((rule) =>
-      rule.textContent?.replace(/\s+/g, ' ').trim(),
+      [...rule.childNodes]
+        .filter((node) => !(node as Element).classList?.contains('material-symbol'))
+        .map((node) => node.textContent)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
     );
     expect(met).toEqual([
-      '✓ De 8 a 72 caracteres (cumplido)',
-      '✓ Una letra minúscula (cumplido)',
-      '✓ Un número (cumplido)',
+      'De 8 a 72 caracteres (cumplido)',
+      'Una letra minúscula (cumplido)',
+      'Un número (cumplido)',
     ]);
     expect(field.getAttribute('aria-describedby')).toBe('contrasena-reglas');
   });
