@@ -10,7 +10,8 @@ export const pool = new Pool({
   host: process.env.DB_HOST,
   database: process.env.DB_DATABASE,
   password: process.env.DB_PASSWORD,
-  port: Number(process.env.DB_PORT)
+  port: Number(process.env.DB_PORT),
+  max: 10 // RNF-31: máximo 10 conexiones (es el valor por defecto de pg; aquí queda a la vista)
 })
 
 // Si PostgreSQL se reinicia, pg avisa aquí. Sin esto la API se cerraría; así reconecta en la siguiente consulta.
