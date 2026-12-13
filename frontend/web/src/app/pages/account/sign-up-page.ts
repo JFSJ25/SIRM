@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { TableMark } from '../../shared/table-mark/table-mark';
+import { ReservationSearchService } from '../reservations/reservation-search.service';
 import { getPostLoginUrl } from './sign-in-page';
 
 @Component({
@@ -15,6 +16,7 @@ export class SignUpPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly search = inject(ReservationSearchService);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
 
@@ -43,8 +45,10 @@ export class SignUpPage {
       .subscribe({
         next: (session) => {
           this.loading.set(false);
-          // Si venía de reservar, continúa donde estaba
-          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
+          // Si venía de reservar o ya eligió mesa en el inicio, continúa en Reservar
+          const returnUrl =
+            this.route.snapshot.queryParamMap.get('returnUrl') ??
+            (this.search.criteria() ? '/reservar' : '/');
           void this.router.navigateByUrl(getPostLoginUrl(session.usuario.rol, returnUrl));
         },
         error: (error: unknown) => {

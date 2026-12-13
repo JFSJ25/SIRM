@@ -1,5 +1,5 @@
 <section class="hero">
-  <form class="hero-form" (submit)="search($event)">
+  <form class="hero-form" (submit)="showTimes($event)">
     <h1>Mesa para {{ peopleName() }}</h1>
     @if (!user() || user()?.rol === 'cliente') {
       <div class="stepper" role="group" aria-label="Número de personas">
@@ -7,7 +7,7 @@
           type="button"
           aria-label="Una persona menos"
           [disabled]="people() === 1"
-          (click)="people.set(people() - 1)"
+          (click)="changePeople(-1)"
         >
           <span class="material-symbol" aria-hidden="true">remove</span>
         </button>
@@ -15,7 +15,7 @@
           type="button"
           aria-label="Una persona más"
           [disabled]="people() === maxPeople"
-          (click)="people.set(people() + 1)"
+          (click)="changePeople(1)"
         >
           <span class="material-symbol" aria-hidden="true">add</span>
         </button>
@@ -25,9 +25,11 @@
       </div>
       <app-search-fields
         [showPeople]="false"
-        [(date)]="date"
-        [(partySize)]="people"
-        [(zone)]="zone"
+        [date]="date()"
+        [partySize]="people()"
+        [zone]="zone()"
+        (dateChange)="date.set($event); remember()"
+        (zoneChange)="zone.set($event); remember()"
       />
       <button class="btn btn-primary btn-lg" type="submit">Ver horarios</button>
     } @else {

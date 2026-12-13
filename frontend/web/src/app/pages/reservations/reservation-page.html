@@ -9,7 +9,11 @@
       </div>
     </header>
     <div class="surface">
-      <app-availability-form [initial]="criteria" (slotSelected)="chooseSlot($event)" />
+      <app-availability-form
+        [initial]="slot() ?? initial"
+        (criteriaChange)="search.save($event)"
+        (slotSelected)="chooseSlot($event)"
+      />
     </div>
   } @else if (step() === 'details' && slot()) {
     <button class="back-button back-link btn btn-link p-0" type="button" (click)="backToSearch()">

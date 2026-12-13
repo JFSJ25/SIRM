@@ -5,6 +5,7 @@ import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AuthUser } from '../../core/auth/auth.models';
+import { ReservationSearchService } from './reservation-search.service';
 import { ReservationPage } from './reservation-page';
 
 const tomorrow = tomorrowDate();
@@ -15,6 +16,7 @@ describe('ReservationPage', () => {
   let page: HTMLElement;
 
   beforeEach(() => {
+    sessionStorage.clear();
     const user: AuthUser = {
       id: '15',
       nombre: 'Ana Pérez',
@@ -32,10 +34,14 @@ describe('ReservationPage', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    open();
+  });
+
+  function open(): void {
     fixture = TestBed.createComponent(ReservationPage);
     fixture.detectChanges();
     page = fixture.nativeElement;
-  });
+  }
 
   afterEach(() => http.verify());
 
@@ -75,6 +81,22 @@ describe('ReservationPage', () => {
     expect(times()).toEqual(['19:30', '20:00']);
   });
 
+  it('starts with the search of the home page, looks for times right away and keeps changes', () => {
+    fixture.destroy();
+    const search = TestBed.inject(ReservationSearchService);
+    search.save({ date: tomorrow, partySize: 6, zone: 'Terraza' });
+    open();
+    expect(answer({ horarios: [{ hora: '13:00' }], otra_zona: null })).toBe(
+      `/api/disponibilidad?fecha=${tomorrow}&personas=6&zona=Terraza`,
+    );
+    expect((page.querySelector('#personas') as HTMLInputElement).value).toBe('6');
+
+    // Lo que cambia aquí también vale para el inicio
+    click('#zona-interior');
+    answer({ horarios: [], otra_zona: null, mensaje: 'No hay horarios disponibles' });
+    expect(search.criteria()).toEqual({ date: tomorrow, partySize: 6, zone: 'Interior' });
+  });
+
   it('creates the reservation and shows what the API saved', () => {
     change('#fecha', tomorrow);
     search({ horarios: [{ hora: '19:00' }], otra_zona: null });
@@ -106,6 +128,8 @@ describe('ReservationPage', () => {
     fixture.detectChanges();
 
     expect(page.querySelector('.confirmation')?.textContent).toContain('RES-20261026-0021');
+    // La siguiente reserva empieza de cero
+    expect(TestBed.inject(ReservationSearchService).criteria()).toBeNull();
   });
 
   it('suggests the other zone and changes it only when the customer picks one of its times', () => {

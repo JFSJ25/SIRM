@@ -4,6 +4,7 @@ import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import type { UserRole } from '../../core/auth/auth.models';
 import { TableMark } from '../../shared/table-mark/table-mark';
+import { ReservationSearchService } from '../reservations/reservation-search.service';
 
 @Component({
   selector: 'app-sign-in-page',
@@ -15,13 +16,15 @@ export class SignInPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly search = inject(ReservationSearchService);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   // Lo agrega el interceptor cuando la API rechaza el token
   protected readonly expired = this.route.snapshot.queryParamMap.has('expired');
-  protected readonly fromReservation = this.route.snapshot.queryParamMap
-    .get('returnUrl')
-    ?.startsWith('/reservar');
+  // Viene de Reservar o ya eligió mesa en el inicio
+  protected readonly fromReservation =
+    this.route.snapshot.queryParamMap.get('returnUrl')?.startsWith('/reservar') ||
+    this.search.criteria() !== null;
 
   protected submit(event: Event): void {
     event.preventDefault();
@@ -37,7 +40,10 @@ export class SignInPage {
       .subscribe({
         next: (session) => {
           this.loading.set(false);
-          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          // Sin página de regreso, el cliente que ya eligió mesa en el inicio sigue en Reservar
+          const returnUrl =
+            this.route.snapshot.queryParamMap.get('returnUrl') ??
+            (this.search.criteria() ? '/reservar' : null);
           void this.router.navigateByUrl(getPostLoginUrl(session.usuario.rol, returnUrl));
         },
         error: (error: unknown) => {

@@ -28,6 +28,8 @@ export class AvailabilityForm implements OnInit {
   // hora podría no aparecer; se agrega a las opciones si el día no cambia.
   readonly current = input<Reservation | null>(null);
   readonly slotSelected = output<SelectedSlot>();
+  // Cada vez que cambian las personas, el día o la zona
+  readonly criteriaChange = output<ReservationCriteria>();
 
   protected readonly date = signal(todayInputValue());
   protected readonly partySize = signal(2);
@@ -55,6 +57,7 @@ export class AvailabilityForm implements OnInit {
 
   // Después de la primera búsqueda, cada cambio vuelve a consultar
   protected criteriaChanged(): void {
+    this.criteriaChange.emit({ date: this.date(), partySize: this.partySize(), zone: this.zone() });
     if (this.searched()) this.load();
   }
 
