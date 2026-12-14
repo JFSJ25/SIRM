@@ -1,0 +1,136 @@
+# Peticiones de api-mobile para la extensión REST Client de VS Code (RNF-26).
+# Son las mismas rutas que usará la app Ionic: solo las del cliente (sección 11.2).
+# 1. Inicia la API: npm run dev
+# 2. Ejecuta "ingresar": las demás toman el token de su respuesta.
+# 3. Ejecuta "crear": ver, modificar y cancelar toman el código de su respuesta.
+# La fecha es 8 días después de hoy; si cae lunes (cerrado), cambia el 8 por un 9.
+
+@api = http://localhost:3001/api
+@fecha = {{$localDatetime 'YYYY-MM-DD' 8 d}}
+@token = {{ingresar.response.body.token}}
+@codigo = {{crear.response.body.reserva.codigo}}
+
+### Estado de la API
+GET http://localhost:3001/
+
+### Registro (RF-01)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Cliente Móvil", "correo": "movil@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+
+### RNF-03: contraseña débil (400)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Cliente Débil", "correo": "debil@sirm.test", "telefono": "0991234567", "contrasena": "clave2026" }
+
+### CP-26: correo repetido con otras mayúsculas (409)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Otra persona", "correo": "MOVIL@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+
+### Ingresar (RF-03)
+# @name ingresar
+POST {{api}}/auth/ingresar
+Content-Type: application/json
+
+{ "correo": "movil@sirm.test", "contrasena": "Clave2026*" }
+
+### CP-17: una cuenta de personal no entra en la app (403)
+POST {{api}}/auth/ingresar
+Content-Type: application/json
+
+{ "correo": "personal1@sirm.test", "contrasena": "Sirm2026*" }
+
+### CP-17: una cuenta de administrador tampoco (403)
+POST {{api}}/auth/ingresar
+Content-Type: application/json
+
+{ "correo": "admin@sirm.test", "contrasena": "Sirm2026*" }
+
+### Sesión (RF-03)
+GET {{api}}/auth/yo
+Authorization: Bearer {{token}}
+
+### Ver perfil (RF-05)
+GET {{api}}/perfil
+Authorization: Bearer {{token}}
+
+### Editar perfil (RF-05)
+PUT {{api}}/perfil
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Cliente Móvil Editado", "telefono": "+593 99 123 4567" }
+
+### Cambiar la contraseña (RF-06)
+PUT {{api}}/perfil/contrasena
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "contrasena_actual": "Clave2026*", "contrasena_nueva": "Nueva2026*" }
+
+### Disponibilidad sin preferencia de zona (RF-08 a RF-10)
+GET {{api}}/disponibilidad?fecha={{fecha}}&personas=4
+Authorization: Bearer {{token}}
+
+### Disponibilidad en una zona; si no hay, informa la otra (RF-11)
+GET {{api}}/disponibilidad?fecha={{fecha}}&personas=8&zona=Interior
+Authorization: Bearer {{token}}
+
+### RF-13: más de 10 personas (400)
+GET {{api}}/disponibilidad?fecha={{fecha}}&personas=11
+Authorization: Bearer {{token}}
+
+### Crear una reserva (RF-14 a RF-17)
+# @name crear
+POST {{api}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fecha": "{{fecha}}", "hora": "19:00", "personas": 4, "zona": "Terraza", "observaciones": "Reserva desde la app" }
+
+### Mis reservas: próximas e historial (RF-18)
+GET {{api}}/reservas/mias
+Authorization: Bearer {{token}}
+
+### Detalle de una reserva (RF-19)
+GET {{api}}/reservas/{{codigo}}
+Authorization: Bearer {{token}}
+
+### Modificar la reserva (RF-20)
+PUT {{api}}/reservas/{{codigo}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fecha": "{{fecha}}", "hora": "20:00", "personas": 2 }
+
+### Cancelar la reserva (RF-21)
+PATCH {{api}}/reservas/{{codigo}}/cancelar
+Authorization: Bearer {{token}}
+
+### CP-15: una reserva que no es suya (404)
+GET {{api}}/reservas/RES-20270311-0001
+Authorization: Bearer {{token}}
+
+### Centro de notificaciones (RF-26)
+# @name notificaciones
+GET {{api}}/notificaciones
+Authorization: Bearer {{token}}
+
+### Marcar una notificación como leída (RF-26)
+PATCH {{api}}/notificaciones/{{notificaciones.response.body.notificaciones.0.id}}/leida
+Authorization: Bearer {{token}}
+
+### Sin token (401)
+GET {{api}}/reservas/mias
+
+### CP-15: la administración no existe en esta API (404)
+GET {{api}}/admin/mesas
+Authorization: Bearer {{token}}
+
+### Eliminar la cuenta; antes hay que cancelar las reservas próximas (RF-07)
+DELETE {{api}}/perfil
+Authorization: Bearer {{token}}
