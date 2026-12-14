@@ -1,61 +1,62 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.9, sección 9. Última actualización: 13 de diciembre de 2026, al cerrar F6 (`api-mobile`). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile` y `frontend/web`. La app móvil todavía no existe (F7).
+Alcance 4.10, sección 9. Última actualización: 13 de diciembre de 2026, al cerrar F7 (app móvil). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Ya están todas las partes del sistema; lo que falta es de F8 o depende de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
 - **Parcial:** lo que existe cumple, pero el requisito pide además algo de otra fase (la app, `api-mobile`, una medición de F8) o una verificación manual que falta.
 - **Pendiente:** no hay evidencia todavía.
 
-Las filas en **Cumple** marcadas con *(app)* se vuelven a comprobar en F7, porque la app móvil debe cumplirlas igual. `api-mobile` ya está comprobada.
+Las filas que en el bloque anterior estaban marcadas con *(app)* ya se comprobaron en la app; la marca desaparece.
 
 **Dónde está la evidencia**
 - Base: `backend/schemas/pruebas/*.test.js` (`npm test` en `backend/schemas`).
 - API web: `backend/api-web/test/*.test.js` (`npm test` en `backend/api-web`) y `backend/api-web/test/api-web.http`.
 - API móvil: `backend/api-mobile/test/*.test.js` (`npm test` en `backend/api-mobile`) y `backend/api-mobile/test/api-mobile.http`. `coexistencia.test.js` levanta `api-web` en el puerto 3102 junto a `api-mobile` en el 3101, sobre `sirm_pruebas`.
 - Web: `frontend/web/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en navegador registrado en [revision_web.md](revision_web.md).
+- App: `frontend/mobile/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en el emulador de Android registrado en [revision_app.md](revision_app.md), con capturas en [capturas_app](capturas_app). Las pruebas de la app se citan con el prefijo `mobile/`.
 - Las pruebas se citan como `archivo › nombre de la prueba`.
 
 ## 9.1 Calidad interna y externa
 
 | Característica | Subcaracterística | RNF | Dónde se implementa | Evidencia | Estado |
 |---|---|---|---|---|---|
-| Funcionalidad | Idoneidad | RNF-25 | Todo el sistema | Matriz RF → prueba (abajo): todos los RF de prioridad M tienen prueba en la web y, los del cliente, también en `api-mobile`. Falta la app | Parcial (F7) |
-| Funcionalidad | Exactitud | RNF-03 | Formularios de `frontend/web` (`required`, rangos; contraseña fuerte con `shared/password-rules.ts` y `shared/password-input`); controladores de `api-web` y de `api-mobile` (`esContrasena` en `utils/validaciones.js` de cada una); `CHECK` y rutinas de la base | `api.test.js › CP-26: correo repetido con otras mayúsculas, y datos con mal formato`; `api.test.js › RNF-03: la contraseña debe ser fuerte al registrarse y al cambiarla`; `password-input.spec.ts` (misma regla en la web y botón para ver u ocultar); `api.test.js › Errores al reservar: 400 por el dato pedido, 409 por el estado actual`; `personal.test.js › Al registrar: datos incompletos, 11 personas (CP-04) y menos de 2 horas`; `reportes.test.js › Reportes con datos que no valen`; `api.test.js › Un cuerpo que no es JSON responde 400`; en la API móvil, `api-mobile/api.test.js › RNF-03: datos con mal formato y contraseñas débiles responden 400` (mismas reglas y mismos mensajes) | Cumple *(app)* |
+| Funcionalidad | Idoneidad | RNF-25 | Todo el sistema | Matriz RF → prueba (abajo): todos los RF de prioridad M tienen al menos una prueba, en las dos plataformas donde el alcance los pide | Cumple |
+| Funcionalidad | Exactitud | RNF-03 | Formularios de `frontend/web` (`required`, rangos; contraseña fuerte con `shared/password-rules.ts` y `shared/password-input`); controladores de `api-web` y de `api-mobile` (`esContrasena` en `utils/validaciones.js` de cada una); `CHECK` y rutinas de la base | `api.test.js › CP-26: correo repetido con otras mayúsculas, y datos con mal formato`; `api.test.js › RNF-03: la contraseña debe ser fuerte al registrarse y al cambiarla`; `password-input.spec.ts` (misma regla en la web y botón para ver u ocultar); `api.test.js › Errores al reservar: 400 por el dato pedido, 409 por el estado actual`; `personal.test.js › Al registrar: datos incompletos, 11 personas (CP-04) y menos de 2 horas`; `reportes.test.js › Reportes con datos que no valen`; `api.test.js › Un cuerpo que no es JSON responde 400`; en la API móvil, `api-mobile/api.test.js › RNF-03: datos con mal formato y contraseñas débiles responden 400` (mismas reglas y mismos mensajes); en la app, `mobile/password-input.spec.ts` y `mobile/profile-page.spec.ts › does not send a weak password` (`shared/password-rules.ts` repite la regla y el mensaje de la API) | Cumple |
 | Funcionalidad | Exactitud | RNF-07 | Restricción `reservas_mesa_sin_solapamiento`; `fn_crear_reserva_interna` | `crear_reserva.test.js › CP-03`; `concurrencia.test.js › CP-13` (2 y 10 conexiones simultáneas) y `› RN-01: aunque se inserte sin usar las rutinas, la tabla rechaza el solapamiento`; `api-mobile/coexistencia.test.js › CP-13 y CA-02: dos clientes piden la última mesa a la vez, uno por cada API` (las dos APIs corriendo a la vez: una reserva creada, la otra 409) | Cumple |
-| Funcionalidad | Interoperabilidad | RNF-26 | Rutas de la sección 11.1 en `api-web/src/routes` y de la 11.2 en `api-mobile/src/routes`; fechas `AAAA-MM-DD` y horas `HH:MM` | `test/api-web.http` y `api-mobile/test/api-mobile.http`; todas las pruebas de las dos APIs usan HTTP/JSON y comparan fechas y horas en ese formato (`api.test.js › Ciclo de la reserva`, `api-mobile/api.test.js › Ciclo completo del cliente`). Falta la app | Parcial (F7) |
-| Funcionalidad | Seguridad | RNF-01 | `auth.service.js` (bcrypt) de `api-web` y de `api-mobile` | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)` y `api-mobile/api.test.js › Ciclo completo del cliente`: el hash empieza con `$2b$10$` y la API nunca lo devuelve | Cumple *(app)* |
-| Funcionalidad | Seguridad | RNF-02 | `api-web/src/repositories/` y `api-mobile/src/repositories/` | Revisión de los 11 repositorios de `api-web` y los 3 de `api-mobile`: todo valor va como `$1, $2…`; lo único que se inserta en el texto es la lista fija de columnas `COLUMNAS_TURNO` de `horarios.repository.js` | Cumple *(app)* |
-| Funcionalidad | Seguridad | RNF-04 | `middlewares/autenticar.js` y `autorizar.js` de las dos APIs (en `api-mobile` todas las rutas autenticadas exigen el rol cliente); propiedad en las rutinas (`RN-16`) | `api.test.js › CP-15` (2 pruebas); `admin.test.js › CP-16: solo entra el administrador`; `reportes.test.js › CP-16`; `personal.test.js › Solo entran personal y administrador`; `correos.test.js › El token del recordatorio no inicia sesión…`; `api-mobile/api.test.js › CP-17: una cuenta de personal o de administrador no ingresa en la app (RF-04)` (el ingreso da 403 y su token no sirve en ninguna ruta) y `› CP-15: un cliente no ve ni cambia lo de otro, y /api/admin no existe` | Cumple *(app)* |
-| Funcionalidad | Seguridad | RNF-05 | `auth.service.js`: `expiresIn: '8h'` en `api-web` y `'7d'` en `api-mobile` | `api.test.js › RNF-05: un token de sesión vencido responde 401`; `api-mobile/api.test.js › RNF-05: el token dura 7 días y uno vencido responde 401` | Cumple |
-| Funcionalidad | Seguridad | RNF-06 | `utils/errores.js` (`responderError`); la búsqueda de clientes del personal no devuelve el correo (`personal.repository.js`) | `errores.test.js › RNF-06…` en las dos APIs; CP-15, CP-16 y CP-17 (arriba) | Cumple *(app)* |
-| Funcionalidad | Cumplimiento | RNF-27 | Ver la lista de chequeo LOPDP (abajo) | Lista de chequeo LOPDP | Cumple *(app)* |
+| Funcionalidad | Interoperabilidad | RNF-26 | Rutas de la sección 11.1 en `api-web/src/routes` y de la 11.2 en `api-mobile/src/routes`; fechas `AAAA-MM-DD` y horas `HH:MM`; en la app, `core/api.ts` y los servicios de `core/` | `test/api-web.http` y `api-mobile/test/api-mobile.http`; todas las pruebas de las dos APIs usan HTTP/JSON y comparan fechas y horas en ese formato (`api.test.js › Ciclo de la reserva`, `api-mobile/api.test.js › Ciclo completo del cliente`); `mobile/reservations.service.spec.ts` compara cada ruta, método y parámetro de la app con esa misma lista, y el recorrido en el emulador la usó de verdad | Cumple |
+| Funcionalidad | Seguridad | RNF-01 | `auth.service.js` (bcrypt) de `api-web` y de `api-mobile`; `shared/password-input` en la web y en la app | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)` y `api-mobile/api.test.js › Ciclo completo del cliente`: el hash empieza con `$2b$10$` y la API nunca lo devuelve; `password-input.spec.ts` en la web y `mobile/password-input.spec.ts` en la app (contraseña fuerte y botón para ver u ocultar) | Cumple |
+| Funcionalidad | Seguridad | RNF-02 | `api-web/src/repositories/` y `api-mobile/src/repositories/` | Revisión de los 11 repositorios de `api-web` y los 3 de `api-mobile`: todo valor va como `$1, $2…`; lo único que se inserta en el texto es la lista fija de columnas `COLUMNAS_TURNO` de `horarios.repository.js`. La app no escribe SQL: solo llama a `api-mobile` | Cumple |
+| Funcionalidad | Seguridad | RNF-04 | `middlewares/autenticar.js` y `autorizar.js` de las dos APIs (en `api-mobile` todas las rutas autenticadas exigen el rol cliente); propiedad en las rutinas (`RN-16`) | `api.test.js › CP-15` (2 pruebas); `admin.test.js › CP-16: solo entra el administrador`; `reportes.test.js › CP-16`; `personal.test.js › Solo entran personal y administrador`; `correos.test.js › El token del recordatorio no inicia sesión…`; `api-mobile/api.test.js › CP-17: una cuenta de personal o de administrador no ingresa en la app (RF-04)` (el ingreso da 403 y su token no sirve en ninguna ruta) y `› CP-15: un cliente no ve ni cambia lo de otro, y /api/admin no existe`; en la app, `mobile/sign-in-page.spec.ts › shows the message of the API when the account is not a customer` y el guard `core/auth/customer.guard.ts` | Cumple |
+| Funcionalidad | Seguridad | RNF-05 | `auth.service.js`: `expiresIn: '8h'` en `api-web` y `'7d'` en `api-mobile`; en la app, el token vive en `localStorage` y el interceptor cierra la sesión ante un 401 | `api.test.js › RNF-05: un token de sesión vencido responde 401`; `api-mobile/api.test.js › RNF-05: el token dura 7 días y uno vencido responde 401`; `mobile/auth.service.spec.ts › creates an account and keeps the session in the device` y `› closes the session and goes to sign in when the API rejects the token`. En el emulador, la sesión siguió abierta después de que Android cerrara la app (`revision_app.md`, observación 2) | Cumple |
+| Funcionalidad | Seguridad | RNF-06 | `utils/errores.js` (`responderError`); la búsqueda de clientes del personal no devuelve el correo (`personal.repository.js`) | `errores.test.js › RNF-06…` en las dos APIs; CP-15, CP-16 y CP-17 (arriba). La app solo muestra el campo `mensaje` que recibe (`core/api-error.ts`) | Cumple |
+| Funcionalidad | Cumplimiento | RNF-27 | Ver la lista de chequeo LOPDP (abajo) | Lista de chequeo LOPDP, revisada también en la app | Cumple |
 | Fiabilidad | Madurez | RNF-08 | Cada operación de reserva es una rutina (una transacción); restricción de exclusión | `modificar_cancelar.test.js › CP-12: modifica si hay disponibilidad; si no, la original queda intacta`; `npm test` de `schemas`, `api-web` y `api-mobile` sin fallos al cierre de este bloque (abajo) | Cumple |
 | Fiabilidad | Tolerancia a fallos | RNF-09 | `correos.service.js` (el fallo queda `fallida` y se reintenta); `connection.js` de las dos APIs (`pool.on('error')`); `errores.js` | `correos.test.js › CP-23: si no se puede escribir, la reserva se crea y el correo se reintenta`; `errores.test.js › RNF-09: con la base detenida responde 500 con un mensaje claro` en `api-web` y en `api-mobile`. Falta la prueba manual: detener PostgreSQL con la API corriendo y anotar el resultado | Parcial |
 | Fiabilidad | Recuperabilidad | RNF-10 | — | Respaldo y restauración probados una vez | Pendiente (F8) |
 | Fiabilidad | Cumplimiento | RNF-28 | `schema.sql`: llave primaria en cada tabla, llaves foráneas, `CHECK` en columnas y tablas, la exclusión y la FK compuesta `(mesa_id, zona_preferida_id)` | Lista de chequeo de la base (abajo); `esquema.test.js › BD-02: mesa_id se verifica aunque no haya zona preferida`; `concurrencia.test.js › RN-01` | Cumple |
-| Usabilidad | Comprensibilidad | RNF-12 | Flujo de reserva de la web | Prueba con ≥ 5 personas (`guion_pruebas_usuarios.md`) | Pendiente (personas) |
-| Usabilidad | Comprensibilidad | RNF-15 | Mensajes de las rutinas (`RAISE EXCEPTION` en español, con la regla en `DETAIL`); `errores.js`; pantallas de la web | Los 36 `RAISE EXCEPTION` de `schema.sql` están en español y todos los que ve el usuario llevan `DETAIL` (el que no, falta de un parámetro, es interno y responde 500). Las pruebas de la base comparan el mensaje (`apoyo.js › rechaza`); `errores.test.js › Las reglas de la base llegan con su mensaje…`; navegador en `revision_web.md` | Cumple *(app)* |
+| Usabilidad | Comprensibilidad | RNF-12 | Flujo de reserva de la web y de la app | Prueba con ≥ 5 personas (`guion_pruebas_usuarios.md`) | Pendiente (personas) |
+| Usabilidad | Comprensibilidad | RNF-15 | Mensajes de las rutinas (`RAISE EXCEPTION` en español, con la regla en `DETAIL`); `errores.js`; pantallas de la web | Los 36 `RAISE EXCEPTION` de `schema.sql` están en español y todos los que ve el usuario llevan `DETAIL` (el que no, falta de un parámetro, es interno y responde 500). Las pruebas de la base comparan el mensaje (`apoyo.js › rechaza`); `errores.test.js › Las reglas de la base llegan con su mensaje…`; navegador en `revision_web.md`; en la app, los mensajes de la base se vieron tal cual en el emulador y en `mobile/my-reservations-page.spec.ts › shows the message of the API when the time limit has passed (RN-08)` | Cumple |
 | Usabilidad | Facilidad de aprendizaje | RNF-13 | Panel del personal | Prueba con ≥ 3 personas (`guion_pruebas_usuarios.md`) | Pendiente (personas) |
-| Usabilidad | Operabilidad | RNF-11 | Inicio → `/reservar` | `revision_web.md`: 4 pasos desde el ingreso (2 si la búsqueda empezó en el inicio). Falta contar los de la app | Parcial (F7) |
+| Usabilidad | Operabilidad | RNF-11 | Web: inicio → `/reservar`. App: pestaña "Reservar" | `revision_web.md`: 4 pasos desde el ingreso (2 si la búsqueda empezó en el inicio). `revision_app.md`: 3 pasos en la app (buscar, elegir la hora y confirmar), contados también en el emulador y en `mobile/reservation-page.spec.ts › creates the reservation in 3 steps…` | Cumple |
 | Usabilidad | Operabilidad | RNF-14 | Bootstrap y `styles.css` | `revision_web.md`: todas las páginas a 375, 820 y 1366 px, sin desbordes, después del rediseño | Cumple |
-| Usabilidad | Atractividad | RNF-29 | `frontend/web/src/styles.css` (variables `--color-*`, clases comunes) | Diseño único en la web (`revision_web.md`, rediseño). Faltan el estilo Ionic de la app y la encuesta (media ≥ 4) | Parcial (F7, personas) |
-| Usabilidad | Cumplimiento | RNF-30 | Plantillas de `frontend/web` | Revisión de este bloque en las 37 plantillas: todo `input`, `select` y `textarea` tiene `label` o `aria-label`; las acciones son `button` o enlaces (se usan con teclado); no hay imágenes sin `alt`; `index.html` con `lang="es"`. Falta Lighthouse ≥ 80 | Parcial (F8) |
+| Usabilidad | Atractividad | RNF-29 | `frontend/web/src/styles.css` (variables `--color-*`) y `frontend/mobile/src/theme/variables.css` (las mismas en variables de Ionic) | Diseño único en la web (`revision_web.md`, rediseño) y la misma paleta y letra en la app, con sus componentes Ionic (`revision_app.md` y capturas del emulador). Falta la encuesta (media ≥ 4) | Parcial (personas) |
+| Usabilidad | Cumplimiento | RNF-30 | Plantillas de `frontend/web` y de `frontend/mobile` | Revisión en las 37 plantillas de la web: todo `input`, `select` y `textarea` tiene `label` o `aria-label`; las acciones son `button` o enlaces; no hay imágenes sin `alt`; `index.html` con `lang="es"`. En la app, cada `ion-input` lleva `label`, los botones de icono `aria-label` y los mensajes `role="alert"` o `role="status"`. Falta Lighthouse ≥ 80 | Parcial (F8) |
 | Eficiencia | Comportamiento temporal | RNF-16 | `fn_horarios_disponibles`; índices | `rendimiento.test.js › CP-27: disponibilidad con 10 usuarios a la vez` (en local, 95 % en unos 30 ms, según `revision_web.md`). Falta la medición formal de F8, con las dos APIs | Parcial (F8) |
 | Eficiencia | Utilización de recursos | RNF-31 | `connection.js` de las dos APIs: `max: 10`, escrito a la vista | Configuración del pool en `api-web` y en `api-mobile`. Falta medir la memoria durante CP-27 | Parcial (F8) |
 | Eficiencia | Cumplimiento | RNF-32 | Índices de `schema.sql` | `EXPLAIN` de las búsquedas por fecha y estado y por cliente, una vez | Pendiente (F8, prioridad C) |
-| Mantenibilidad | Analizabilidad | RNF-18 | `api-web/src` y `api-mobile/src`: `routes → controllers → services → repositories → database`; reglas en rutinas de la base, nunca repetidas en JavaScript | Lista de chequeo de convenciones (abajo); `revision_web.md` | Cumple *(app)* |
+| Mantenibilidad | Analizabilidad | RNF-18 | `api-web/src` y `api-mobile/src`: `routes → controllers → services → repositories → database`; reglas en rutinas de la base, nunca repetidas en JavaScript. En la app, `core/` (servicios), `shared/` y `pages/` | Lista de chequeo de convenciones (abajo); `revision_web.md` y `revision_app.md`. La app no decide ninguna regla: muestra lo que responde `api-mobile` | Cumple |
 | Mantenibilidad | Cambiabilidad | RNF-17 | Tablas `configuracion`, `horarios_atencion`, `turnos_ingreso` | `admin.test.js › RF-46 y CA-08`, `› RF-47 y CA-08`, `› RF-48 y CA-08: los parámetros cambian la disponibilidad…`. Observación: el horario del texto de la página de inicio es fijo (`revision_web.md`, observación 1) | Cumple |
 | Mantenibilidad | Cambiabilidad | RNF-24 | Git; `backend/schemas/migraciones/` | Historial de Git (un commit por tarea); 18 migraciones `001` a `018`, cada una con su `schema.sql` | Cumple |
 | Mantenibilidad | Estabilidad | RNF-33 | — | Resultado de las pruebas al cierre de este bloque (abajo): las tres suites de backend y la de la web siguen pasando después de agregar `api-mobile` | Cumple |
-| Mantenibilidad | Facilidad de prueba | RNF-19 | `backend/schemas/pruebas`, `backend/api-web/test`, `backend/api-mobile/test` | `npm test` en las tres carpetas (abajo) | Cumple *(app)* |
+| Mantenibilidad | Facilidad de prueba | RNF-19 | `backend/schemas/pruebas`, `backend/api-web/test`, `backend/api-mobile/test`, `frontend/web/src` y `frontend/mobile/src` | `npm test` en las cinco carpetas (abajo) | Cumple |
 | Mantenibilidad | Facilidad de prueba | RNF-20 | — | GitHub Actions con las pruebas en cada push | Pendiente (F8) |
-| Mantenibilidad | Cumplimiento | RNF-34 | `api-web` y `api-mobile` | Lista de chequeo de convenciones (abajo), revisada en las dos APIs | Cumple *(app)* |
-| Portabilidad | Adaptabilidad | RNF-21 | `frontend/web` | `revision_web.md`: tres roles en Chrome, Edge y Firefox (Firefox de Playwright); después del rediseño, solo Chrome y Edge. Falta repetir en Firefox y Android 10+ | Parcial (F7) |
-| Portabilidad | Instalabilidad | RNF-22 | `README.md`; `.env.example` en `backend/schemas`, `backend/api-web` y `backend/api-mobile`; `schema.sql` | `esquema.test.js › schema.sql crea la base con los datos de la sección 3 del alcance` (cada prueba crea la base desde cero). Falta instalar todo desde cero siguiendo el README | Parcial (F8) |
-| Portabilidad | Coexistencia | RNF-23 | Las dos APIs sobre la misma base, con las reglas solo en las rutinas | `api-mobile/coexistencia.test.js`: las dos APIs corriendo a la vez (3101 y 3102) dan la misma disponibilidad, la misma reserva y el mismo mensaje y código al rechazar una regla (`› CA-12 y RNF-23`, 2 pruebas) y CP-13. Falta la app | Parcial (F7) |
-| Portabilidad | Reemplazabilidad | RNF-35 | Mismos endpoints del cliente en las dos APIs (secciones 11.1 y 11.2) | `api-mobile/coexistencia.test.js › CA-12 y RNF-35: una reserva creada en la app se gestiona desde la web` (creada en `api-mobile`, modificada en `api-web`, cancelada en `api-mobile`). Falta repetirlo con la app | Parcial (F7) |
-| Portabilidad | Cumplimiento | RNF-36 | `README.md`, sección Requisitos | Indica Node.js 24 y PostgreSQL 14 o superior; solo HTTP/JSON, `pg`, Express, Angular y Bootstrap, todos gratuitos | Cumple *(app)* |
+| Mantenibilidad | Cumplimiento | RNF-34 | `api-web` y `api-mobile`; en el frontend, nombres de archivos y clases en inglés, y textos y comentarios en español | Lista de chequeo de convenciones (abajo), revisada en las dos APIs y en la app | Cumple |
+| Portabilidad | Adaptabilidad | RNF-21 | `frontend/web`; `frontend/mobile` con `minSdkVersion` 26 (`android/variables.gradle`) | `revision_web.md`: tres roles en Chrome, Edge y Firefox (Firefox de Playwright); después del rediseño, solo Chrome y Edge. `revision_app.md`: el APK se instala en Android 10 (API 29) y en Android 16 (API 36); el recorrido completo se hizo en Android 16, porque el WebView que trae la imagen de Android 10 del emulador (Chrome 74) es anterior al mínimo de Angular 22 (Chrome 109) y no se puede actualizar sin Play Store. Falta repetir el recorrido de la web en Firefox | Parcial (F8) |
+| Portabilidad | Instalabilidad | RNF-22 | `README.md` (incluida la app y su APK); `.env.example` en `backend/schemas`, `backend/api-web` y `backend/api-mobile`; `schema.sql` | `esquema.test.js › schema.sql crea la base con los datos de la sección 3 del alcance` (cada prueba crea la base desde cero). Falta instalar todo desde cero siguiendo el README | Parcial (F8) |
+| Portabilidad | Coexistencia | RNF-23 | Las dos APIs sobre la misma base, con las reglas solo en las rutinas; la web y la app, cada una con la suya | `api-mobile/coexistencia.test.js`: las dos APIs corriendo a la vez (3101 y 3102) dan la misma disponibilidad, la misma reserva y el mismo mensaje y código al rechazar una regla (`› CA-12 y RNF-23`, 2 pruebas) y CP-13. En vivo (`revision_app.md`): `api-web` (3000), `api-mobile` (3001), la web (4200) y la app en el emulador, todas a la vez sobre `sirm`, con el mismo cliente y los mismos datos | Cumple |
+| Portabilidad | Reemplazabilidad | RNF-35 | Mismos endpoints del cliente en las dos APIs (secciones 11.1 y 11.2) y las mismas pantallas del cliente en la web y en la app | `api-mobile/coexistencia.test.js › CA-12 y RNF-35: una reserva creada en la app se gestiona desde la web` (creada en `api-mobile`, modificada en `api-web`, cancelada en `api-mobile`). Repetido con las aplicaciones reales (`revision_app.md`, capturas 04 a 08): RES-20261217-0003 creada en el teléfono, modificada en la web y cancelada en el teléfono; RES-20261219-0003 creada en la web y modificada en el teléfono | Cumple |
+| Portabilidad | Cumplimiento | RNF-36 | `README.md`, sección Requisitos | Indica Node.js 24 y PostgreSQL 14 o superior; solo HTTP/JSON, `pg`, Express, Angular, Bootstrap, Ionic y Capacitor, todos gratuitos y estándar | Cumple |
 
 ## 9.2 Calidad en uso
 
@@ -76,6 +77,7 @@ Una sola prueba con personas, con el guion de [guion_pruebas_usuarios.md](guion_
 - [x] Anonimización al eliminar la cuenta: `eliminar_cuenta.test.js › RF-07: sin reservas próximas anonimiza la cuenta y conserva el historial`.
 - [x] Sin datos reales: `datos_prueba.sql` usa correos `@sirm.test` y nombres ficticios.
 - [x] Correos simulados en una carpeta ignorada por Git (`correos-simulados/`).
+- [x] La app guarda en el teléfono solo la sesión (token y los datos de la cuenta) y la borra al cerrar sesión o al eliminar la cuenta.
 
 **RNF-28 — Integridad en la base (`schema.sql`)**
 - [x] Llave primaria en todas las tablas: IDENTITY en las de datos; día, clave o fecha en `horarios_atencion`, `configuracion` y `fechas_cerradas`.
@@ -84,7 +86,7 @@ Una sola prueba con personas, con el guion de [guion_pruebas_usuarios.md](guion_
 - [x] Exclusión `reservas_mesa_sin_solapamiento` (`btree_gist`).
 - [x] Correo único sin distinguir mayúsculas (`usuarios_correo_lower_unique`).
 
-**RNF-18 y RNF-34 — Convenciones (sección 13 y `CLAUDE.md`)** — revisado en `api-web` y en `api-mobile`
+**RNF-18 y RNF-34 — Convenciones (sección 13 y `CLAUDE.md`)** — revisado en `api-web`, en `api-mobile` y en `frontend/mobile`
 - [x] Capas `routes → controllers → services → repositories → database/connection.js`, un archivo por recurso.
 - [x] Módulos ES, sin TypeScript ni ORM; dependencias `express`, `pg`, `dotenv`, `bcrypt`, `jsonwebtoken` y, solo en `api-web`, `node-cron`; solo en `api-mobile`, `cors` (la app no tiene proxy como la web).
 - [x] Las dos APIs tienen código propio: `api-mobile` no importa ni comparte archivos con `api-web`; lo único compartido es la base.
@@ -93,39 +95,42 @@ Una sola prueba con personas, con el guion de [guion_pruebas_usuarios.md](guion_
 - [x] Respuestas `{ mensaje, recurso }` y `{ mensaje, total, … }`; errores con `responderError`; 500 sin detalle.
 - [x] Las reglas de negocio están en las rutinas de la base; la API no las repite.
 - [x] Scripts `dev`, `start` y `test`; `.env.example` sin valores.
+- [x] En la app: nombres de archivos, clases y variables en inglés, y URL, textos y comentarios en español, como en `frontend/web`.
+- [x] La app solo llama a `api-mobile` (sección 11.2): no conoce el puerto 3000 ni ninguna ruta de personal o administración.
+- [x] La app no importa código de `frontend/web`: copió los modelos y la lógica del flujo de reserva y los adaptó a componentes Ionic.
 
 ## Matriz RF → prueba (RNF-25)
 
-Plataforma: **W** = web, **W+M** = web y móvil. En los W+M, `api-mobile` ya está probada; falta la app (F7), así que el estado sigue siendo **Parcial** aunque las dos APIs cumplan. Las pruebas de `api-mobile` se citan con el prefijo `api-mobile/`.
+Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se citan con el prefijo `api-mobile/` y las de la app, con `mobile/`. Donde dice "emulador", la comprobación está en [revision_app.md](revision_app.md).
 
 | RF | Prior. | Plat. | Prueba o paso que lo verifica | Estado |
 |---|---|---|---|---|
-| RF-01 | M | W+M | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)`; `auth.service.spec.ts › creates an account…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03` (contraseña fuerte) | Parcial |
-| RF-02 | M | W+M | `api.test.js › CP-26: correo repetido con otras mayúsculas…`; `api-mobile/api.test.js › RNF-03` (CP-26 en la API móvil) | Parcial |
-| RF-03 | M | W+M | `api.test.js › Registro, ingreso y sesión…`; `auth.service.spec.ts › adds the bearer token… and clears it on logout`; `api-mobile/api.test.js › Ciclo completo del cliente` | Parcial |
-| RF-04 | M | W+M | `api.test.js › CP-15` (2); `admin.test.js › CP-16`; `personal.test.js › Solo entran personal y administrador`; `sign-in-page.spec.ts › does not return a user to a page outside their role…`; `api-mobile/api.test.js › CP-17` y `› CP-15` | Parcial |
-| RF-05 | S | W+M | `api.test.js › Perfil y contraseña (RF-05, RF-06)`; `api-mobile/api.test.js › Ciclo completo del cliente` | Parcial |
-| RF-06 | C | W+M | `api.test.js › Perfil y contraseña (RF-05, RF-06)`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03` | Parcial |
-| RF-07 | C | W+M | `eliminar_cuenta.test.js` (3 casos); `api.test.js › Eliminar la cuenta (RF-07)`; `api-mobile/api.test.js › RF-07: con una reserva próxima la cuenta no se elimina` | Parcial |
-| RF-08 | M | W+M | `api.test.js › Disponibilidad (RF-08, RF-11 a RF-13)`; `reservation-page.spec.ts › starts with the search of the home page…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/coexistencia.test.js › CA-12 y RNF-23` (misma disponibilidad en las dos APIs) | Parcial |
-| RF-09 | M | W+M | `disponibilidad.test.js` (CP-02, CP-05 a CP-09, RN-04, RN-06, RN-17); `admin.test.js › RF-46/RF-47/RF-48 y CA-08` | Parcial |
-| RF-10 | M | W+M | `disponibilidad.test.js › RF-10: ofrece horarios cada 30 minutos dentro de los turnos` | Parcial |
-| RF-11 | S | W+M | `disponibilidad.test.js › CP-02`; `reservation-page.spec.ts › suggests the other zone and changes it only when the customer picks…`; `api-mobile/api.test.js › Ciclo completo del cliente` (informa la otra zona) | Parcial |
-| RF-12 | M | W+M | `disponibilidad.test.js › CP-05`, `› CP-09`, `› RN-17 (base de CP-22)` | Parcial |
-| RF-13 | M | W+M | `crear_reserva.test.js › CP-04`; `api.test.js › Disponibilidad (RF-08, RF-11 a RF-13)`; `api-mobile/api.test.js › RNF-03` | Parcial |
-| RF-14 | M | W+M | `crear_reserva.test.js › CP-01`; `api.test.js › Ciclo de la reserva… (CA-01)`; `crear_reserva.test.js › RN-16 y RN-23` (observaciones ≤ 200); `api-mobile/api.test.js › Ciclo completo del cliente` | Parcial |
-| RF-15 | M | W+M | `crear_reserva.test.js › CP-01` (2 casos) | Parcial |
-| RF-16 | M | W+M | `crear_reserva.test.js › CP-01: confirmada… y código único`; `api.test.js › Ciclo de la reserva`; `api-mobile/api.test.js › Ciclo completo del cliente` (nace confirmada con su código) | Parcial |
-| RF-17 | M | W+M | `reservation-page.spec.ts › creates the reservation and shows what the API saved` | Parcial |
-| RF-18 | M | W+M | `api.test.js › Ciclo de la reserva` (`/mias` con `proxima`); `my-reservations-page.spec.ts › separates upcoming and past reservations…`; `api-mobile/api.test.js › Ciclo completo del cliente` | Parcial |
-| RF-19 | M | W+M | `api.test.js › Ciclo de la reserva`; `api.test.js › CP-15: un cliente no ve… la reserva de otro`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › CP-15` | Parcial |
-| RF-20 | M | W+M | `modificar_cancelar.test.js › CP-12`, `› RF-20`; `edit-reservation-page.spec.ts` (2); `api-mobile/api.test.js › Ciclo completo del cliente` | Parcial |
-| RF-21 | M | W+M | `modificar_cancelar.test.js › CP-11` (2); `my-reservations-page.spec.ts › … cancels after confirming`; `api-mobile/api.test.js › Ciclo completo del cliente` | Parcial |
-| RF-22 | S | W+M | `crear_reserva.test.js › RN-25: el cliente no tiene dos reservas solapadas` | Parcial |
-| RF-23 | M | W+M | `crear_reserva.test.js › CP-14`, `› RN-11`; `api-mobile/coexistencia.test.js › CA-12 y RNF-23` (la cuarta reserva: 409 con el mismo mensaje en las dos APIs) | Parcial |
-| RF-24 | M | W+M | `reservation-page.spec.ts › creates the reservation…`; `edit-reservation-page.spec.ts › … shows the error of the API`; navegador (`revision_web.md`) | Parcial |
-| RF-25 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `api.test.js › Notificaciones (RF-25, RF-26)`; `api-mobile/api.test.js › Ciclo completo del cliente` (notificación al crear y al modificar) | Parcial |
-| RF-26 | M | W+M | `api.test.js › Notificaciones (RF-25, RF-26)`; `api.test.js › CP-15` (notificación ajena: 404); `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › CP-15` | Parcial |
+| RF-01 | M | W+M | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)`; `auth.service.spec.ts › creates an account…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03` (contraseña fuerte); `mobile/password-input.spec.ts`; emulador: pantalla "Crear cuenta" | Cumple |
+| RF-02 | M | W+M | `api.test.js › CP-26: correo repetido con otras mayúsculas…`; `api-mobile/api.test.js › RNF-03` (CP-26 en la API móvil); `mobile/sign-in-page.spec.ts` (la app muestra el mensaje de la API) | Cumple |
+| RF-03 | M | W+M | `api.test.js › Registro, ingreso y sesión…`; `auth.service.spec.ts › adds the bearer token… and clears it on logout`; `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/auth.service.spec.ts` (3); `mobile/sign-in-page.spec.ts`; emulador | Cumple |
+| RF-04 | M | W+M | `api.test.js › CP-15` (2); `admin.test.js › CP-16`; `personal.test.js › Solo entran personal y administrador`; `sign-in-page.spec.ts › does not return a user to a page outside their role…`; `api-mobile/api.test.js › CP-17` y `› CP-15`; `mobile/sign-in-page.spec.ts › shows the message of the API when the account is not a customer`; `core/auth/customer.guard.ts` | Cumple |
+| RF-05 | S | W+M | `api.test.js › Perfil y contraseña (RF-05, RF-06)`; `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/profile-page.spec.ts › shows the account and saves the new name and phone` | Cumple |
+| RF-06 | C | W+M | `api.test.js › Perfil y contraseña (RF-05, RF-06)`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03`; `mobile/profile-page.spec.ts › does not send a weak password` | Cumple |
+| RF-07 | C | W+M | `eliminar_cuenta.test.js` (3 casos); `api.test.js › Eliminar la cuenta (RF-07)`; `api-mobile/api.test.js › RF-07: con una reserva próxima la cuenta no se elimina`; `mobile/profile-page.spec.ts` (3: aceptado, rechazado y con reservas próximas) | Cumple |
+| RF-08 | M | W+M | `api.test.js › Disponibilidad (RF-08, RF-11 a RF-13)`; `reservation-page.spec.ts › starts with the search of the home page…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/coexistencia.test.js › CA-12 y RNF-23` (misma disponibilidad en las dos APIs); `mobile/reservation-page.spec.ts`; `mobile/reservations.service.spec.ts`; emulador | Cumple |
+| RF-09 | M | W+M | `disponibilidad.test.js` (CP-02, CP-05 a CP-09, RN-04, RN-06, RN-17); `admin.test.js › RF-46/RF-47/RF-48 y CA-08`; `mobile/reservation-page.spec.ts` (la app solo muestra lo que devuelve la base); emulador: 12:00–15:30 y 18:00–20:30 | Cumple |
+| RF-10 | M | W+M | `disponibilidad.test.js › RF-10: ofrece horarios cada 30 minutos dentro de los turnos`; Emulador: los horarios llegaron cada 30 minutos (captura 02) | Cumple |
+| RF-11 | S | W+M | `disponibilidad.test.js › CP-02`; `reservation-page.spec.ts › suggests the other zone and changes it only when the customer picks…`; `api-mobile/api.test.js › Ciclo completo del cliente` (informa la otra zona); `mobile/reservation-page.spec.ts › suggests the other zone without changing the one asked for` | Cumple |
+| RF-12 | M | W+M | `disponibilidad.test.js › CP-05`, `› CP-09`, `› RN-17 (base de CP-22)`; El calendario de la app no deja elegir días pasados (`[min]`) | Cumple |
+| RF-13 | M | W+M | `crear_reserva.test.js › CP-04`; `api.test.js › Disponibilidad (RF-08, RF-11 a RF-13)`; `api-mobile/api.test.js › RNF-03`; `mobile/reservation-page.spec.ts › shows the message of the API when the party is too big` | Cumple |
+| RF-14 | M | W+M | `crear_reserva.test.js › CP-01`; `api.test.js › Ciclo de la reserva… (CA-01)`; `crear_reserva.test.js › RN-16 y RN-23` (observaciones ≤ 200); `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/reservation-page.spec.ts › creates the reservation in 3 steps…`; emulador (RES-20261217-0003) | Cumple |
+| RF-15 | M | W+M | `crear_reserva.test.js › CP-01` (2 casos); Emulador: 4 personas → mesa 7 (la menor suficiente libre) | Cumple |
+| RF-16 | M | W+M | `crear_reserva.test.js › CP-01: confirmada… y código único`; `api.test.js › Ciclo de la reserva`; `api-mobile/api.test.js › Ciclo completo del cliente` (nace confirmada con su código); `mobile/reservation-page.spec.ts`; emulador: nace Confirmada con su código | Cumple |
+| RF-17 | M | W+M | `reservation-page.spec.ts › creates the reservation and shows what the API saved`; `mobile/reservation-page.spec.ts`; emulador (captura 03) | Cumple |
+| RF-18 | M | W+M | `api.test.js › Ciclo de la reserva` (`/mias` con `proxima`); `my-reservations-page.spec.ts › separates upcoming and past reservations…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/my-reservations-page.spec.ts › separates upcoming reservations from the history`; emulador | Cumple |
+| RF-19 | M | W+M | `api.test.js › Ciclo de la reserva`; `api.test.js › CP-15: un cliente no ve… la reserva de otro`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › CP-15`; Página de detalle de la app; emulador | Cumple |
+| RF-20 | M | W+M | `modificar_cancelar.test.js › CP-12`, `› RF-20`; `edit-reservation-page.spec.ts` (2); `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/edit-reservation-page.spec.ts` (2); emulador (RES-20261219-0003 a las 13:00) | Cumple |
+| RF-21 | M | W+M | `modificar_cancelar.test.js › CP-11` (2); `my-reservations-page.spec.ts › … cancels after confirming`; `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/my-reservations-page.spec.ts` (3); emulador, con el diálogo de Ionic | Cumple |
+| RF-22 | S | W+M | `crear_reserva.test.js › RN-25: el cliente no tiene dos reservas solapadas`; La app no lo repite: lo rechaza la base y la app muestra su mensaje | Cumple |
+| RF-23 | M | W+M | `crear_reserva.test.js › CP-14`, `› RN-11`; `api-mobile/coexistencia.test.js › CA-12 y RNF-23` (la cuarta reserva: 409 con el mismo mensaje en las dos APIs); Igual que RF-22 | Cumple |
+| RF-24 | M | W+M | `reservation-page.spec.ts › creates the reservation…`; `edit-reservation-page.spec.ts › … shows the error of the API`; navegador (`revision_web.md`); `mobile/reservation-page.spec.ts`; emulador: confirmación, aviso de cancelación y errores de la API | Cumple |
+| RF-25 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `api.test.js › Notificaciones (RF-25, RF-26)`; `api-mobile/api.test.js › Ciclo completo del cliente` (notificación al crear y al modificar); `mobile/notifications-page.spec.ts`; emulador (captura 05): avisos de crear, modificar y cancelar | Cumple |
+| RF-26 | M | W+M | `api.test.js › Notificaciones (RF-25, RF-26)`; `api.test.js › CP-15` (notificación ajena: 404); `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › CP-15`; `mobile/notifications-page.spec.ts › marks a notification as read and reads the list again`; emulador | Cumple |
 | RF-27 | S | Correo | `correos.test.js › CA-09: crear, modificar y cancelar generan su correo…` | Cumple |
 | RF-28 | S | Correo | `correos.test.js › CA-09` | Cumple |
 | RF-29 | S | Correo | `esquema.test.js › RF-29` (2); `correos.test.js › CP-24`, `› RF-29: cancelar desde el enlace respeta el plazo de 2 horas`; `reminder-page.spec.ts` (2) | Cumple |
@@ -156,12 +161,20 @@ Plataforma: **W** = web, **W+M** = web y móvil. En los W+M, `api-mobile` ya est
 | RF-54 | S | W | `reportes.test.js › RF-54`; `administracion.test.js › RF-54` | Cumple |
 | RF-55 | S | W | `reportes.test.js › RF-55 y RF-56` | Cumple |
 | RF-56 | C | W | `reportes.test.js › RF-55 y RF-56` | Cumple |
-| RF-57 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `reportes.test.js › RF-57, RF-58 y CP-25`; `correos.test.js › CP-24`. Las dos APIs llaman a las mismas rutinas, que auditan | Parcial |
+| RF-57 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `reportes.test.js › RF-57, RF-58 y CP-25`; `correos.test.js › CP-24`. Las dos APIs llaman a las mismas rutinas, que auditan; La app llama a las mismas rutinas, que auditan | Cumple |
 | RF-58 | S | W | `reportes.test.js › RF-57, RF-58 y CP-25`; `admin-audit-page.spec.ts › … (RF-58)` | Cumple |
 
 ## Brechas
 
-**Cerradas en este bloque (F6)**
+**Cerradas en este bloque (F7)**
+1. RNF-25 y los RF del cliente marcados W+M: ya existe la app, con pruebas unitarias y el recorrido en el emulador.
+2. RNF-11: reservar desde la app toma 3 pasos desde el ingreso.
+3. RNF-23 y RNF-35 con las aplicaciones reales: la web y la app funcionando a la vez sobre la misma base, con la misma reserva gestionada desde las dos (CA-01 y CA-12).
+4. RNF-26: la app usa el contrato de la sección 11.2, comprobado en `mobile/reservations.service.spec.ts` y en vivo.
+5. RNF-29 (la parte del diseño): la app usa la misma paleta y la misma letra que la web, con componentes Ionic. Queda solo la encuesta.
+6. RNF-01, 03, 05, 06, 15, 18, 19, 27, 34 y 36: lo que en el bloque anterior quedó marcado *(app)* ya está comprobado en la app.
+
+**Cerradas en el bloque F6**
 1. RNF-04 y CP-17: `api-mobile` rechaza a las cuentas de personal y administrador al ingresar, y su token no sirve en ninguna ruta (`api-mobile/api.test.js › CP-17`).
 2. RNF-05: el token de la app dura 7 días y uno vencido responde 401 (`api-mobile/api.test.js › RNF-05`).
 3. RNF-07 y CA-02: CP-13 ya se prueba con las dos APIs corriendo a la vez, no solo con dos conexiones a la base (`api-mobile/coexistencia.test.js`).
@@ -178,7 +191,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. En los W+M, `api-mobile` ya est
 **Pendientes**
 | Brecha | RNF | Cuándo |
 |---|---|---|
-| La app: flujo del cliente, 4 pasos, estilo Ionic, Android 10+, reemplazo web ↔ app y coexistencia con la web en vivo | RNF-11, 21, 23, 25, 26, 29, 35 y los RF W+M | F7 |
+| Recorrido de la app en un emulador o teléfono con Android 10 y el WebView actualizado (la imagen del emulador trae uno anterior al mínimo de Angular 22) | RNF-21 | F8 |
 | Detener PostgreSQL con la API corriendo y anotar el resultado | RNF-09 | Cualquier momento (manual, 5 min) |
 | Repetir el recorrido en Firefox después del rediseño | RNF-21 | F8 |
 | Respaldo y restauración probados | RNF-10 | F8 |
@@ -196,5 +209,6 @@ Plataforma: **W** = web, **W+M** = web y móvil. En los W+M, `api-mobile` ya est
 |---|---|---|
 | `backend/schemas` | `npm test` | 54 pruebas, 54 pasan |
 | `backend/api-web` | `npm test` | 52 pruebas, 52 pasan |
-| `backend/api-mobile` | `npm test` | 17 pruebas, 17 pasan (nuevas en este bloque) |
-| `frontend/web` | `npm test -- --watch=false` | 46 pruebas en 16 archivos, todas pasan (sin cambios en este bloque) |
+| `backend/api-mobile` | `npm test` | 17 pruebas, 17 pasan |
+| `frontend/web` | `npm test -- --watch=false` | 50 pruebas en 17 archivos, todas pasan (sin cambios en este bloque) |
+| `frontend/mobile` | `npm test -- --watch=false` | 32 pruebas en 9 archivos, todas pasan (nuevas en este bloque) |

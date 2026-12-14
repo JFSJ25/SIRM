@@ -4,7 +4,7 @@ Caso ficticio "Hermos Restobar", un solo restaurante. No se despliega a producci
 Idioma de código, comentarios, mensajes al usuario y commits: **español**. Excepción: en `frontend/` los nombres de archivos, clases y variables van en **inglés**, como el código recuperado; las URL, los textos y los comentarios, en español.
 
 ## Fuente de verdad
-- `alcance_v4.md` (en la raíz) es la única versión vigente del alcance. Léelo completo antes de planificar.
+- `alcance_v4.md` (en la raíz, versión 4.10) es la única versión vigente del alcance. Léelo completo antes de planificar.
 - No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
 
 ## Simplicidad primero
@@ -38,7 +38,11 @@ SIRM/
 - `frontend/web` es código recuperado: antes de reescribir algo, revisa si ya existe. Las pantallas del cliente ya usan `api-web` y Bootstrap (solo su CSS). El personal (`core/staff`, `pages/staff`, ruta `/personal`) y el administrador (`core/admin`, `pages/admin`, ruta `/admin`) comparten el marco `pages/panel`, con el menú según el rol; el administrador también atiende las reservas. La administración usa las rutas de la sección 11.1; desactivar, cerrar o bloquear con reservas futuras muestra `reservations-warning` y repite la petición con `confirmar: true` (RF-45).
 - **Diseño de la web:** colores, letra y clases comunes (`page-title`, `surface`, `segmented`, `figures`, `status-*`) en `src/styles.css`; usar las variables `--color-*`, no colores sueltos. Amarillo para el cliente y lo destacado, verde oscuro para texto y botones. La mesa vista desde arriba es `shared/table-mark` (redonda: Terraza; rectangular: Interior). Lo que no se puede deshacer se confirma con `shared/confirm-dialog`, no con `confirm()`.
 - El inicio es el primer paso de la reserva. La búsqueda (personas, día y zona) la comparten el inicio y `/reservar` mediante `pages/reservations/reservation-search.service.ts` (en `sessionStorage`): se conserva al ingresar, al crear una cuenta, al recargar y al ir de una página a otra, y se borra al crear la reserva. Si el cliente ingresa con una búsqueda guardada, sigue en `/reservar`.
-- `frontend/mobile` puede copiar modelos y lógica del flujo de reserva de la web, adaptados a componentes Ionic; no los importa.
+- `frontend/mobile` es la app Android (Angular 22 + Ionic 9 + Capacitor 9), solo cliente y solo contra `api-mobile`. Copia modelos y lógica del flujo de reserva de la web adaptados a componentes Ionic; **no los importa**. Cuatro pestañas (Reservar, Mis reservas, Avisos, Perfil) y una reserva en 3 pasos desde el ingreso (RNF-11).
+  - La dirección de la API está solo en `src/app/core/api.ts`: `localhost:3001` en el navegador y `10.0.2.2:3001` en el emulador. Nunca se escribe en otro archivo.
+  - El token (7 días) se guarda en `localStorage`; el interceptor lo envía y ante un 401 vuelve a `/ingresar`.
+  - Colores y letra en `src/theme/variables.css`, los mismos de la web en variables de Ionic; las clases comunes, en `src/styles.css`. Lo que no se puede deshacer se confirma con `shared/confirm.ts` (`AlertController`), nunca con `confirm()`.
+  - Todo cambio en la parte web de la app se lleva al proyecto de Android con `npm run android` antes de generar el APK.
 
 ## Base de datos (PostgreSQL, base `sirm`, ya creada)
 - **Las reglas de negocio viven en la base** (funciones y procedimientos, sección 10.3 del alcance). Las APIs no duplican reglas en JavaScript; así web y móvil dan el mismo resultado.
@@ -142,3 +146,8 @@ Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan
 **API móvil** (desde `backend/api-mobile`): `npm install`, `npm run dev` (puerto 3001) y `npm test`. Las pruebas recrean `sirm_pruebas` y levantan la API móvil en el puerto 3101; `coexistencia.test.js` arranca además `api-web` como proceso aparte en el 3102 (CP-13 y CA-12), así que también hace falta el `.env` de `api-web`. Peticiones manuales: `test/api-mobile.http` (REST Client).
 
 **Frontend web** (desde `frontend/web`): `npm ci`, `npm start` (puerto 4200; `proxy.conf.json` envía `/api` al 3000, así que `api-web` debe estar corriendo), `npm run build`, `npm test -- --watch=false`
+
+**App móvil** (desde `frontend/mobile`): `npm ci`, `npm start` (puerto 8100, contra `api-mobile` en el 3001), `npm run build`, `npm test -- --watch=false`.
+- Llevar la web compilada al proyecto de Android: `npm run android` (`ng build` + `npx cap sync android`).
+- APK de depuración: `cd android && gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk` (no se sube al repositorio). Gradle necesita un `JAVA_HOME` válido; sirve el JDK de Android Studio.
+- Emulador: `emulator -avd <nombre>` y luego `adb install -r <apk>`. Hace falta un system image con WebView moderno (Angular 22 pide Chrome 109 o superior); la imagen de Android 10 del emulador trae uno anterior.

@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.9 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.10 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -631,6 +631,21 @@ Se recuperaron 83 archivos del frontend Angular (versión del 26–27 de octubre
 | Adaptar | Las rutas de API están en inglés (`/api/reservations`, `/api/admin/tables`…): cambiar a las de la sección 11.1 en `auth.service.ts`, `reservations.service.ts` y `admin-api.service.ts`. Revisar los nombres de campos de cada respuesta. |
 | Falta construir | **Panel del personal** completo (no existía: rutas `/personal/...`, guard de personal), modificar reserva (cliente), perfil, centro de notificaciones, página de respuesta al recordatorio, alerta de inasistencias. |
 
+### 12.1 App móvil (`frontend/mobile`)
+
+Creada en F7 con Angular 22, Ionic 9 y Capacitor 9 (Android). Solo el cliente y solo habla con `api-mobile`.
+
+| Aspecto | Decisión |
+|---|---|
+| Pantallas | Ingreso y creación de cuenta; cuatro pestañas: Reservar, Mis reservas, Avisos y Perfil; detalle, modificar y cancelar dentro de "Mis reservas" |
+| Pasos para reservar | 3 desde el ingreso: buscar (personas, zona y día), elegir la hora y confirmar (RNF-11) |
+| Sesión | El token (7 días) se guarda en el dispositivo (`localStorage`); un interceptor lo envía y, ante un 401, cierra la sesión y vuelve al ingreso |
+| Dirección de la API | `src/app/core/api.ts`: `http://localhost:3001/api` en el navegador y `http://10.0.2.2:3001/api` dentro del emulador de Android. Para un teléfono real, la IP del PC |
+| Capacitor | `appId` `ec.sirm.app`, `webDir` `dist/mobile/browser`, `cleartext` activado (Android bloquea HTTP sin cifrar desde Android 9); `minSdkVersion` 26 |
+| Diseño | `src/theme/variables.css` traduce la paleta de la web a variables de Ionic (RNF-29). Lo que no se puede deshacer se confirma con el diálogo de Ionic, no con `confirm()` |
+| Código | Archivos, clases y variables en inglés; URL, textos y comentarios en español. Copia los modelos y la lógica del flujo de reserva de la web adaptados a Ionic, sin importarlos |
+| Pruebas | 32 pruebas unitarias con el mismo runner que la web (`npm test -- --watch=false`) y el recorrido en el emulador de `docs/revision_app.md` |
+
 ---
 
 ## 13. Convenciones de código del backend (estilo `backend-HR`)
@@ -744,7 +759,7 @@ Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backe
 | **F4. Personal y administración** | Endpoints `/api/personal` y `/api/admin`; construir el panel del personal y conectar el panel de administración recuperado, con reportes y auditoría | CA-07, CA-08, CP-16, CP-18 a CP-22 | 2 |
 | **F5. Correos simulados y recordatorios** | Tarea programada en `api-web` (`node-cron`) que procesa `notificaciones` pendientes y escribe los correos simulados en `correos-simulados/`, reintentos, recordatorios y enlace de respuesta. Sin SMTP ni cuentas externas | CA-09, CP-23, CP-24 | 3 |
 | **F6. `api-mobile`** | En `backend/api-mobile/`: misma estructura de capas que `api-web` (sin copiar código compartido), solo endpoints de la sección 11.2, rechazo de roles no cliente; sin migraciones propias | CP-13, CP-17 | 3 |
-| **F7. App móvil** | En `frontend/mobile/`, Ionic + Angular + Capacitor: ingreso, registro, disponibilidad, reservar, mis reservas, modificar, cancelar, notificaciones, perfil; APK de prueba | CA-01 y CA-12 en Android | 3 |
+| **F7. App móvil** | En `frontend/mobile/`, Ionic + Angular + Capacitor: ingreso, registro, disponibilidad, reservar, mis reservas, modificar, cancelar, notificaciones, perfil; APK de prueba | CA-01 y CA-12 en Android. **Hecha:** `docs/revision_app.md` | 3 |
 | **F8. Cierre** | GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, mediciones de 9.1 (CP-27, memoria, Lighthouse), ensayo de la demo | CA-01 a CA-13; matriz de 9.3 sin filas **Pendiente** salvo las que dependen de la prueba con usuarios | 4 |
 
 ### 15.3 Estrategia si falta tiempo
@@ -812,3 +827,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.7 | 13-dic-2026 | Sección 9 completa según ISO/IEC 9126: las 27 subcaracterísticas con requisito y verificación (RNF-25 a RNF-36), calidad en uso (RNF-37 a RNF-40) y matriz de trazabilidad (9.3); F8 y E-10 | *(equipo)* |
 | 4.8 | 13-dic-2026 | Contraseña fuerte (8 a 72 caracteres con mayúscula, minúscula, número y símbolo) al registrarse, cambiarla y asignarla al personal (RF-01, RF-06, RF-51, RNF-01); botón para ver u ocultar la contraseña en la web | *(equipo)* |
 | 4.9 | 13-dic-2026 | F6: en `api-mobile` todas las rutas autenticadas exigen el rol cliente y el token dura 7 días (11.2); `cors` solo en `api-mobile`, porque la app no tiene proxy (13) | *(equipo)* |
+| 4.10 | 13-dic-2026 | F7: la app móvil (12.1) con sus decisiones (3 pasos para reservar, token en el dispositivo, dirección de la API según la plataforma, Capacitor y estilo Ionic) y la definición de terminado de F7 cumplida | *(equipo)* |
