@@ -98,6 +98,21 @@ APK de depuración (`frontend/mobile/android/app/build/outputs/apk/debug/app-deb
 
 Las dos aplicaciones, cada una con su API, dieron el mismo resultado sobre los mismos datos.
 
+## Probar en un teléfono real
+
+La API corre en el PC, así que el teléfono tiene que llegar a él por la red. Pasos:
+
+1. Conectar el teléfono y el PC a la **misma red Wi-Fi**.
+2. Ver la IP del PC en esa red: `ipconfig` (la "Dirección IPv4" del adaptador Wi-Fi; el router la puede cambiar).
+3. Permitir el puerto 3001 en el Firewall de Windows, una sola vez, en PowerShell **como administrador**:
+   `New-NetFirewallRule -DisplayName "SIRM api-mobile 3001" -Direction Inbound -Protocol TCP -LocalPort 3001 -Profile Any -Action Allow`
+   El perfil `Any` cubre las redes marcadas como públicas, que es como Windows marca una Wi-Fi nueva y donde bloquea todo lo entrante. En la red de casa conviene además ponerla como privada (Configuración → Red e Internet → Wi-Fi → la red → "Red privada").
+4. Escribir esa IP en la constante `servidor` de `frontend/mobile/src/app/core/api.ts` (en el emulador va `10.0.2.2`).
+5. `npm run android` y `cd android && gradlew assembleDebug`; instalar el APK en el teléfono (`adb install -r` con el teléfono en modo depuración por USB, o copiando el archivo).
+6. Con `api-mobile` corriendo en el PC (`npm run dev`), comprobar desde el navegador del teléfono que `http://<IP>:3001/` responde. Si no responde, es la red o el firewall, no la app.
+
+La app ya permite HTTP sin cifrar (`cleartext` en `capacitor.config.ts`) y `api-mobile` escucha en todas las interfaces del PC, así que no hace falta cambiar nada más.
+
 ## Observaciones
 1. El campo "Personas" es un campo de número: al tocarlo se abre el teclado numérico del teléfono. Los botones − y + evitan tener que escribir.
 2. Durante la prueba, el emulador actualizó solo "Android System WebView" y Android cerró la app. Al volver a abrirla, la sesión seguía iniciada, porque el token se guarda en el dispositivo.
