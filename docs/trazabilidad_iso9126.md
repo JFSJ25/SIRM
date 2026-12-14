@@ -51,7 +51,7 @@ Las filas que en el bloque anterior estaban marcadas con *(app)* ya se comprobar
 | Mantenibilidad | Cambiabilidad | RNF-24 | Git; `backend/schemas/migraciones/` | Historial de Git (un commit por tarea); 18 migraciones `001` a `018`, cada una con su `schema.sql` | Cumple |
 | Mantenibilidad | Estabilidad | RNF-33 | — | Resultado de las pruebas al cierre de este bloque (abajo): las cinco suites pasan al cerrar F8 | Cumple |
 | Mantenibilidad | Facilidad de prueba | RNF-19 | `backend/schemas/pruebas`, `backend/api-web/test`, `backend/api-mobile/test`, `frontend/web/src` y `frontend/mobile/src` | `npm test` en las cinco carpetas (abajo) | Cumple |
-| Mantenibilidad | Facilidad de prueba | RNF-20 | `.github/workflows/pruebas.yml`: en cada push crea un PostgreSQL 18 temporal, aplica `schema.sql` con `psql` y corre `npm test` de `schemas`, `api-web` y `api-mobile`. Sin despliegue (NA-32) | El paso que aplica `schema.sql` a una base vacía se probó en local con los mismos comandos. Falta la primera ejecución en GitHub, que ocurre con el push del equipo | Parcial (push) |
+| Mantenibilidad | Facilidad de prueba | RNF-20 | `.github/workflows/pruebas.yml`: en cada push crea un PostgreSQL 18 temporal, aplica `schema.sql` con `psql` y corre `npm test` de `schemas`, `api-web` y `api-mobile`. Sin despliegue (NA-32) | Primera ejecución en GitHub el 14/12/2026 (Pruebas #1, push del commit `ce35cc3` a `main`): **Success** en 50 s. El trabajo `pruebas` creó la base con `schema.sql` y corrió las tres suites de backend | Cumple |
 | Mantenibilidad | Cumplimiento | RNF-34 | `api-web` y `api-mobile`; en el frontend, nombres de archivos y clases en inglés, y textos y comentarios en español | Lista de chequeo de convenciones (abajo), revisada en las dos APIs y en la app | Cumple |
 | Portabilidad | Adaptabilidad | RNF-21 | `frontend/web`; `frontend/mobile` con `minSdkVersion` 26 (`android/variables.gradle`) | `revision_web.md`: tres roles en Chrome, Edge y Firefox (Firefox de Playwright); después del rediseño, en Chrome y Edge y, en F8, en Firefox 162: 21 pasos de los tres roles sin errores y 54 vistas a 375, 820 y 1366 px sin desbordes. `revision_app.md`: el APK se instala en Android 10 (API 29) y en Android 16 (API 36); el recorrido completo se hizo en Android 16, porque el WebView que trae la imagen de Android 10 del emulador (Chrome 74) es anterior al mínimo de Angular 22 (Chrome 109) y no se puede actualizar sin Play Store. Falta solo el recorrido en un teléfono real con Android 10 (o en un emulador con el WebView actualizado) | Parcial (Android 10) |
 | Portabilidad | Instalabilidad | RNF-22 | `README.md` (incluida la app y su APK); `.env.example` en `backend/schemas`, `backend/api-web` y `backend/api-mobile`; `schema.sql` | `esquema.test.js › schema.sql crea la base con los datos de la sección 3 del alcance` (cada prueba crea la base desde cero). En F8 se clonó el repositorio en una carpeta vacía y se siguió el README: base, cinco suites (55, 52, 18, 50 y 34 pruebas), las dos APIs, la web y la app en marcha, y una reserva hecha en la web que apareció en la app. El README se completó con lo que faltaba (`mediciones.md`, Instalación) | Cumple |
@@ -174,7 +174,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 4. RNF-30: Lighthouse de Accesibilidad con 100 en las 20 páginas principales de la web.
 5. RNF-21 (web): recorrido de los tres roles en Firefox después del rediseño.
 6. RNF-22: instalación desde cero siguiendo el README, con el README corregido.
-7. RNF-20: workflow de GitHub Actions listo; queda en Parcial hasta su primera ejecución en GitHub.
+7. RNF-20: GitHub Actions corre las pruebas en cada push; la primera ejecución (`ce35cc3`) terminó en verde.
 8. E-11 y CA-13: manual de usuario y guion de la demo, ensayado contra `sirm_pruebas`.
 
 **Cerradas en el bloque F7**
@@ -202,9 +202,8 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 **Pendientes**
 | Brecha | RNF | Cuándo |
 |---|---|---|
-| Primera ejecución de GitHub Actions después del push: anotar el resultado y pasar RNF-20 a Cumple | RNF-20 | Al hacer push |
 | Detener PostgreSQL con `api-web` corriendo (necesita una terminal de administrador): 1. `npm run dev` en `backend/api-web` e ingresar en la web; 2. `Stop-Service postgresql-x64-18` y recargar "Mis reservas": debe verse un mensaje claro y la API no debe cerrarse; 3. `Start-Service postgresql-x64-18` y recargar: los datos vuelven sin reiniciar la API | RNF-09 | Manual, 5 min |
-| Recorrido de la app en un teléfono con Android 10 y el WebView actualizado (la imagen del emulador trae uno anterior al mínimo de Angular 22) | RNF-21 | Si se consigue el teléfono |
+| Recorrido de la app en un teléfono con Android 10 y el WebView actualizado (la imagen del emulador trae uno anterior al mínimo de Angular 22). Los pasos para conectar el teléfono al PC están en `revision_app.md` | RNF-21 | Si se consigue el teléfono |
 | Prueba con personas y encuesta | RNF-12, 13, 29, 37–40 | Cuando el equipo la haga |
 | El horario del texto de inicio es fijo (`revision_web.md`, observación 1) | RNF-17 | Fuera del alcance: requiere una ruta pública nueva |
 
