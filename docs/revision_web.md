@@ -94,7 +94,7 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 | RNF-18 | Capas y reglas en la base | Cumple | Lectura del código |
 | RNF-19 | Pruebas de reglas | Cumple | 54 pruebas de la base |
 | RNF-20 | Integración continua | Pendiente | F8 |
-| RNF-21 | Chrome, Firefox y Edge | Cumple | Recorrido de los tres roles en los tres. Firefox fue el de Playwright, no el instalado en Windows |
+| RNF-21 | Chrome, Firefox y Edge | Cumple | Recorrido de los tres roles en los tres. Firefox fue el de Playwright, no el instalado en Windows. Repetido en Firefox después del rediseño (abajo) |
 | RNF-22 | README y `.env.example` | Cumple | Revisado para lo que existe hoy |
 | RNF-23 | Mismo resultado en web y móvil | Pendiente | F6 y F7 |
 | RNF-24 | Un commit por tarea | Cumple | Historial de Git |
@@ -105,7 +105,20 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 3. Si PostgreSQL se reiniciaba, la API se cerraba. Ahora lo anota en la consola y vuelve a conectarse.
 
 ## Rediseño
-Después de esta revisión se rediseñó toda la web, sin cambiar rutas, APIs ni base. Se volvió a recorrer en Chrome y Edge: registro, reserva, modificación, cancelación, notificaciones y eliminar la cuenta; en el panel, registrar, confirmar, cambiar de mesa y cancelar. Todas las páginas se abrieron a 375, 820 y 1366 px, sin desbordes. Falta repetirlo en Firefox.
+Después de esta revisión se rediseñó toda la web, sin cambiar rutas, APIs ni base. Se volvió a recorrer en Chrome y Edge: registro, reserva, modificación, cancelación, notificaciones y eliminar la cuenta; en el panel, registrar, confirmar, cambiar de mesa y cancelar. Todas las páginas se abrieron a 375, 820 y 1366 px, sin desbordes. En F8 se repitió en Firefox (abajo).
+
+## Firefox después del rediseño (F8, 14 de diciembre de 2026)
+Firefox 162 de Playwright. Firefox no está instalado en este equipo, igual que en la revisión anterior. La web corría en `ng serve` (4200) y `api-web` sobre `sirm_pruebas` con `datos_prueba.sql`, recién creada.
+
+| Rol | Pasos | Resultado |
+|---|---|---|
+| Cliente | Crear cuenta; reservar (mañana, primera hora, confirmar): RES-20261215-0003; modificar a otra hora; cancelar con el diálogo; ver los tres avisos y marcar uno como leído; eliminar la cuenta (después ya no ingresa) | Bien |
+| Personal | Registrar una reserva sin cuenta; verla en el día siguiente; confirmarla; cambiarla de mesa; cancelarla con motivo; abrir la cuadrícula de mesas | Bien |
+| Administrador | Abrir resumen, mesas, horarios y reglas, cierres, clientes, personal, reportes y auditoría, sin mensajes de error | Bien |
+
+Fueron 21 pasos, todos bien y sin errores en la consola. Además se abrieron 18 páginas de los tres roles a 375, 820 y 1366 px (54 vistas), ninguna con desborde horizontal.
+
+**Observación:** con `npm start`, Firefox mostró en la consola `error loading dynamically imported module: /@ng/component?...` al entrar a algunas páginas, aunque las páginas funcionaron. Esa ruta es el reemplazo en caliente de componentes (HMR) del servidor de desarrollo de Angular. Con `ng serve --no-hmr` el mismo recorrido terminó sin ningún error, y la web compilada (`npm run build`) no incluye HMR. No afecta la demo.
 
 ## Observaciones
 1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.
