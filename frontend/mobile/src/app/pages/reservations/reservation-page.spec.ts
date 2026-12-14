@@ -108,6 +108,22 @@ describe('ReservationPage', () => {
     );
   });
 
+  it('keeps the search and the times when going back to choose another time', () => {
+    changePeople(4);
+    chooseZone('Terraza');
+    search({ horarios: [{ hora: '19:00' }, { hora: '20:00' }], otra_zona: null });
+    click('.time-option');
+    click('.back-button');
+
+    // Vuelve a consultar con lo mismo y muestra la mesa y las horas otra vez
+    expect(answer({ horarios: [{ hora: '19:00' }, { hora: '20:00' }], otra_zona: null })).toBe(
+      `${apiUrl}/disponibilidad?fecha=${dateFromToday(0)}&personas=4&zona=Terraza`,
+    );
+    expect(page.querySelector('h1')?.textContent).toContain('Mesa para cuatro');
+    expect(page.querySelectorAll('app-table-mark .seat')).toHaveLength(4);
+    expect(times()).toEqual(['19:00', '20:00']);
+  });
+
   it('starts with the search kept from before and looks for times right away', () => {
     fixture.destroy();
     TestBed.inject(ReservationSearchService).save({

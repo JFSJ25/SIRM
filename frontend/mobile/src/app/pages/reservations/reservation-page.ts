@@ -47,6 +47,7 @@ export class ReservationPage {
   protected readonly step = signal<ReservationStep>('search');
   // Lo que el cliente ya había buscado en esta sesión; si hay algo, se consulta solo
   protected readonly search = inject(ReservationSearchService);
+  // Al volver de "Elegir otra hora", el formulario empieza con lo elegido (slot) y busca solo
   protected readonly initial = this.search.criteria();
   protected readonly slot = signal<SelectedSlot | null>(null);
   protected readonly reservation = signal<Reservation | null>(null);

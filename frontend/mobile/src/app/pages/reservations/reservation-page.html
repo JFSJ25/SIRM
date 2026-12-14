@@ -11,7 +11,7 @@
   @switch (step()) {
     @case ('search') {
       <app-availability-form
-        [initial]="initial"
+        [initial]="slot() ?? initial"
         (criteriaChange)="search.save($event)"
         (slotSelected)="chooseSlot($event)"
       />

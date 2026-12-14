@@ -80,6 +80,11 @@ ion-back-button {
   text-transform: none;
   letter-spacing: normal;
 }
+/* Botones del diálogo de confirmar (shared/confirm.ts). Ionic les pone mayúsculas con una regla
+   más específica, por eso aquí hace falta !important */
+ion-alert button.alert-button {
+  text-transform: none !important;
+}
 ion-button {
   --border-radius: 10px;
   min-height: 48px;
