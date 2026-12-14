@@ -61,3 +61,39 @@ Nested Loop (actual rows=1.00 loops=1)
 ```
 
 Lo comprueba también `esquema.test.js › RNF-32: las búsquedas por fecha y estado y por cliente usan sus índices`, que repite este historial en una transacción y revisa el plan de `fn_listar_reservas` y de `fn_reservas_usuario`.
+
+## Lighthouse: Accesibilidad (RNF-30)
+
+**Meta:** Accesibilidad ≥ 80 en las páginas principales de la web.
+
+**Cómo se midió** (14 de diciembre de 2026):
+- Lighthouse 13 en Chromium, con la web en `npm start` (4200) y `api-web` sobre `sirm` con los datos de prueba.
+- Cada página se abrió con la sesión del rol que la usa (`cliente01`, `personal1`, `admin`), guardada antes de cargarla, igual que la web después de ingresar.
+- Se midió dos veces: en escritorio y emulando un celular.
+
+| Rol | Página | Escritorio | Celular |
+|---|---|---|---|
+| Visitante | `/` (inicio y búsqueda) | 100 | 100 |
+| Visitante | `/ingresar` | 100 | 100 |
+| Visitante | `/crear-cuenta` | 100 | 100 |
+| Cliente | `/reservar` | 100 | 100 |
+| Cliente | `/mis-reservas` | 100 | 100 |
+| Cliente | `/mis-reservas/:codigo` (detalle) | 100 | 100 |
+| Cliente | `/mis-reservas/:codigo/modificar` | 100 | 100 |
+| Cliente | `/notificaciones` | 100 | 100 |
+| Cliente | `/perfil` | 100 | 100 |
+| Personal | `/personal` (reservas del día) | 100 | 100 |
+| Personal | `/personal/nueva` | 100 | 100 |
+| Personal | `/personal/mesas` (cuadrícula) | 100 | 100 |
+| Administrador | `/admin` (resumen) | 100 | 100 |
+| Administrador | `/admin/mesas` | 100 | 100 |
+| Administrador | `/admin/configuracion` | 100 | 100 |
+| Administrador | `/admin/cierres` | 100 | 100 |
+| Administrador | `/admin/clientes` | 100 | 100 |
+| Administrador | `/admin/personal` | 100 | 100 |
+| Administrador | `/admin/reportes` | 100 | 100 |
+| Administrador | `/admin/auditoria` | 100 | 100 |
+
+**Resultado:** las 20 páginas obtienen 100 en las dos mediciones. No hubo que corregir nada.
+
+**Observación:** Lighthouse incluye una auditoría experimental que no suma al puntaje, `label-content-name-mismatch`. En las páginas que tienen la búsqueda (inicio, reservar, modificar y nueva reserva del personal) marca los 7 botones de día: muestran "mar 15" y el lector de pantalla lee "martes 15 de diciembre". El nombre leído es más claro que el visible, así que se dejó así.
