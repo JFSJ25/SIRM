@@ -1,6 +1,6 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.10, sección 9. Última actualización: 13 de diciembre de 2026, al cerrar F7 (app móvil). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Ya están todas las partes del sistema; lo que falta es de F8 o depende de la prueba con personas.
+Alcance 4.10, sección 9. Última actualización: 14 de diciembre de 2026, al cerrar F8 (cierre del proyecto). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
@@ -15,6 +15,7 @@ Las filas que en el bloque anterior estaban marcadas con *(app)* ya se comprobar
 - API móvil: `backend/api-mobile/test/*.test.js` (`npm test` en `backend/api-mobile`) y `backend/api-mobile/test/api-mobile.http`. `coexistencia.test.js` levanta `api-web` en el puerto 3102 junto a `api-mobile` en el 3101, sobre `sirm_pruebas`.
 - Web: `frontend/web/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en navegador registrado en [revision_web.md](revision_web.md).
 - App: `frontend/mobile/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en el emulador de Android registrado en [revision_app.md](revision_app.md), con capturas en [capturas_app](capturas_app). Las pruebas de la app se citan con el prefijo `mobile/`.
+- F8: [mediciones.md](mediciones.md) (CP-27, memoria, `EXPLAIN`, Lighthouse e instalación desde cero), [respaldo.md](respaldo.md), [guion_demo.md](guion_demo.md) (con su ensayo) y [manual_usuario.md](manual_usuario.md). Integración continua: `.github/workflows/pruebas.yml`.
 - Las pruebas se citan como `archivo › nombre de la prueba`.
 
 ## 9.1 Calidad interna y externa
@@ -31,9 +32,9 @@ Las filas que en el bloque anterior estaban marcadas con *(app)* ya se comprobar
 | Funcionalidad | Seguridad | RNF-05 | `auth.service.js`: `expiresIn: '8h'` en `api-web` y `'7d'` en `api-mobile`; en la app, el token vive en `localStorage` y el interceptor cierra la sesión ante un 401 | `api.test.js › RNF-05: un token de sesión vencido responde 401`; `api-mobile/api.test.js › RNF-05: el token dura 7 días y uno vencido responde 401`; `mobile/auth.service.spec.ts › creates an account and keeps the session in the device` y `› closes the session and goes to sign in when the API rejects the token`. En el emulador, la sesión siguió abierta después de que Android cerrara la app (`revision_app.md`, observación 2) | Cumple |
 | Funcionalidad | Seguridad | RNF-06 | `utils/errores.js` (`responderError`); la búsqueda de clientes del personal no devuelve el correo (`personal.repository.js`) | `errores.test.js › RNF-06…` en las dos APIs; CP-15, CP-16 y CP-17 (arriba). La app solo muestra el campo `mensaje` que recibe (`core/api-error.ts`) | Cumple |
 | Funcionalidad | Cumplimiento | RNF-27 | Ver la lista de chequeo LOPDP (abajo) | Lista de chequeo LOPDP, revisada también en la app | Cumple |
-| Fiabilidad | Madurez | RNF-08 | Cada operación de reserva es una rutina (una transacción); restricción de exclusión | `modificar_cancelar.test.js › CP-12: modifica si hay disponibilidad; si no, la original queda intacta`; `npm test` de `schemas`, `api-web` y `api-mobile` sin fallos al cierre de este bloque (abajo) | Cumple |
-| Fiabilidad | Tolerancia a fallos | RNF-09 | `correos.service.js` (el fallo queda `fallida` y se reintenta); `connection.js` de las dos APIs (`pool.on('error')`); `errores.js` | `correos.test.js › CP-23: si no se puede escribir, la reserva se crea y el correo se reintenta`; `errores.test.js › RNF-09: con la base detenida responde 500 con un mensaje claro` en `api-web` y en `api-mobile`. Falta la prueba manual: detener PostgreSQL con la API corriendo y anotar el resultado | Parcial |
-| Fiabilidad | Recuperabilidad | RNF-10 | — | Respaldo y restauración probados una vez | Pendiente (F8) |
+| Fiabilidad | Madurez | RNF-08 | Cada operación de reserva es una rutina (una transacción); restricción de exclusión | `modificar_cancelar.test.js › CP-12: modifica si hay disponibilidad; si no, la original queda intacta`; `npm test` de `schemas`, `api-web` y `api-mobile` sin fallos al cierre de este bloque (abajo); en F8 se corrigió una prueba de `esquema.test.js` que fallaba solo los lunes por los datos de prueba, no por la base | Cumple |
+| Fiabilidad | Tolerancia a fallos | RNF-09 | `correos.service.js` (el fallo queda `fallida` y se reintenta); `connection.js` de las dos APIs (`pool.on('error')`); `errores.js` | `correos.test.js › CP-23: si no se puede escribir, la reserva se crea y el correo se reintenta`; `errores.test.js › RNF-09: con la base detenida responde 500 con un mensaje claro` en `api-web` y en `api-mobile`. Si PostgreSQL se reinicia, la API lo anota y vuelve a conectarse (`revision_web.md`, corrección 3; en F8, al recrear `sirm_pruebas` con las APIs corriendo, la consola mostró "Se perdió una conexión con PostgreSQL" y la API siguió respondiendo). Falta la prueba manual con el servicio detenido: en F8 no se pudo hacer, porque `Stop-Service` necesita permisos de administrador (pasos en Brechas) | Parcial |
+| Fiabilidad | Recuperabilidad | RNF-10 | `docs/respaldo.md`: respaldo con pgAdmin (Backup, formato Custom) o `pg_dump -Fc`, y restauración con Restore o `pg_restore` | `respaldo.md`, prueba del 14/12/2026: `sirm` respaldada y restaurada en `sirm_restaurada`, con los mismos conteos en las 11 tablas, 33 rutinas y 102 restricciones; la misma disponibilidad y una reserva creada en las dos | Cumple |
 | Fiabilidad | Cumplimiento | RNF-28 | `schema.sql`: llave primaria en cada tabla, llaves foráneas, `CHECK` en columnas y tablas, la exclusión y la FK compuesta `(mesa_id, zona_preferida_id)` | Lista de chequeo de la base (abajo); `esquema.test.js › BD-02: mesa_id se verifica aunque no haya zona preferida`; `concurrencia.test.js › RN-01` | Cumple |
 | Usabilidad | Comprensibilidad | RNF-12 | Flujo de reserva de la web y de la app | Prueba con ≥ 5 personas (`guion_pruebas_usuarios.md`) | Pendiente (personas) |
 | Usabilidad | Comprensibilidad | RNF-15 | Mensajes de las rutinas (`RAISE EXCEPTION` en español, con la regla en `DETAIL`); `errores.js`; pantallas de la web | Los 36 `RAISE EXCEPTION` de `schema.sql` están en español y todos los que ve el usuario llevan `DETAIL` (el que no, falta de un parámetro, es interno y responde 500). Las pruebas de la base comparan el mensaje (`apoyo.js › rechaza`); `errores.test.js › Las reglas de la base llegan con su mensaje…`; navegador en `revision_web.md`; en la app, los mensajes de la base se vieron tal cual en el emulador y en `mobile/my-reservations-page.spec.ts › shows the message of the API when the time limit has passed (RN-08)` | Cumple |
@@ -41,19 +42,19 @@ Las filas que en el bloque anterior estaban marcadas con *(app)* ya se comprobar
 | Usabilidad | Operabilidad | RNF-11 | Web: inicio → `/reservar`. App: pestaña "Reservar" | `revision_web.md`: 4 pasos desde el ingreso (2 si la búsqueda empezó en el inicio). `revision_app.md`: 3 pasos en la app (buscar, elegir la hora y confirmar), contados también en el emulador y en `mobile/reservation-page.spec.ts › creates the reservation in 3 steps…` | Cumple |
 | Usabilidad | Operabilidad | RNF-14 | Bootstrap y `styles.css` | `revision_web.md`: todas las páginas a 375, 820 y 1366 px, sin desbordes, después del rediseño | Cumple |
 | Usabilidad | Atractividad | RNF-29 | `frontend/web/src/styles.css` (variables `--color-*`) y `frontend/mobile/src/theme/variables.css` (las mismas en variables de Ionic) | Diseño único en la web (`revision_web.md`, rediseño) y la misma paleta y letra en la app, con sus componentes Ionic (`revision_app.md` y capturas del emulador); después, la app tomó también la barra amarilla, el logo y la mesa de la web (`revision_app.md`, rediseño). Falta la encuesta (media ≥ 4) | Parcial (personas) |
-| Usabilidad | Cumplimiento | RNF-30 | Plantillas de `frontend/web` y de `frontend/mobile` | Revisión en las 37 plantillas de la web: todo `input`, `select` y `textarea` tiene `label` o `aria-label`; las acciones son `button` o enlaces; no hay imágenes sin `alt`; `index.html` con `lang="es"`. En la app, cada `ion-input` lleva `label`, los botones de icono `aria-label` y los mensajes `role="alert"` o `role="status"`. Falta Lighthouse ≥ 80 | Parcial (F8) |
-| Eficiencia | Comportamiento temporal | RNF-16 | `fn_horarios_disponibles`; índices | `rendimiento.test.js › CP-27: disponibilidad con 10 usuarios a la vez` (en local, 95 % en unos 30 ms, según `revision_web.md`). Falta la medición formal de F8, con las dos APIs | Parcial (F8) |
-| Eficiencia | Utilización de recursos | RNF-31 | `connection.js` de las dos APIs: `max: 10`, escrito a la vista | Configuración del pool en `api-web` y en `api-mobile`. Falta medir la memoria durante CP-27 | Parcial (F8) |
-| Eficiencia | Cumplimiento | RNF-32 | Índices de `schema.sql` | `EXPLAIN` de las búsquedas por fecha y estado y por cliente, una vez | Pendiente (F8, prioridad C) |
+| Usabilidad | Cumplimiento | RNF-30 | Plantillas de `frontend/web` y de `frontend/mobile` | Lighthouse 13 (Accesibilidad): **100 en las 20 páginas principales** de la web (visitante, cliente, personal y administrador, cada una con su sesión), en escritorio y en celular (`mediciones.md`). Revisión de las 37 plantillas de la web: todo `input`, `select` y `textarea` tiene `label` o `aria-label`; las acciones son `button` o enlaces; no hay imágenes sin `alt`; `index.html` con `lang="es"`. En la app, cada `ion-input` lleva `label`, los botones de icono `aria-label` y los mensajes `role="alert"` o `role="status"` | Cumple |
+| Eficiencia | Comportamiento temporal | RNF-16 | `fn_horarios_disponibles`; índices | `api-web/rendimiento.test.js › CP-27: disponibilidad con 10 usuarios a la vez` y `api-mobile/rendimiento.test.js › CP-27 … en la API móvil`: 200 consultas con 97 reservas, 95 % en 28 a 53 ms. Las dos APIs a la vez, como procesos aparte sobre `sirm` (10 clientes en cada una): 95 % en 75 ms (web) y 64 ms (móvil), sin errores (`mediciones.md`). La meta es 2 s | Cumple |
+| Eficiencia | Utilización de recursos | RNF-31 | `connection.js` de las dos APIs: `max: 10`, escrito a la vista | Las dos pruebas de rendimiento exigen menos de 200 MB al terminar CP-27: 85 a 86 MB, contando la API y las pruebas. Las dos APIs a la vez durante la carga: memoria máxima de 64 MB (`api-web`) y 61 MB (`api-mobile`) (`mediciones.md`) | Cumple |
+| Eficiencia | Cumplimiento | RNF-32 | Índices `reservas_fecha_estado_idx` y `reservas_usuario_fecha_idx` de `schema.sql` | `EXPLAIN ANALYZE` sobre `sirm` (`mediciones.md`): con 100 reservas PostgreSQL lee la tabla completa, que con tan pocas filas es lo correcto; con un historial de tres años (19 270 reservas) `fn_listar_reservas` usa `reservas_fecha_estado_idx` y la búsqueda por cliente usa `reservas_usuario_fecha_idx`. Lo repite `esquema.test.js › RNF-32: las búsquedas por fecha y estado y por cliente usan sus índices` | Cumple |
 | Mantenibilidad | Analizabilidad | RNF-18 | `api-web/src` y `api-mobile/src`: `routes → controllers → services → repositories → database`; reglas en rutinas de la base, nunca repetidas en JavaScript. En la app, `core/` (servicios), `shared/` y `pages/` | Lista de chequeo de convenciones (abajo); `revision_web.md` y `revision_app.md`. La app no decide ninguna regla: muestra lo que responde `api-mobile` | Cumple |
 | Mantenibilidad | Cambiabilidad | RNF-17 | Tablas `configuracion`, `horarios_atencion`, `turnos_ingreso` | `admin.test.js › RF-46 y CA-08`, `› RF-47 y CA-08`, `› RF-48 y CA-08: los parámetros cambian la disponibilidad…`. Observación: el horario del texto de la página de inicio es fijo (`revision_web.md`, observación 1) | Cumple |
 | Mantenibilidad | Cambiabilidad | RNF-24 | Git; `backend/schemas/migraciones/` | Historial de Git (un commit por tarea); 18 migraciones `001` a `018`, cada una con su `schema.sql` | Cumple |
-| Mantenibilidad | Estabilidad | RNF-33 | — | Resultado de las pruebas al cierre de este bloque (abajo): las tres suites de backend y la de la web siguen pasando después de agregar `api-mobile` | Cumple |
+| Mantenibilidad | Estabilidad | RNF-33 | — | Resultado de las pruebas al cierre de este bloque (abajo): las cinco suites pasan al cerrar F8 | Cumple |
 | Mantenibilidad | Facilidad de prueba | RNF-19 | `backend/schemas/pruebas`, `backend/api-web/test`, `backend/api-mobile/test`, `frontend/web/src` y `frontend/mobile/src` | `npm test` en las cinco carpetas (abajo) | Cumple |
-| Mantenibilidad | Facilidad de prueba | RNF-20 | — | GitHub Actions con las pruebas en cada push | Pendiente (F8) |
+| Mantenibilidad | Facilidad de prueba | RNF-20 | `.github/workflows/pruebas.yml`: en cada push crea un PostgreSQL 18 temporal, aplica `schema.sql` con `psql` y corre `npm test` de `schemas`, `api-web` y `api-mobile`. Sin despliegue (NA-32) | El paso que aplica `schema.sql` a una base vacía se probó en local con los mismos comandos. Falta la primera ejecución en GitHub, que ocurre con el push del equipo | Parcial (push) |
 | Mantenibilidad | Cumplimiento | RNF-34 | `api-web` y `api-mobile`; en el frontend, nombres de archivos y clases en inglés, y textos y comentarios en español | Lista de chequeo de convenciones (abajo), revisada en las dos APIs y en la app | Cumple |
-| Portabilidad | Adaptabilidad | RNF-21 | `frontend/web`; `frontend/mobile` con `minSdkVersion` 26 (`android/variables.gradle`) | `revision_web.md`: tres roles en Chrome, Edge y Firefox (Firefox de Playwright); después del rediseño, solo Chrome y Edge. `revision_app.md`: el APK se instala en Android 10 (API 29) y en Android 16 (API 36); el recorrido completo se hizo en Android 16, porque el WebView que trae la imagen de Android 10 del emulador (Chrome 74) es anterior al mínimo de Angular 22 (Chrome 109) y no se puede actualizar sin Play Store. Falta repetir el recorrido de la web en Firefox | Parcial (F8) |
-| Portabilidad | Instalabilidad | RNF-22 | `README.md` (incluida la app y su APK); `.env.example` en `backend/schemas`, `backend/api-web` y `backend/api-mobile`; `schema.sql` | `esquema.test.js › schema.sql crea la base con los datos de la sección 3 del alcance` (cada prueba crea la base desde cero). Falta instalar todo desde cero siguiendo el README | Parcial (F8) |
+| Portabilidad | Adaptabilidad | RNF-21 | `frontend/web`; `frontend/mobile` con `minSdkVersion` 26 (`android/variables.gradle`) | `revision_web.md`: tres roles en Chrome, Edge y Firefox (Firefox de Playwright); después del rediseño, en Chrome y Edge y, en F8, en Firefox 162: 21 pasos de los tres roles sin errores y 54 vistas a 375, 820 y 1366 px sin desbordes. `revision_app.md`: el APK se instala en Android 10 (API 29) y en Android 16 (API 36); el recorrido completo se hizo en Android 16, porque el WebView que trae la imagen de Android 10 del emulador (Chrome 74) es anterior al mínimo de Angular 22 (Chrome 109) y no se puede actualizar sin Play Store. Falta solo el recorrido en un teléfono real con Android 10 (o en un emulador con el WebView actualizado) | Parcial (Android 10) |
+| Portabilidad | Instalabilidad | RNF-22 | `README.md` (incluida la app y su APK); `.env.example` en `backend/schemas`, `backend/api-web` y `backend/api-mobile`; `schema.sql` | `esquema.test.js › schema.sql crea la base con los datos de la sección 3 del alcance` (cada prueba crea la base desde cero). En F8 se clonó el repositorio en una carpeta vacía y se siguió el README: base, cinco suites (55, 52, 18, 50 y 34 pruebas), las dos APIs, la web y la app en marcha, y una reserva hecha en la web que apareció en la app. El README se completó con lo que faltaba (`mediciones.md`, Instalación) | Cumple |
 | Portabilidad | Coexistencia | RNF-23 | Las dos APIs sobre la misma base, con las reglas solo en las rutinas; la web y la app, cada una con la suya | `api-mobile/coexistencia.test.js`: las dos APIs corriendo a la vez (3101 y 3102) dan la misma disponibilidad, la misma reserva y el mismo mensaje y código al rechazar una regla (`› CA-12 y RNF-23`, 2 pruebas) y CP-13. En vivo (`revision_app.md`): `api-web` (3000), `api-mobile` (3001), la web (4200) y la app en el emulador, todas a la vez sobre `sirm`, con el mismo cliente y los mismos datos | Cumple |
 | Portabilidad | Reemplazabilidad | RNF-35 | Mismos endpoints del cliente en las dos APIs (secciones 11.1 y 11.2) y las mismas pantallas del cliente en la web y en la app | `api-mobile/coexistencia.test.js › CA-12 y RNF-35: una reserva creada en la app se gestiona desde la web` (creada en `api-mobile`, modificada en `api-web`, cancelada en `api-mobile`). Repetido con las aplicaciones reales (`revision_app.md`, capturas 04 a 08): RES-20261217-0003 creada en el teléfono, modificada en la web y cancelada en el teléfono; RES-20261219-0003 creada en la web y modificada en el teléfono | Cumple |
 | Portabilidad | Cumplimiento | RNF-36 | `README.md`, sección Requisitos | Indica Node.js 24 y PostgreSQL 14 o superior; solo HTTP/JSON, `pg`, Express, Angular, Bootstrap, Ionic y Capacitor, todos gratuitos y estándar | Cumple |
@@ -166,7 +167,17 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 
 ## Brechas
 
-**Cerradas en este bloque (F7)**
+**Cerradas en este bloque (F8)**
+1. RNF-10: respaldo y restauración probados y documentados (`respaldo.md`).
+2. RNF-16 y RNF-31: CP-27 con las dos APIs, también a la vez como procesos aparte, y la memoria de cada una (`mediciones.md`; `rendimiento.test.js` en las dos APIs).
+3. RNF-32: `EXPLAIN` de las búsquedas frecuentes y prueba automática de que usan sus índices.
+4. RNF-30: Lighthouse de Accesibilidad con 100 en las 20 páginas principales de la web.
+5. RNF-21 (web): recorrido de los tres roles en Firefox después del rediseño.
+6. RNF-22: instalación desde cero siguiendo el README, con el README corregido.
+7. RNF-20: workflow de GitHub Actions listo; queda en Parcial hasta su primera ejecución en GitHub.
+8. E-11 y CA-13: manual de usuario y guion de la demo, ensayado contra `sirm_pruebas`.
+
+**Cerradas en el bloque F7**
 1. RNF-25 y los RF del cliente marcados W+M: ya existe la app, con pruebas unitarias y el recorrido en el emulador.
 2. RNF-11: reservar desde la app toma 3 pasos desde el ingreso.
 3. RNF-23 y RNF-35 con las aplicaciones reales: la web y la app funcionando a la vez sobre la misma base, con la misma reserva gestionada desde las dos (CA-01 y CA-12).
@@ -191,15 +202,9 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 **Pendientes**
 | Brecha | RNF | Cuándo |
 |---|---|---|
-| Recorrido de la app en un emulador o teléfono con Android 10 y el WebView actualizado (la imagen del emulador trae uno anterior al mínimo de Angular 22) | RNF-21 | F8 |
-| Detener PostgreSQL con la API corriendo y anotar el resultado | RNF-09 | Cualquier momento (manual, 5 min) |
-| Repetir el recorrido en Firefox después del rediseño | RNF-21 | F8 |
-| Respaldo y restauración probados | RNF-10 | F8 |
-| GitHub Actions | RNF-20 | F8 |
-| Medición de CP-27 con las dos APIs y memoria < 200 MB | RNF-16, 31 | F8 |
-| Lighthouse ≥ 80 en las páginas principales | RNF-30 | F8 |
-| `EXPLAIN` de las búsquedas frecuentes | RNF-32 | F8 (prioridad C) |
-| Instalar todo desde cero siguiendo el README | RNF-22 | F8 |
+| Primera ejecución de GitHub Actions después del push: anotar el resultado y pasar RNF-20 a Cumple | RNF-20 | Al hacer push |
+| Detener PostgreSQL con `api-web` corriendo (necesita una terminal de administrador): 1. `npm run dev` en `backend/api-web` e ingresar en la web; 2. `Stop-Service postgresql-x64-18` y recargar "Mis reservas": debe verse un mensaje claro y la API no debe cerrarse; 3. `Start-Service postgresql-x64-18` y recargar: los datos vuelven sin reiniciar la API | RNF-09 | Manual, 5 min |
+| Recorrido de la app en un teléfono con Android 10 y el WebView actualizado (la imagen del emulador trae uno anterior al mínimo de Angular 22) | RNF-21 | Si se consigue el teléfono |
 | Prueba con personas y encuesta | RNF-12, 13, 29, 37–40 | Cuando el equipo la haga |
 | El horario del texto de inicio es fijo (`revision_web.md`, observación 1) | RNF-17 | Fuera del alcance: requiere una ruta pública nueva |
 
@@ -207,8 +212,8 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 
 | Carpeta | Comando | Resultado |
 |---|---|---|
-| `backend/schemas` | `npm test` | 54 pruebas, 54 pasan |
-| `backend/api-web` | `npm test` | 52 pruebas, 52 pasan |
-| `backend/api-mobile` | `npm test` | 17 pruebas, 17 pasan |
-| `frontend/web` | `npm test -- --watch=false` | 50 pruebas en 17 archivos, todas pasan (sin cambios en este bloque) |
-| `frontend/mobile` | `npm test -- --watch=false` | 32 pruebas en 9 archivos, todas pasan (nuevas en este bloque) |
+| `backend/schemas` | `npm test` | 55 pruebas, 55 pasan (nueva: RNF-32) |
+| `backend/api-web` | `npm test` | 52 pruebas, 52 pasan (CP-27 mide además la memoria) |
+| `backend/api-mobile` | `npm test` | 18 pruebas, 18 pasan (nueva: CP-27 en la API móvil) |
+| `frontend/web` | `npm test -- --watch=false` | 50 pruebas en 17 archivos, todas pasan |
+| `frontend/mobile` | `npm test -- --watch=false` | 34 pruebas en 9 archivos, todas pasan |
