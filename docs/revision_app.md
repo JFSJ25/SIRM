@@ -1,0 +1,90 @@
+# Revisión de la app móvil
+
+Fecha: 13 de diciembre de 2026. Alcance 4.9, secciones 6, 9 y 11.2. Solo la app (`frontend/mobile`); la web se revisó en [revision_web.md](revision_web.md).
+
+**Cómo se comprobó**
+- **Pruebas automáticas:** `frontend/mobile/src/app/**/*.spec.ts` (`npm test -- --watch=false`), 32 pruebas.
+- **API móvil:** las pruebas de `backend/api-mobile/test`, que ya cubren las mismas rutas desde el servidor.
+- **Navegador:** la app servida en `http://localhost:8100` contra `api-mobile` en el 3001.
+- **Android:** APK de depuración instalado en el emulador (ver abajo).
+
+## Pasos para reservar (RNF-11)
+
+Desde el ingreso, **3 pasos**:
+
+1. **Buscar:** en la pestaña "Reservar" se eligen personas, zona y día y se pulsa "Ver horarios".
+2. **Elegir la hora** entre las ofrecidas.
+3. **Confirmar reserva** (las observaciones son opcionales).
+
+Después de la primera búsqueda, cambiar las personas, la zona o el día vuelve a consultar solo, sin pulsar nada más. Lo comprueba `reservation-page.spec.ts › creates the reservation in 3 steps and shows what the API saved (RNF-11)`. La web necesita 4 (o 2 si la búsqueda empieza en el inicio): la app entra directo a la búsqueda al ingresar.
+
+## Requisitos funcionales del cliente
+
+| ID | Requisito | Estado | Comprobación |
+|---|---|---|---|
+| RF-01 | Registro con contraseña fuerte | Cumple | `password-input.spec.ts` (misma regla y mensaje que la API); pantalla "Crear cuenta" con los requisitos marcándose y el botón de ver u ocultar |
+| RF-02 | Correo repetido | Cumple | La API responde 409 y la pantalla muestra su mensaje |
+| RF-03 | Ingresar y cerrar sesión | Cumple | `auth.service.spec.ts`; `sign-in-page.spec.ts`; en el perfil, "Cerrar sesión" |
+| RF-04 | Solo clientes | Cumple | `sign-in-page.spec.ts › shows the message of the API when the account is not a customer` (CP-17); la app no tiene pantallas de personal ni de administración |
+| RF-05 | Ver y editar el perfil | Cumple | `profile-page.spec.ts › shows the account and saves the new name and phone` |
+| RF-06 | Cambiar la contraseña | Cumple | `profile-page.spec.ts › does not send a weak password` |
+| RF-07 | Eliminar la cuenta | Cumple | `profile-page.spec.ts` (3 pruebas: con el diálogo aceptado, rechazado y con reservas próximas) |
+| RF-08 | Buscar horarios | Cumple | `reservation-page.spec.ts`; `reservations.service.spec.ts` |
+| RF-10 | Cada 30 minutos | Cumple | Los horarios son los que devuelve `fn_horarios_disponibles`; la app no los calcula |
+| RF-11 | Avisar si hay en la otra zona | Cumple | `reservation-page.spec.ts › suggests the other zone without changing the one asked for` |
+| RF-12 | No ofrecer fechas que no valen | Cumple | El calendario no deja elegir días pasados (`min`); lo demás lo decide la base |
+| RF-13 | Más de 10 personas | Cumple | `reservation-page.spec.ts › shows the message of the API when the party is too big` |
+| RF-14 a RF-17 | Crear la reserva y ver la confirmación | Cumple | `reservation-page.spec.ts › creates the reservation in 3 steps…` (código, mesa y estado tal como los devuelve la API) |
+| RF-18 | Próximas e historial | Cumple | `my-reservations-page.spec.ts › separates upcoming reservations from the history` |
+| RF-19 | Detalle | Cumple | Página de detalle con el resumen y las acciones |
+| RF-20 | Modificar | Cumple | `edit-reservation-page.spec.ts` (2 pruebas, incluida la de CP-12) |
+| RF-21 | Cancelar | Cumple | `my-reservations-page.spec.ts` (3 pruebas: aceptando el diálogo, rechazándolo y con el plazo vencido) |
+| RF-24 | Mensaje al crear, modificar o cancelar | Cumple | Pantalla de confirmación, aviso al cancelar y mensajes de error de la API |
+| RF-25, RF-26 | Notificaciones en la app | Cumple | `notifications-page.spec.ts › marks a notification as read and reads the list again` |
+
+Las reglas (RF-09, RF-15, RF-16, RF-22, RF-23, RF-57) las aplica la base y ya están probadas en `backend/schemas/pruebas`: la app no las repite.
+
+## Requisitos no funcionales
+
+| ID | Requisito | Estado | Comprobación |
+|---|---|---|---|
+| RNF-01 | Contraseña fuerte y ver u ocultar | Cumple | `password-input.spec.ts`; el componente `shared/password-input` se usa en registro y en perfil |
+| RNF-03 | Validación en el cliente | Cumple | La contraseña y la confirmación se revisan antes de enviar; el resto lo valida la API |
+| RNF-05 | Token de 7 días en el dispositivo | Cumple | `auth.service.spec.ts`: se guarda en `localStorage` y un 401 cierra la sesión y vuelve al ingreso |
+| RNF-11 | Reservar en 4 pasos o menos | Cumple | 3 pasos (arriba) |
+| RNF-15 | Errores claros y en español | Cumple | La app muestra el `mensaje` de la API tal cual; `api-error.ts` |
+| RNF-26 | HTTP/JSON según la sección 11.2 | Cumple | `reservations.service.spec.ts` compara cada ruta y método con `api-mobile.http` |
+| RNF-29 | Estilo coherente con la web | Cumple | `theme/variables.css` traduce la paleta de `frontend/web/src/styles.css` a variables de Ionic: verde manglar en barras y botones, amarillo en lo destacado y en el estado "Pendiente" |
+| RNF-30 | Accesibilidad básica | Cumple | Cada campo tiene `label`; los botones de icono llevan `aria-label`; los mensajes usan `role="alert"` o `role="status"` |
+
+## Prueba en Android (CA-01, CA-12, RNF-21, RNF-23, RNF-35)
+
+APK de depuración (`frontend/mobile/android/app/build/outputs/apk/debug/app-debug.apk`, 5 MB) instalado con `adb install -r` en el emulador. Las dos APIs y la web corrían a la vez en el PC: `api-web` en el 3000, `api-mobile` en el 3001 y la web en el 4200, todas sobre la base `sirm`. Capturas en [capturas_app](capturas_app).
+
+**Dónde se instaló**
+| Emulador | Resultado |
+|---|---|
+| Android 16 (API 36, Pixel 7) | Funciona. Con este se hizo todo el recorrido |
+| Android 10 (API 29, Pixel 4) | El APK se instala y la app arranca, pero la pantalla queda en blanco. El WebView que trae esa imagen del emulador es Chrome 74 y Angular 22 solo admite desde Chrome 109; esa imagen no tiene Play Store, así que su WebView no se puede actualizar. En un teléfono real con Android 10 el WebView sí se actualiza desde Play Store. `minSdkVersion` es 26, de modo que la instalación en Android 10 o superior está comprobada |
+
+**Recorrido (CA-01)**
+1. Ingreso con `cliente01@sirm.test` → la app abre la pestaña "Reservar" (captura 01).
+2. 4 personas, jueves 17 de diciembre, sin preferencia → "Ver horarios": la API devolvió 12:00 a 15:30 y 18:00 a 20:30, cada 30 minutos, que son los turnos de la base (captura 02).
+3. 19:00 → "Revisa y confirma" → "Confirmar reserva": **RES-20261217-0003**, mesa 7, Interior, Confirmada (captura 03). Tres pasos desde el ingreso.
+4. "Mis reservas" la muestra en "Próximas"; "Avisos" muestra la notificación de la reserva creada.
+5. Modificar y cancelar: ver abajo.
+
+**Web y app a la vez (CA-12, RNF-23 y RNF-35)**
+1. En la web (puerto 4200), el mismo cliente ve **RES-20261217-0003**, la reserva hecha en el teléfono, con los mismos datos (captura 07), y la modifica a las 20:00.
+2. En la app, al volver a "Mis reservas" aparece **20:00 a 21:30** (captura 04) y en "Avisos", el aviso "Reserva modificada" (captura 05).
+3. Desde la app se cancela con el diálogo de Ionic ("¿Cancelar esta reserva? … No se puede deshacer"); la lista muestra "La reserva RES-20261217-0003 fue cancelada".
+4. En la web, esa reserva aparece en el historial como **Cancelada** (captura 08).
+5. Al revés: en la web se crea **RES-20261219-0003** (sábado 19, 13:30, mesa 1) y la app la muestra sin tocar nada más que entrar a la pestaña (captura 06).
+6. Desde la app se modifica esa misma reserva a las 13:00 y la pantalla muestra "Tu reserva fue modificada" con la mesa y el estado que devolvió la base.
+
+Las dos aplicaciones, cada una con su API, dieron el mismo resultado sobre los mismos datos.
+
+## Observaciones
+1. El campo "Personas" es un campo de número: al tocarlo se abre el teclado numérico del teléfono. Los botones − y + evitan tener que escribir.
+2. Durante la prueba, el emulador actualizó solo "Android System WebView" y Android cerró la app. Al volver a abrirla, la sesión seguía iniciada, porque el token se guarda en el dispositivo.
+3. La app no responde el recordatorio del correo: ese enlace abre la web, como dice la sección 11.2 del alcance.

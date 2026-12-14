@@ -1,7 +1,7 @@
 # SIRM
 
 Sistema de reserva de mesas para "Hermos Restobar" (caso ficticio, proyecto académico). Todo se ejecuta en local.
-El alcance está en [alcance_v4.md](alcance_v4.md). La revisión de la web y el guion de pruebas con personas están en [docs](docs).
+El alcance está en [alcance_v4.md](alcance_v4.md). Las revisiones de la web y de la app, y el guion de pruebas con personas, están en [docs](docs).
 
 | Parte | Estado |
 |---|---|
@@ -9,7 +9,7 @@ El alcance está en [alcance_v4.md](alcance_v4.md). La revisión de la web y el 
 | `frontend/web`: Angular 22 | Lista: cliente, personal y administrador |
 | `backend/api-web` | Lista: todos los roles, correos simulados y recordatorios |
 | `backend/api-mobile` | Lista: solo el cliente (sección 11.2 del alcance) |
-| `frontend/mobile` | Pendiente |
+| `frontend/mobile`: Ionic + Angular + Capacitor (Android) | Lista: solo el cliente |
 
 ## Requisitos
 Node.js 24 y PostgreSQL 14 o superior.
@@ -77,3 +77,25 @@ Para probar el recordatorio sin esperar 24 horas (CP-24):
 4. Repite el `UPDATE` con `'16 minutes'`: ahora se acepta.
 
 Pruebas: `npm test -- --watch=false`. No necesitan la API.
+
+## App móvil (Android)
+Ionic + Angular + Capacitor. Solo el cliente y solo habla con la API móvil. Requisitos: los de arriba y, para el APK o el emulador, Android Studio con su SDK (plataforma, build-tools y un system image de Android 10 o superior).
+
+1. Deja corriendo la API móvil (`npm run dev` en `backend/api-mobile`, puerto 3001).
+2. En `frontend/mobile`: `npm ci`.
+3. En el navegador: `npm start` (http://localhost:8100). Usa `http://localhost:3001/api`.
+4. Ingresa con una cuenta de cliente, por ejemplo `cliente01@sirm.test` y `Sirm2026*`. El personal y el administrador reciben un 403: la app es solo para clientes.
+
+La dirección de la API la elige `src/app/core/api.ts`: `localhost` en el navegador y `10.0.2.2` dentro del emulador, que es como el teléfono ve el `localhost` del PC. Para un teléfono real conectado a la misma red, cambia esa dirección por la IP del PC.
+
+### APK y emulador
+Desde `frontend/mobile`:
+```
+npm run android                       # compila la web y la copia al proyecto de Android
+cd android && gradlew assembleDebug    # genera app/build/outputs/apk/debug/app-debug.apk
+```
+El APK se instala con `adb install -r app-debug.apk` o copiándolo al teléfono (Android 10 o superior; `minSdkVersion` es 26). No se sube al repositorio.
+
+Para el emulador: `emulator -avd <nombre>` y luego `adb install -r ...`. Gradle necesita un `JAVA_HOME` válido; si no lo tienes, usa el JDK de Android Studio (`C:\Program Files\Android\openjdk\jdk-21.0.8`).
+
+Pruebas: `npm test -- --watch=false`. No necesitan la API ni el emulador.
