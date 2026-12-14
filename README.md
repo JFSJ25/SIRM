@@ -96,6 +96,8 @@ cd android && gradlew assembleDebug    # genera app/build/outputs/apk/debug/app-
 ```
 El APK se instala con `adb install -r app-debug.apk` o copiándolo al teléfono (Android 10 o superior; `minSdkVersion` es 26). No se sube al repositorio.
 
-Para el emulador: `emulator -avd <nombre>` y luego `adb install -r ...`. Gradle necesita un `JAVA_HOME` válido; si no lo tienes, usa el JDK de Android Studio (`C:\Program Files\Android\openjdk\jdk-21.0.8`).
+Para el emulador: `emulator -avd <nombre>` y luego `adb install -r ...`.
+
+Gradle necesita `JAVA_HOME` apuntando a un JDK 17 o superior. Si no lo tienes configurado, sirve el JDK de Android Studio (`C:\Program Files\Android\openjdk\jdk-21.0.8`) o cualquier JDK 21 instalado.
 
 Pruebas: `npm test -- --watch=false`. No necesitan la API ni el emulador.

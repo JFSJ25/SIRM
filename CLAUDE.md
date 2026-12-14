@@ -149,5 +149,5 @@ Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan
 
 **App móvil** (desde `frontend/mobile`): `npm ci`, `npm start` (puerto 8100, contra `api-mobile` en el 3001), `npm run build`, `npm test -- --watch=false`.
 - Llevar la web compilada al proyecto de Android: `npm run android` (`ng build` + `npx cap sync android`).
-- APK de depuración: `cd android && gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk` (no se sube al repositorio). Gradle necesita un `JAVA_HOME` válido; sirve el JDK de Android Studio.
+- APK de depuración: `cd android && gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk` (no se sube al repositorio). Gradle necesita `JAVA_HOME` apuntando a un JDK 17 o superior (aquí, JDK 21).
 - Emulador: `emulator -avd <nombre>` y luego `adb install -r <apk>`. Hace falta un system image con WebView moderno (Angular 22 pide Chrome 109 o superior); la imagen de Android 10 del emulador trae uno anterior.
