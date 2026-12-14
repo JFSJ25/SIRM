@@ -8,7 +8,8 @@ El alcance está en [alcance_v4.md](alcance_v4.md). La revisión de la web y el 
 | `backend/schemas`: base de datos con las reglas de negocio | Lista |
 | `frontend/web`: Angular 22 | Lista: cliente, personal y administrador |
 | `backend/api-web` | Lista: todos los roles, correos simulados y recordatorios |
-| `backend/api-mobile`, `frontend/mobile` | Pendientes |
+| `backend/api-mobile` | Lista: solo el cliente (sección 11.2 del alcance) |
+| `frontend/mobile` | Pendiente |
 
 ## Requisitos
 Node.js 24 y PostgreSQL 14 o superior.
@@ -35,6 +36,18 @@ Si tu base ya existía, aplica en orden las migraciones de `backend/schemas/migr
 ### Pruebas
 - `npm test`: prueba los endpoints sobre `sirm_pruebas`, que borra y recrea. Necesita también el `.env` de `backend/schemas`.
 - `test/api-web.http`: todas las peticiones, para ejecutarlas a mano con la extensión REST Client de VS Code.
+
+## API móvil
+Es independiente de la API web: mismo estilo y misma base de datos, pero código propio y solo las funciones del cliente (registro, ingreso, perfil, disponibilidad, sus reservas y notificaciones). No envía correos ni tiene tareas programadas.
+
+1. En `backend/api-mobile`, copia `.env.example` como `.env` y complétalo: puerto `3001`, usuario `sirm_app`, base `sirm` y en `JWT_SECRETO` un texto largo cualquiera (puede ser distinto al de la web).
+2. Ejecuta `npm install` y `npm run dev` (http://localhost:3001).
+
+Las dos APIs pueden correr a la vez: usan puertos distintos y la misma base.
+
+### Pruebas
+- `npm test`: prueba los endpoints sobre `sirm_pruebas`, que borra y recrea. Necesita también el `.env` de `backend/schemas` y el de `backend/api-web`, porque `coexistencia.test.js` levanta la API web en el puerto 3102 junto a la móvil en el 3101 para comprobar que dos clientes no se quedan con la misma mesa (CP-13) y que las dos APIs responden igual (CA-12).
+- `test/api-mobile.http`: todas las peticiones, para ejecutarlas a mano con la extensión REST Client de VS Code.
 
 ## Frontend web
 1. Deja corriendo la API web (`npm run dev` en `backend/api-web`).

@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.8 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.9 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -612,6 +612,10 @@ La app móvil cubre **solo las funciones del cliente**: registro, ingreso, perfi
 | GET | `/api/notificaciones` | RF-26 |
 | PATCH | `/api/notificaciones/:id/leida` | RF-26 |
 
+**Solo clientes (RF-04, CP-17):** `/api/auth/ingresar` responde 403 a una cuenta de personal o de administrador, y **todas** las rutas autenticadas exigen el rol cliente, también `/api/auth/yo` y `/api/disponibilidad` (en `api-web` basta con estar autenticado, porque el personal y el administrador también consultan la disponibilidad). Así un token de otro rol no sirve en ninguna ruta de esta API.
+
+**Token:** dura 7 días (RNF-05), frente a las 8 horas de la web, porque escribir la contraseña en un teléfono es más incómodo.
+
 Las dos APIs tienen código propio (no comparten carpetas ni paquetes). Lo que comparten es la base de datos y sus rutinas.
 
 ---
@@ -636,7 +640,7 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
 | Aspecto | Convención |
 |---|---|
 | Lenguaje | JavaScript con módulos ES (`"type": "module"`), sin TypeScript |
-| Dependencias base | `express` 5, `pg`, `dotenv`. Se agregan solo: `bcrypt`, `jsonwebtoken`, `cors`; en `api-web` además `node-cron`. **No** se usa `nodemailer` (correos simulados) |
+| Dependencias base | `express` 5, `pg`, `dotenv`. Se agregan solo: `bcrypt`, `jsonwebtoken`; en `api-web` además `node-cron`, y en `api-mobile` `cors` (la web no lo necesita porque Angular usa su proxy; la app llama desde otro origen: `localhost:8100` en desarrollo y el WebView de Capacitor en Android). **No** se usa `nodemailer` (correos simulados) |
 | Scripts | `npm run dev` (`node --watch src/app.js`), `npm start`, `npm test` (`node --test`) |
 | Capas | `src/routes/` → `src/controllers/` → `src/services/` → `src/repositories/` → `src/database/connection.js` |
 | Archivos | Uno por recurso: `reservas.routes.js`, `reservas.controller.js`, `reservas.service.js`, `reservas.repository.js` |
@@ -807,3 +811,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.6 | 12-dic-2026 | F5: reintentos de correos configurables (3, 6.4), recordatorio nuevo al cambiar la fecha u hora y página `/recordatorio` (RF-29, 6.4, 10.3, 11.1). Cierre de la web: carpeta `docs/` con la revisión y el guion de pruebas (5) | *(equipo)* |
 | 4.7 | 13-dic-2026 | Sección 9 completa según ISO/IEC 9126: las 27 subcaracterísticas con requisito y verificación (RNF-25 a RNF-36), calidad en uso (RNF-37 a RNF-40) y matriz de trazabilidad (9.3); F8 y E-10 | *(equipo)* |
 | 4.8 | 13-dic-2026 | Contraseña fuerte (8 a 72 caracteres con mayúscula, minúscula, número y símbolo) al registrarse, cambiarla y asignarla al personal (RF-01, RF-06, RF-51, RNF-01); botón para ver u ocultar la contraseña en la web | *(equipo)* |
+| 4.9 | 13-dic-2026 | F6: en `api-mobile` todas las rutas autenticadas exigen el rol cliente y el token dura 7 días (11.2); `cors` solo en `api-mobile`, porque la app no tiene proxy (13) | *(equipo)* |
