@@ -1,8 +1,15 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  AlertController, IonButton, IonContent, IonHeader, IonInput, IonNote, IonText, IonTitle,
-  IonToolbar
+  AlertController,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonNote,
+  IonText,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthUser } from '../../core/auth/auth.models';
@@ -15,8 +22,15 @@ import { isStrongPassword, weakPasswordMessage } from '../../shared/password-rul
 @Component({
   selector: 'app-profile-page',
   imports: [
-    IonButton, IonContent, IonHeader, IonInput, IonNote, IonText, IonTitle, IonToolbar,
-    PasswordInput
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonNote,
+    IonText,
+    IonTitle,
+    IonToolbar,
+    PasswordInput,
   ],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.css',
@@ -26,6 +40,14 @@ export class ProfilePage {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   protected readonly user = signal<AuthUser | null>(null);
+  // "Gabriela Torres" → "GT", para el círculo del saludo
+  protected readonly initials = computed(() =>
+    (this.user()?.nombre ?? '')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join(''),
+  );
   protected readonly notice = signal('');
   protected readonly error = signal('');
   protected readonly saving = signal(false);

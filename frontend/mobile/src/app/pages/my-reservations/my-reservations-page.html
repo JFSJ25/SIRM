@@ -15,31 +15,42 @@
   </ion-segment>
 
   @if (error()) {
-    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+    <ion-text color="danger"
+      ><p role="alert">{{ error() }}</p></ion-text
+    >
   }
   @if (notice()) {
     <p class="notice" role="status">{{ notice() }}</p>
   }
 
   @for (reservation of visibleReservations(); track reservation.codigo) {
-    <article class="surface reservation-card" [class.past]="!reservation.proxima">
-      <div class="card-head">
-        <div>
-          <h2>{{ reservation.hora }} a {{ reservation.hora_fin }}</h2>
-          <p>{{ formatShortDate(reservation.fecha) }}</p>
+    @let date = dateParts(reservation.fecha);
+    <article class="reservation-card" [class.past]="!reservation.proxima">
+      <div class="card-main">
+        <div class="date" aria-hidden="true">
+          {{ date.weekday }}<strong>{{ date.day }}</strong
+          >{{ date.month }}
         </div>
-        <span class="status" [class]="statusColors[reservation.estado]">
-          {{ statusLabel(reservation.estado) }}
-        </span>
+        <div class="info">
+          <h2>
+            <span class="visually-hidden">{{ formatShortDate(reservation.fecha) }},</span>
+            {{ reservation.hora }} a {{ reservation.hora_fin }}
+          </h2>
+          <p>
+            {{ formatPeople(reservation.personas) }} en la mesa {{ reservation.mesa }},
+            {{ reservation.zona }}
+          </p>
+          <p class="meta">
+            <span class="status" [class]="statusColors[reservation.estado]">{{
+              statusLabel(reservation.estado)
+            }}</span>
+            <span class="code">{{ reservation.codigo }}</span>
+          </p>
+        </div>
       </div>
-      <p>
-        {{ formatPeople(reservation.personas) }} en la mesa {{ reservation.mesa }},
-        {{ reservation.zona }}
-      </p>
-      <p class="code">{{ reservation.codigo }}</p>
       <div class="actions">
         <ion-button
-          fill="outline"
+          fill="clear"
           size="small"
           [routerLink]="['/mis-reservas', reservation.codigo]"
           [attr.aria-label]="'Ver la reserva ' + reservation.codigo"
@@ -48,7 +59,7 @@
         </ion-button>
         @if (reservation.proxima) {
           <ion-button
-            fill="outline"
+            fill="clear"
             size="small"
             [routerLink]="['/mis-reservas', reservation.codigo, 'modificar']"
           >
@@ -56,7 +67,7 @@
           </ion-button>
           <ion-button
             class="cancel-button"
-            fill="outline"
+            fill="clear"
             size="small"
             color="danger"
             [disabled]="cancellingCode() === reservation.codigo"

@@ -3,12 +3,13 @@ import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonInput, IonText } from '@ionic/angular';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { TableMark } from '../../shared/table-mark/table-mark';
 import { PasswordInput } from '../../shared/password-input/password-input';
 import { isStrongPassword, weakPasswordMessage } from '../../shared/password-rules';
 
 @Component({
   selector: 'app-sign-up-page',
-  imports: [IonButton, IonContent, IonInput, IonText, RouterLink, PasswordInput],
+  imports: [IonButton, IonContent, IonInput, IonText, RouterLink, PasswordInput, TableMark],
   templateUrl: './sign-up-page.html',
   styleUrl: './account-page.css',
 })

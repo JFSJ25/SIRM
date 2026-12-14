@@ -1,15 +1,23 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  IonButton, IonContent, IonInput, IonNote, IonText
-} from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonNote, IonText } from '@ionic/angular';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { TableMark } from '../../shared/table-mark/table-mark';
 import { PasswordInput } from '../../shared/password-input/password-input';
 
 @Component({
   selector: 'app-sign-in-page',
-  imports: [IonButton, IonContent, IonInput, IonNote, IonText, RouterLink, PasswordInput],
+  imports: [
+    IonButton,
+    IonContent,
+    IonInput,
+    IonNote,
+    IonText,
+    RouterLink,
+    PasswordInput,
+    TableMark,
+  ],
   templateUrl: './sign-in-page.html',
   styleUrl: './account-page.css',
 })

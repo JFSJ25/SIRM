@@ -1,6 +1,9 @@
-<ion-content class="ion-padding">
+<ion-content>
+  <header class="account-band">
+    <p class="brand"><img src="brand-mark.svg" alt="" /> Hermos Restobar</p>
+    <app-table-mark [people]="6" [round]="true" />
+  </header>
   <div class="account">
-    <p class="brand">Hermos Restobar</p>
     <h1 class="page-title">Ingresa a tu cuenta</h1>
     <p class="page-intro">Reserva tu mesa y revisa tus reservas desde el teléfono.</p>
 
@@ -22,7 +25,9 @@
     <app-password-input [(value)]="password" />
 
     @if (error()) {
-      <ion-text color="danger"><p role="alert" class="field-error">{{ error() }}</p></ion-text>
+      <ion-text color="danger"
+        ><p role="alert" class="field-error">{{ error() }}</p></ion-text
+      >
     }
 
     <ion-button class="submit-button" expand="block" [disabled]="loading()" (click)="submit()">

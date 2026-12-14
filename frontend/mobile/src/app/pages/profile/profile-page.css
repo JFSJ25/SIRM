@@ -1,12 +1,39 @@
+.greeting {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.greeting .page-title {
+  font-size: 1.5rem;
+}
+.avatar {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.surface .section-title {
+  margin-top: 0;
+}
 ion-input,
 app-password-input {
   display: block;
   margin-bottom: 1rem;
 }
 ion-button {
-  margin-bottom: 1rem;
+  margin: 0 0 0.5rem;
 }
 ion-note {
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
+}
+.greeting ion-note {
+  margin: 0;
 }

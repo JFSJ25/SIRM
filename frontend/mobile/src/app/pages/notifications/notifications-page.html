@@ -10,16 +10,19 @@
   </ion-refresher>
 
   @if (error()) {
-    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+    <ion-text color="danger"
+      ><p role="alert">{{ error() }}</p></ion-text
+    >
   }
 
   @for (notification of notifications(); track notification.id) {
-    <article class="surface notification" [class.unread]="!notification.leida_en">
+    <article class="notification" [class.unread]="!notification.leida_en">
       <h2>
-        {{ notification.asunto }}
         @if (!notification.leida_en) {
-          <span class="status status-pending">Nueva</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="visually-hidden">Nuevo:</span>
         }
+        {{ notification.asunto }}
       </h2>
       <p>{{ notification.contenido }}</p>
       <ion-note>{{ formatDateTime(notification.creada_en) }}</ion-note>

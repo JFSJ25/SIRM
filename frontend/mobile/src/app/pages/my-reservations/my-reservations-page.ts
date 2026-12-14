@@ -1,22 +1,47 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  AlertController, IonButton, IonContent, IonHeader, IonRefresher, IonRefresherContent,
-  IonSegment, IonSegmentButton, IonText, IonTitle, IonToolbar
+  AlertController,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonRefresher,
+  IonRefresherContent,
+  IonSegment,
+  IonSegmentButton,
+  IonText,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
 import { apiErrorMessage } from '../../core/api-error';
 import { CustomerReservation } from '../../core/reservations/reservation.models';
 import { ReservationsService } from '../../core/reservations/reservations.service';
 import { confirmAction } from '../../shared/confirm';
-import { formatDate, formatPeople, formatShortDate, statusColors, statusLabel } from '../../shared/format';
+import {
+  formatDate,
+  formatPeople,
+  dateParts,
+  formatShortDate,
+  statusColors,
+  statusLabel,
+} from '../../shared/format';
 
 type ReservationTab = 'upcoming' | 'history';
 
 @Component({
   selector: 'app-my-reservations-page',
   imports: [
-    IonButton, IonContent, IonHeader, IonRefresher, IonRefresherContent, IonSegment,
-    IonSegmentButton, IonText, IonTitle, IonToolbar, RouterLink
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonRefresher,
+    IonRefresherContent,
+    IonSegment,
+    IonSegmentButton,
+    IonText,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
   ],
   templateUrl: './my-reservations-page.html',
   styleUrl: './my-reservations-page.css',
@@ -39,6 +64,7 @@ export class MyReservationsPage {
     return upcoming ? visible.sort((a, b) => when(a).localeCompare(when(b))) : visible;
   });
   protected readonly formatPeople = formatPeople;
+  protected readonly dateParts = dateParts;
   protected readonly formatShortDate = formatShortDate;
   protected readonly statusColors = statusColors;
   protected readonly statusLabel = statusLabel;
