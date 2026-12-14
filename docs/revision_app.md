@@ -57,6 +57,16 @@ Las reglas (RF-09, RF-15, RF-16, RF-22, RF-23, RF-57) las aplica la base y ya es
 | RNF-29 | Estilo coherente con la web | Cumple | `theme/variables.css` traduce la paleta de `frontend/web/src/styles.css` a variables de Ionic: verde manglar en barras y botones, amarillo en lo destacado y en el estado "Pendiente" |
 | RNF-30 | Accesibilidad básica | Cumple | Cada campo tiene `label`; los botones de icono llevan `aria-label`; los mensajes usan `role="alert"` o `role="status"` |
 
+## Rediseño (14 de diciembre de 2026)
+
+La app se rediseñó para que se vea como la web, sin cambiar rutas, API ni pasos (siguen siendo 3):
+- Faltaba cargar `padding.css` de Ionic, así que `ion-padding` no hacía nada y el contenido iba pegado al borde. Ahora está en `angular.json`.
+- Barra superior amarilla con el logo, pestaña activa con una píldora amarilla y botones sin mayúsculas.
+- Reservar: "Mesa para cuatro" con la mesa vista desde arriba, los próximos 7 días como botones y el calendario completo solo en "Otra fecha"; las horas, agrupadas en "Al mediodía" y "Por la noche".
+- La ficha de la reserva (confirmación, detalle y modificación), Mis reservas con el día en un bloque amarillo, Avisos con un punto en los nuevos y Perfil en tres bloques.
+
+**Cómo se comprobó:** las 33 pruebas de la app (`reservation-page.spec.ts` agrega la del título y los días) y un recorrido en el navegador a tamaño de teléfono (390 px) contra `api-mobile` sobre `sirm_pruebas`: crear cuenta, reservar en 3 pasos, elegir otra fecha en el calendario, modificar, cancelar con el diálogo, marcar un aviso como leído y cerrar sesión. Las cuatro pestañas se abrieron a 360 y 412 px sin desbordes. **Falta** generar el APK otra vez (`npm run android` y `gradlew assembleDebug`) y repetir el recorrido en el emulador.
+
 ## Prueba en Android (CA-01, CA-12, RNF-21, RNF-23, RNF-35)
 
 APK de depuración (`frontend/mobile/android/app/build/outputs/apk/debug/app-debug.apk`, 5 MB) instalado con `adb install -r` en el emulador. Las dos APIs y la web corrían a la vez en el PC: `api-web` en el 3000, `api-mobile` en el 3001 y la web en el 4200, todas sobre la base `sirm`. Capturas en [capturas_app](capturas_app).

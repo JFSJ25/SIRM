@@ -41,7 +41,7 @@ SIRM/
 - `frontend/mobile` es la app Android (Angular 22 + Ionic 9 + Capacitor 9), solo cliente y solo contra `api-mobile`. Copia modelos y lógica del flujo de reserva de la web adaptados a componentes Ionic; **no los importa**. Cuatro pestañas (Reservar, Mis reservas, Avisos, Perfil) y una reserva en 3 pasos desde el ingreso (RNF-11).
   - La dirección de la API está solo en `src/app/core/api.ts`: `localhost:3001` en el navegador y `10.0.2.2:3001` en el emulador. Nunca se escribe en otro archivo.
   - El token (7 días) se guarda en `localStorage`; el interceptor lo envía y ante un 401 vuelve a `/ingresar`.
-  - Colores y letra en `src/theme/variables.css`, los mismos de la web en variables de Ionic; las clases comunes, en `src/styles.css`. Lo que no se puede deshacer se confirma con `shared/confirm.ts` (`AlertController`), nunca con `confirm()`.
+  - Colores y letra en `src/theme/variables.css`, los mismos de la web en variables de Ionic; las clases comunes, en `src/styles.css` (sin mayúsculas en botones, barra superior amarilla, pestaña activa con píldora amarilla). La mesa vista desde arriba (`shared/table-mark`) y el logo (`public/brand-mark.svg`) están copiados de la web. En Reservar, los próximos 7 días son botones y el calendario completo se abre desde "Otra fecha". Lo que no se puede deshacer se confirma con `shared/confirm.ts` (`AlertController`), nunca con `confirm()`.
   - Todo cambio en la parte web de la app se lleva al proyecto de Android con `npm run android` antes de generar el APK.
 
 ## Base de datos (PostgreSQL, base `sirm`, ya creada)
