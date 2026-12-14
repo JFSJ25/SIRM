@@ -1,0 +1,178 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideIonicAngular } from '@ionic/angular';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { apiUrl } from '../../core/api';
+import { AuthService } from '../../core/auth/auth.service';
+import { AuthUser } from '../../core/auth/auth.models';
+import { ReservationSearchService } from './reservation-search.service';
+import { ReservationPage } from './reservation-page';
+
+const tomorrow = dateFromToday(1);
+
+describe('ReservationPage', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<ReservationPage>;
+  let page: HTMLElement;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    const user: AuthUser = {
+      id: '15',
+      nombre: 'Ana Pérez',
+      correo: 'cliente01@sirm.test',
+      telefono: '0991234567',
+      rol: 'cliente',
+      estado: 'activo',
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { user: signal(user) } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    open();
+  });
+
+  function open(): void {
+    fixture = TestBed.createComponent(ReservationPage);
+    fixture.detectChanges();
+    page = fixture.nativeElement;
+  }
+
+  afterEach(() => http.verify());
+
+  function click(selector: string): void {
+    (page.querySelector(selector) as HTMLElement).click();
+    fixture.detectChanges();
+  }
+
+  // Los controles de Ionic avisan con sus propios eventos
+  function changePeople(value: number): void {
+    const field = page.querySelector('#personas') as HTMLIonInputElement;
+    field.value = value;
+    field.dispatchEvent(new CustomEvent('ionChange'));
+    fixture.detectChanges();
+  }
+
+  function chooseZone(zone: string): void {
+    const segment = page.querySelector('ion-segment') as HTMLIonSegmentElement;
+    segment.dispatchEvent(new CustomEvent('ionChange', { detail: { value: zone } }));
+    fixture.detectChanges();
+  }
+
+  function search(response: object, options = {}): string {
+    click('.search-button');
+    return answer(response, options);
+  }
+
+  function answer(response: object, options = {}): string {
+    const request = http.expectOne((req) => req.url === `${apiUrl}/disponibilidad`);
+    request.flush(response, options);
+    fixture.detectChanges();
+    return request.request.urlWithParams;
+  }
+
+  const times = () =>
+    Array.from(page.querySelectorAll('.time-option')).map((button) => button.textContent?.trim());
+
+  it('asks for the times of today without a zone, and shows them', () => {
+    const url = search({ horarios: [{ hora: '19:30' }, { hora: '20:00' }], otra_zona: null });
+
+    expect(url).toBe(`${apiUrl}/disponibilidad?fecha=${dateFromToday(0)}&personas=2`);
+    expect(times()).toEqual(['19:30', '20:00']);
+  });
+
+  it('starts with the search kept from before and looks for times right away', () => {
+    fixture.destroy();
+    TestBed.inject(ReservationSearchService).save({
+      date: tomorrow,
+      partySize: 6,
+      zone: 'Terraza',
+    });
+    open();
+
+    expect(answer({ horarios: [{ hora: '13:00' }], otra_zona: null })).toBe(
+      `${apiUrl}/disponibilidad?fecha=${tomorrow}&personas=6&zona=Terraza`,
+    );
+  });
+
+  it('creates the reservation in 3 steps and shows what the API saved (RNF-11)', () => {
+    // Paso 1: buscar
+    changePeople(4);
+    search({ horarios: [{ hora: '19:00' }], otra_zona: null });
+    // Paso 2: elegir la hora
+    click('.time-option');
+    // Paso 3: confirmar
+    click('.confirm-button');
+
+    const request = http.expectOne(`${apiUrl}/reservas`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      fecha: dateFromToday(0),
+      hora: '19:00',
+      personas: 4,
+      observaciones: '',
+    });
+    request.flush({
+      reserva: {
+        codigo: 'RES-20270120-0021',
+        fecha: dateFromToday(0),
+        hora: '19:00',
+        hora_fin: '20:30',
+        personas: 4,
+        mesa: 2,
+        zona: 'Interior',
+        zona_preferida_id: null,
+        estado: 'confirmada',
+        observaciones: null,
+      },
+    });
+    fixture.detectChanges();
+
+    expect(page.querySelector('.confirmation')?.textContent).toContain('RES-20270120-0021');
+    // La siguiente reserva empieza de cero
+    expect(TestBed.inject(ReservationSearchService).criteria()).toBeNull();
+  });
+
+  // RF-11: la zona cambia solo si el cliente elige una de las horas de la otra zona
+  it('suggests the other zone without changing the one asked for', () => {
+    chooseZone('Interior');
+    search({
+      mensaje: 'No hay horarios disponibles',
+      horarios: [],
+      otra_zona: { zona: 'Terraza', horarios: [{ hora: '18:00' }] },
+    });
+
+    expect(page.textContent).toContain('No hay horarios disponibles');
+    expect(page.textContent).toContain('En Terraza sí hay horarios');
+
+    click('.time-option');
+    expect(page.querySelector('.chosen-slot')?.textContent).toContain('Terraza');
+  });
+
+  it('shows the message of the API when the party is too big (RF-13)', () => {
+    changePeople(11);
+    search(
+      { mensaje: 'El máximo es de 10 personas por reserva.' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('El máximo es de 10');
+  });
+});
+
+function dateFromToday(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}

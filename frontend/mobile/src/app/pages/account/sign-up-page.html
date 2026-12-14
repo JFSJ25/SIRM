@@ -41,7 +41,7 @@
       <ion-text color="danger"><p role="alert" class="field-error">{{ error() }}</p></ion-text>
     }
 
-    <ion-button expand="block" [disabled]="loading()" (click)="submit()">
+    <ion-button class="submit-button" expand="block" [disabled]="loading()" (click)="submit()">
       {{ loading() ? 'Creando la cuenta…' : 'Crear cuenta' }}
     </ion-button>
 
