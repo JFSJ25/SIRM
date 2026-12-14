@@ -71,7 +71,9 @@ test('Listados, resumen y auditoría', async () => {
   const deAna = await filas("SELECT * FROM fn_listar_reservas(p_busqueda => 'ana pér')")
   assert.ok(deAna.length > 0 && deAna.every((r) => r.nombre_contacto === 'Ana Pérez'))
 
-  const propias = await filas("SELECT * FROM fn_reservas_usuario((SELECT id FROM usuarios WHERE correo = 'cliente01@sirm.test'))")
+  // Un cliente con una reserva próxima (cuál depende del día: los lunes no se crean reservas)
+  const propias = await filas(`SELECT * FROM fn_reservas_usuario(
+    (SELECT usuario_id FROM reservas WHERE origen = 'cliente' AND fecha > fn_ahora_local()::date ORDER BY fecha LIMIT 1))`)
   assert.ok(propias.some((r) => r.proxima) && propias.some((r) => !r.proxima))
 
   const [{ mesa_id: mesa }] = activas
