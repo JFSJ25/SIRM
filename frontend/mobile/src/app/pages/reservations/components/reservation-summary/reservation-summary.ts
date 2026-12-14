@@ -1,13 +1,14 @@
 import { Component, input } from '@angular/core';
-import { IonItem, IonLabel, IonList, IonNote } from '@ionic/angular';
 import { Reservation } from '../../../../core/reservations/reservation.models';
 import { formatDate, formatPeople, statusColors, statusLabel } from '../../../../shared/format';
+import { TableMark } from '../../../../shared/table-mark/table-mark';
 
-// Datos de una reserva. La usan la confirmación y el detalle.
+// Datos de una reserva. La usan la confirmación, el detalle y la modificación.
 @Component({
   selector: 'app-reservation-summary',
-  imports: [IonItem, IonLabel, IonList, IonNote],
+  imports: [TableMark],
   templateUrl: './reservation-summary.html',
+  styleUrl: './reservation-summary.css',
 })
 export class ReservationSummary {
   readonly reservation = input.required<Reservation>();

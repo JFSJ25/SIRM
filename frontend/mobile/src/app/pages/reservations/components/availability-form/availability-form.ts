@@ -1,22 +1,62 @@
-import { Component, inject, input, OnInit, output, signal } from '@angular/core';
-import { IonButton, IonDatetime, IonIcon, IonInput, IonSegment, IonSegmentButton, IonSpinner, IonText } from '@ionic/angular';
+import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import {
+  IonButton,
+  IonButtons,
+  IonDatetime,
+  IonDatetimeButton,
+  IonIcon,
+  IonInput,
+  IonModal,
+  IonSegment,
+  IonSegmentButton,
+  IonSpinner,
+  IonText,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { add, remove } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../../../core/api-error';
-import { AvailabilityResponse, Reservation } from '../../../../core/reservations/reservation.models';
+import {
+  AvailabilityResponse,
+  Reservation,
+} from '../../../../core/reservations/reservation.models';
 import { ReservationsService } from '../../../../core/reservations/reservations.service';
-import { todayInputValue } from '../../../../shared/format';
+import { dateParts, formatDate, todayInputValue } from '../../../../shared/format';
+import { TableMark } from '../../../../shared/table-mark/table-mark';
 import { ReservationCriteria, SelectedSlot } from '../../reservation.models';
 import { TimeSlotList } from '../time-slot-list/time-slot-list';
+
+const numberNames = [
+  'uno',
+  'dos',
+  'tres',
+  'cuatro',
+  'cinco',
+  'seis',
+  'siete',
+  'ocho',
+  'nueve',
+  'diez',
+];
 
 // Busca horarios (personas, día y zona) y avisa cuál eligió el cliente.
 // Lo usan la página de reservar y la de modificar, igual que en la web.
 @Component({
   selector: 'app-availability-form',
   imports: [
-    IonButton, IonDatetime, IonIcon, IonInput, IonSegment, IonSegmentButton, IonSpinner, IonText,
-    TimeSlotList
+    IonButton,
+    IonButtons,
+    IonDatetime,
+    IonDatetimeButton,
+    IonIcon,
+    IonInput,
+    IonModal,
+    IonSegment,
+    IonSegmentButton,
+    IonSpinner,
+    IonText,
+    TableMark,
+    TimeSlotList,
   ],
   templateUrl: './availability-form.html',
   styleUrl: './availability-form.css',
@@ -34,6 +74,7 @@ export class AvailabilityForm implements OnInit {
   readonly criteriaChange = output<ReservationCriteria>();
 
   protected readonly today = todayInputValue();
+  protected readonly formatDate = formatDate;
   protected readonly date = signal(todayInputValue());
   protected readonly partySize = signal(2);
   protected readonly zone = signal('');
@@ -43,6 +84,15 @@ export class AvailabilityForm implements OnInit {
   protected readonly message = signal('');
   protected readonly times = signal<string[]>([]);
   protected readonly otherZone = signal<AvailabilityResponse['otra_zona']>(null);
+  // "Mesa para cuatro". Si se escriben más de 10, la API avisa el máximo (RF-13)
+  protected readonly peopleName = computed(
+    () => numberNames[this.partySize() - 1] ?? String(this.partySize() || ''),
+  );
+  // Los próximos 7 días como botones; otro día, con el calendario de "Otra fecha"
+  protected readonly days = Array.from({ length: 7 }, (_, index) => {
+    const value = todayInputValue(index);
+    return { value, label: formatDate(value), ...dateParts(value) };
+  });
 
   constructor() {
     addIcons({ add, remove });
@@ -68,7 +118,9 @@ export class AvailabilityForm implements OnInit {
 
   protected changeDate(value: string): void {
     // ion-datetime devuelve "2026-12-20T00:00:00"; la API espera solo la fecha
-    this.date.set(value.split('T')[0]);
+    const date = value.split('T')[0];
+    if (date === this.date()) return;
+    this.date.set(date);
     this.criteriaChanged();
   }
 

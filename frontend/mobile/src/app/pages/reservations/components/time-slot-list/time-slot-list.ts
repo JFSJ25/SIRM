@@ -1,7 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
-// Las horas disponibles como botones. Se usa dos veces: la zona pedida y, si no
-// tiene horarios, la otra zona (RF-11).
 @Component({
   selector: 'app-time-slot-list',
   templateUrl: './time-slot-list.html',
@@ -11,4 +9,12 @@ export class TimeSlotList {
   readonly title = input.required<string>();
   readonly times = input.required<string[]>();
   readonly selected = output<string>();
+
+  // Solo para leerlos mejor, como en la web; los turnos los decide la base
+  protected readonly groups = computed(() =>
+    [
+      { name: 'Al mediodía', times: this.times().filter((time) => time < '17:00') },
+      { name: 'Por la noche', times: this.times().filter((time) => time >= '17:00') },
+    ].filter((group) => group.times.length > 0),
+  );
 }

@@ -90,6 +90,24 @@ describe('ReservationPage', () => {
     expect(times()).toEqual(['19:30', '20:00']);
   });
 
+  it('names the party in the title and asks for the day chosen with its button', () => {
+    expect(page.querySelector('h1')?.textContent).toContain('Mesa para dos');
+    changePeople(4);
+    expect(page.querySelector('h1')?.textContent).toContain('Mesa para cuatro');
+    // Un puesto por persona en el dibujo de la mesa
+    expect(page.querySelectorAll('app-table-mark .seat')).toHaveLength(4);
+
+    const days = page.querySelectorAll<HTMLButtonElement>('.days button');
+    expect(days).toHaveLength(7);
+    days[2].click();
+    fixture.detectChanges();
+    expect(days[2].getAttribute('aria-pressed')).toBe('true');
+
+    expect(search({ horarios: [], otra_zona: null, mensaje: 'No hay horarios' })).toBe(
+      `${apiUrl}/disponibilidad?fecha=${dateFromToday(2)}&personas=4`,
+    );
+  });
+
   it('starts with the search kept from before and looks for times right away', () => {
     fixture.destroy();
     TestBed.inject(ReservationSearchService).save({

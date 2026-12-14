@@ -44,6 +44,16 @@ export const statusColors: Record<ReservationStatus, string> = {
   cancelada: 'status-cancelled',
 };
 
+// "2026-12-15" → { weekday: 'mar', day: 15, month: 'dic' }, para los botones de los días y
+// el bloque de fecha de las tarjetas (como en la web)
+export function dateParts(value: string): { weekday: string; day: number; month: string } {
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('es-EC', options).format(date).replace('.', '');
+  return { weekday: part({ weekday: 'short' }), day, month: part({ month: 'short' }) };
+}
+
 // Hoy como "2026-12-15", el formato que usan los campos de fecha y la API
 export function todayInputValue(daysFromToday = 0): string {
   const date = new Date();

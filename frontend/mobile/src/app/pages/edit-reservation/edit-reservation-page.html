@@ -9,12 +9,14 @@
 
 <ion-content class="ion-padding">
   @if (error()) {
-    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+    <ion-text color="danger"
+      ><p role="alert">{{ error() }}</p></ion-text
+    >
   }
 
   @if (reservation(); as reservation) {
     @if (step() !== 'done') {
-      <ion-note>
+      <ion-note class="current">
         Ahora: {{ formatDate(reservation.fecha) }} a las {{ reservation.hora }},
         {{ formatPeople(reservation.personas) }}, {{ reservation.zona }}.
       </ion-note>
@@ -31,18 +33,16 @@
       @case ('review') {
         @if (slot(); as chosen) {
           <h1 class="page-title">Quedará así</h1>
-          <div class="surface">
-            <p><strong>{{ chosen.time }}</strong></p>
-            <p>{{ formatDate(chosen.date) }}</p>
-            <p>{{ formatPeople(chosen.partySize) }}</p>
-            <p>{{ chosen.zone || 'Sin preferencia de zona' }}</p>
+          <div class="chosen-slot">
+            <app-table-mark [people]="chosen.partySize" [round]="chosen.zone !== 'Interior'" />
+            <div>
+              <p class="time">{{ chosen.time }}</p>
+              <p>{{ formatDate(chosen.date) }}</p>
+              <p>{{ formatPeople(chosen.partySize) }}</p>
+              <p>{{ chosen.zone || 'Sin preferencia de zona' }}</p>
+            </div>
           </div>
-          <ion-button
-            class="save-button"
-            expand="block"
-            [disabled]="saving()"
-            (click)="save()"
-          >
+          <ion-button class="save-button" expand="block" [disabled]="saving()" (click)="save()">
             {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
           </ion-button>
           <ion-button expand="block" fill="clear" (click)="backToSearch()">

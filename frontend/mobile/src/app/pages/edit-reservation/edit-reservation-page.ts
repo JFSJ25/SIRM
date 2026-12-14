@@ -1,14 +1,22 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
-  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonNote, IonText, IonTitle,
-  IonToolbar
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonNote,
+  IonText,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
 import { apiErrorMessage } from '../../core/api-error';
 import { Reservation } from '../../core/reservations/reservation.models';
 import { ReservationsService } from '../../core/reservations/reservations.service';
 import { formatDate, formatPeople } from '../../shared/format';
 import { AvailabilityForm } from '../reservations/components/availability-form/availability-form';
+import { TableMark } from '../../shared/table-mark/table-mark';
 import { ReservationSummary } from '../reservations/components/reservation-summary/reservation-summary';
 import { SelectedSlot } from '../reservations/reservation.models';
 
@@ -19,10 +27,22 @@ type EditStep = 'search' | 'review' | 'done';
 @Component({
   selector: 'app-edit-reservation-page',
   imports: [
-    IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonNote, IonText, IonTitle,
-    IonToolbar, RouterLink, AvailabilityForm, ReservationSummary
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonNote,
+    IonText,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+    AvailabilityForm,
+    ReservationSummary,
+    TableMark,
   ],
   templateUrl: './edit-reservation-page.html',
+  styleUrl: './edit-reservation-page.css',
 })
 export class EditReservationPage {
   private readonly reservations = inject(ReservationsService);

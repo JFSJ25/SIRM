@@ -71,3 +71,88 @@
   background: #dfe6e3;
   color: #3d5350;
 }
+
+/* Ionic en Android escribe los botones en mayúsculas; la web no, y se lee mejor sin ellas */
+ion-button,
+ion-segment-button,
+ion-tab-button,
+ion-back-button {
+  text-transform: none;
+  letter-spacing: normal;
+}
+ion-button {
+  --border-radius: 10px;
+  min-height: 48px;
+  font-weight: 600;
+}
+ion-button[size='small'] {
+  min-height: 36px;
+}
+ion-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Pestaña activa: el ícono sobre una píldora amarilla */
+ion-tab-bar {
+  height: 68px;
+  border-top: 1px solid var(--color-line);
+}
+ion-tab-button {
+  --color: var(--color-muted);
+  --color-selected: var(--color-mangrove);
+  font-size: 0.75rem;
+}
+ion-tab-button ion-icon {
+  width: 56px;
+  height: 30px;
+  padding: 3px 0;
+  border-radius: 15px;
+}
+ion-tab-button.tab-selected ion-icon {
+  background: var(--color-gold);
+}
+ion-tab-button.tab-selected ion-label {
+  font-weight: 700;
+}
+
+/* Marca de la barra superior: logo y nombre */
+.toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline-start: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.toolbar-brand img {
+  width: 32px;
+  height: 32px;
+}
+
+/* Franja amarilla de arriba, la misma del inicio de la web */
+.gold-band {
+  margin: calc(-1 * var(--ion-padding, 16px)) calc(-1 * var(--ion-padding, 16px)) 1rem;
+  padding: 0.5rem 1rem 1.25rem;
+  background: var(--color-gold);
+}
+
+/* Aviso de éxito (cancelar, guardar) */
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--color-mangrove-soft);
+}
+
+/* Texto solo para lectores de pantalla */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+}

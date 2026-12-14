@@ -1,6 +1,13 @@
 <h2 class="section-title">{{ title() }}</h2>
-<div class="times">
-  @for (time of times(); track time) {
-    <button class="time-option" type="button" (click)="selected.emit(time)">{{ time }}</button>
-  }
-</div>
+@for (group of groups(); track group.name) {
+  <div class="group" role="group" [attr.aria-label]="group.name">
+    <p class="group-name">{{ group.name }}</p>
+    <div class="times">
+      @for (time of group.times; track time) {
+        <button class="time-option" type="button" (click)="selected.emit(time)">
+          {{ time }}
+        </button>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,36 @@
+<svg viewBox="-108 -108 216 216" aria-hidden="true">
+  @if (round()) {
+    <circle class="top" [attr.r]="radius()" />
+  } @else {
+    <rect
+      class="top"
+      y="-46"
+      height="92"
+      rx="12"
+      [attr.x]="-halfWidth()"
+      [attr.width]="halfWidth() * 2"
+    />
+  }
+  @for (seat of seats(); track $index) {
+    <g
+      class="seat"
+      [style.transform]="
+        'translate(' + seat.x + 'px, ' + seat.y + 'px) rotate(' + seat.angle + 'deg)'
+      "
+    >
+      <g class="setting">
+        <rect class="chair" x="-15" y="5" width="30" height="12" rx="6" />
+        @if (!label()) {
+          <circle class="plate" cy="-18" r="11" />
+          <circle class="plate-rim" cy="-18" r="7" />
+          <path class="cutlery" d="M-14.5-25v14M14.5-25v14" />
+        }
+      </g>
+    </g>
+  }
+  @if (label()) {
+    <text class="label" y="1">{{ label() }}</text>
+  } @else {
+    <circle class="center" r="7" />
+  }
+</svg>

@@ -1,14 +1,15 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Reservar</ion-title>
+    <div class="toolbar-brand">
+      <img src="brand-mark.svg" alt="" />
+      Hermos Restobar
+    </div>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   @switch (step()) {
     @case ('search') {
-      <h1 class="page-title">¿Cuántos vienen?</h1>
-      <p class="page-intro">Elige las personas, el día y la zona para ver las horas libres.</p>
       <app-availability-form
         [initial]="initial"
         (criteriaChange)="search.save($event)"
@@ -19,11 +20,14 @@
     @case ('details') {
       @if (slot(); as chosen) {
         <h1 class="page-title">Revisa y confirma</h1>
-        <div class="surface chosen-slot">
-          <p class="time">{{ chosen.time }}</p>
-          <p>{{ formatDate(chosen.date) }}</p>
-          <p>{{ formatPeople(chosen.partySize) }}</p>
-          <p>{{ chosen.zone || 'Sin preferencia de zona' }}</p>
+        <div class="chosen-slot">
+          <app-table-mark [people]="chosen.partySize" [round]="chosen.zone !== 'Interior'" />
+          <div>
+            <p class="time">{{ chosen.time }}</p>
+            <p>{{ formatDate(chosen.date) }}</p>
+            <p>{{ formatPeople(chosen.partySize) }}</p>
+            <p>{{ chosen.zone || 'Sin preferencia de zona' }}</p>
+          </div>
         </div>
 
         <p>
@@ -44,7 +48,9 @@
         ></ion-textarea>
 
         @if (errorMessage()) {
-          <ion-text color="danger"><p role="alert">{{ errorMessage() }}</p></ion-text>
+          <ion-text color="danger"
+            ><p role="alert">{{ errorMessage() }}</p></ion-text
+          >
         }
 
         <ion-button
@@ -69,7 +75,7 @@
             Te esperamos. Si cambian los planes, puedes modificarla o cancelarla.
           </p>
           <app-reservation-summary [reservation]="created" />
-          <ion-note>Te enviamos un aviso a tu centro de notificaciones.</ion-note>
+          <ion-note>También lo verás en Avisos.</ion-note>
           <ion-button expand="block" routerLink="/mis-reservas">Ver mis reservas</ion-button>
           <ion-button expand="block" fill="clear" (click)="startAgain()">
             Hacer otra reserva

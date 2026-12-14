@@ -1,26 +1,53 @@
+<section class="party">
+  <div>
+    <h1 class="page-title">Mesa para {{ peopleName() }}</h1>
+    <div class="stepper">
+      <ion-button
+        shape="round"
+        aria-label="Una persona menos"
+        [disabled]="partySize() <= 1"
+        (click)="changePeople(-1)"
+      >
+        <ion-icon slot="icon-only" name="remove"></ion-icon>
+      </ion-button>
+      <ion-input
+        id="personas"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        aria-label="Personas"
+        [value]="partySize()"
+        (ionChange)="partySize.set(+$any($event.target).value); criteriaChanged()"
+      ></ion-input>
+      <ion-button shape="round" aria-label="Una persona más" (click)="changePeople(1)">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+  <app-table-mark class="lively" [people]="partySize()" [round]="zone() !== 'Interior'" />
+</section>
+
 <div class="surface">
-  <label class="field-label" for="personas">Personas</label>
-  <div class="stepper">
-    <ion-button
-      fill="outline"
-      aria-label="Una persona menos"
-      [disabled]="partySize() <= 1"
-      (click)="changePeople(-1)"
-    >
-      <ion-icon slot="icon-only" name="remove"></ion-icon>
-    </ion-button>
-    <ion-input
-      id="personas"
-      type="number"
-      inputmode="numeric"
-      min="1"
-      aria-label="Personas"
-      [value]="partySize()"
-      (ionChange)="partySize.set(+$any($event.target).value); criteriaChanged()"
-    ></ion-input>
-    <ion-button fill="outline" aria-label="Una persona más" (click)="changePeople(1)">
-      <ion-icon slot="icon-only" name="add"></ion-icon>
-    </ion-button>
+  <div class="field-head">
+    <span class="field-label" id="dia-titulo">Día</span>
+    <span class="chosen-day">{{ formatDate(date()) }}</span>
+  </div>
+  <div class="days" role="group" aria-labelledby="dia-titulo">
+    @for (day of days; track day.value; let first = $first) {
+      <button
+        type="button"
+        [attr.aria-pressed]="date() === day.value"
+        [attr.aria-label]="day.label"
+        (click)="changeDate(day.value)"
+      >
+        <span>{{ first ? 'hoy' : day.weekday }}</span>
+        <strong>{{ day.day }}</strong>
+      </button>
+    }
+  </div>
+  <div class="other-day">
+    <span id="otra-fecha">Otra fecha</span>
+    <ion-datetime-button datetime="fecha" aria-labelledby="otra-fecha"></ion-datetime-button>
   </div>
 
   <span class="field-label" id="zona-titulo">Zona</span>
@@ -33,18 +60,29 @@
     <ion-segment-button value="Interior">Interior</ion-segment-button>
     <ion-segment-button value="Terraza">Terraza</ion-segment-button>
   </ion-segment>
-
-  <span class="field-label">Día</span>
-  <ion-datetime
-    presentation="date"
-    locale="es-EC"
-    firstDayOfWeek="1"
-    aria-label="Día de la reserva"
-    [min]="today"
-    [value]="date()"
-    (ionChange)="changeDate($any($event.detail.value))"
-  ></ion-datetime>
 </div>
+
+<!-- El calendario completo se abre solo desde "Otra fecha" -->
+<ion-modal [keepContentsMounted]="true">
+  <ng-template>
+    <ion-datetime
+      #calendar
+      id="fecha"
+      presentation="date"
+      locale="es-EC"
+      firstDayOfWeek="1"
+      [min]="today"
+      [value]="date()"
+      (ionChange)="changeDate($any($event.detail.value))"
+    >
+      <!-- Botones propios: los de Ionic van en mayúsculas -->
+      <ion-buttons slot="buttons">
+        <ion-button (click)="calendar.cancel(true)">Cancelar</ion-button>
+        <ion-button (click)="calendar.confirm(true)">Listo</ion-button>
+      </ion-buttons>
+    </ion-datetime>
+  </ng-template>
+</ion-modal>
 
 @if (!searched()) {
   <ion-button class="search-button" expand="block" (click)="search()">Ver horarios</ion-button>
@@ -56,7 +94,9 @@
       <p><ion-spinner name="dots" aria-label="Buscando horarios"></ion-spinner></p>
     }
     @if (error()) {
-      <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+      <ion-text color="danger"
+        ><p role="alert">{{ error() }}</p></ion-text
+      >
     }
     @if (message()) {
       <p class="empty">{{ message() }}</p>

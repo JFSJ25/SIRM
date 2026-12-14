@@ -7,6 +7,7 @@
   --color-mangrove: #0c3b3a;
   --color-mangrove-deep: #072a2a;
   --color-mangrove-soft: #cfe6df;
+  --color-shrimp: #ef5b3c;
   --color-shrimp-soft: #ffd9ce;
   --color-danger: #a82c12;
   --color-mist: #edf2f0;
@@ -47,8 +48,10 @@
 
   --ion-item-background: #ffffff;
   --ion-card-background: #ffffff;
-  --ion-toolbar-background: #0c3b3a;
-  --ion-toolbar-color: #ffffff;
+  /* Barra superior amarilla, como el encabezado de la web */
+  --ion-toolbar-background: #ffc52e;
+  --ion-toolbar-color: #0c3b3a;
+  --ion-toolbar-border-color: #ffc52e;
   --ion-tab-bar-background: #ffffff;
   --ion-border-color: #cbd8d4;
 }

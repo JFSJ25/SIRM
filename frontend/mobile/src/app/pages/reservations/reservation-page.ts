@@ -1,7 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonButton, IonContent, IonHeader, IonNote, IonText, IonTextarea, IonTitle, IonToolbar
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonNote,
+  IonText,
+  IonTextarea,
+  IonToolbar,
 } from '@ionic/angular';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
@@ -9,6 +15,7 @@ import { Reservation } from '../../core/reservations/reservation.models';
 import { ReservationsService } from '../../core/reservations/reservations.service';
 import { formatDate, formatPeople } from '../../shared/format';
 import { AvailabilityForm } from './components/availability-form/availability-form';
+import { TableMark } from '../../shared/table-mark/table-mark';
 import { ReservationSummary } from './components/reservation-summary/reservation-summary';
 import { SelectedSlot } from './reservation.models';
 import { ReservationSearchService } from './reservation-search.service';
@@ -19,8 +26,17 @@ type ReservationStep = 'search' | 'details' | 'confirmation';
 @Component({
   selector: 'app-reservation-page',
   imports: [
-    IonButton, IonContent, IonHeader, IonNote, IonText, IonTextarea, IonTitle, IonToolbar,
-    RouterLink, AvailabilityForm, ReservationSummary
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonNote,
+    IonText,
+    IonTextarea,
+    IonToolbar,
+    RouterLink,
+    AvailabilityForm,
+    ReservationSummary,
+    TableMark,
   ],
   templateUrl: './reservation-page.html',
   styleUrl: './reservation-page.css',
