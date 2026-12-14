@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.10 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.11 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -167,7 +167,9 @@ SIRM/
 ├── CLAUDE.md                     Guía para Claude Code
 ├── alcance_v4.md                 Este documento (único contexto, junto a CLAUDE.md)
 ├── README.md                     Instalación y ejecución de todo
-├── docs/                         Revisión de la web, guion de pruebas con personas y trazabilidad ISO/IEC 9126
+├── .github/workflows/pruebas.yml Integración continua: base de pruebas y pruebas de backend en cada push (RNF-20)
+├── docs/                         Revisiones de la web y de la app, mediciones, respaldo, manual de usuario,
+│                                 guion de la demo, guion de pruebas con personas y trazabilidad ISO/IEC 9126
 ├── frontend/
 │   ├── web/                      Angular + Bootstrap (frontend recuperado); 3 roles
 │   └── mobile/                   Ionic + Angular + Capacitor (Android); solo cliente
@@ -644,7 +646,7 @@ Creada en F7 con Angular 22, Ionic 9 y Capacitor 9 (Android). Solo el cliente y 
 | Capacitor | `appId` `ec.sirm.app`, `webDir` `dist/mobile/browser`, `cleartext` activado (Android bloquea HTTP sin cifrar desde Android 9); `minSdkVersion` 26 |
 | Diseño | `src/theme/variables.css` traduce la paleta de la web a variables de Ionic (RNF-29). Lo que no se puede deshacer se confirma con el diálogo de Ionic, no con `confirm()` |
 | Código | Archivos, clases y variables en inglés; URL, textos y comentarios en español. Copia los modelos y la lógica del flujo de reserva de la web adaptados a Ionic, sin importarlos |
-| Pruebas | 32 pruebas unitarias con el mismo runner que la web (`npm test -- --watch=false`) y el recorrido en el emulador de `docs/revision_app.md` |
+| Pruebas | 34 pruebas unitarias con el mismo runner que la web (`npm test -- --watch=false`) y el recorrido en el emulador de `docs/revision_app.md` |
 
 ---
 
@@ -760,7 +762,7 @@ Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backe
 | **F5. Correos simulados y recordatorios** | Tarea programada en `api-web` (`node-cron`) que procesa `notificaciones` pendientes y escribe los correos simulados en `correos-simulados/`, reintentos, recordatorios y enlace de respuesta. Sin SMTP ni cuentas externas | CA-09, CP-23, CP-24 | 3 |
 | **F6. `api-mobile`** | En `backend/api-mobile/`: misma estructura de capas que `api-web` (sin copiar código compartido), solo endpoints de la sección 11.2, rechazo de roles no cliente; sin migraciones propias | CP-13, CP-17 | 3 |
 | **F7. App móvil** | En `frontend/mobile/`, Ionic + Angular + Capacitor: ingreso, registro, disponibilidad, reservar, mis reservas, modificar, cancelar, notificaciones, perfil; APK de prueba | CA-01 y CA-12 en Android. **Hecha:** `docs/revision_app.md` | 3 |
-| **F8. Cierre** | GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, mediciones de 9.1 (CP-27, memoria, Lighthouse), ensayo de la demo | CA-01 a CA-13; matriz de 9.3 sin filas **Pendiente** salvo las que dependen de la prueba con usuarios | 4 |
+| **F8. Cierre** | GitHub Actions (PostgreSQL de servicio + `schema.sql` + pruebas), respaldo y restauración, README, manual de usuario, mediciones de 9.1 (CP-27, memoria, Lighthouse), ensayo de la demo | CA-01 a CA-13; matriz de 9.3 sin filas **Pendiente** salvo las que dependen de la prueba con usuarios. **Hecha:** `docs/mediciones.md`, `docs/respaldo.md`, `docs/manual_usuario.md` y `docs/guion_demo.md` (con su ensayo); la primera ejecución del workflow ocurre con el push | 4 |
 
 ### 15.3 Estrategia si falta tiempo
 Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo lo **M**) es: base de datos con reglas y pruebas, `api-web` y web para los tres roles, `api-mobile` y app con el flujo del cliente.
@@ -807,8 +809,8 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | E-08 | Arquitectura y wireframes web y móvil | Imagen / Figma |
 | E-09 | Código: `backend/schemas/`, `backend/api-web/`, `backend/api-mobile/`, `frontend/web/`, `frontend/mobile/` | Repositorio Git |
 | E-10 | Plan de pruebas, resultados y matriz de trazabilidad ISO/IEC 9126 (`docs/trazabilidad_iso9126.md`) | `.md` / `.xlsx` |
-| E-11 | Manual de instalación y de usuario | `.md` / `.pdf` |
-| E-12 | Demo final (web y móvil) | Presentación / video |
+| E-11 | Manual de instalación y de usuario (`README.md` y `docs/manual_usuario.md`) | `.md` / `.pdf` |
+| E-12 | Demo final (web y móvil), con el guion `docs/guion_demo.md` | Presentación / video |
 
 **Control de cambios:** toda modificación de las secciones 6, 7 u 8 se documenta (qué, por qué, a qué afecta), se evalúa su impacto, la aprueba el equipo (y el docente si es significativa), se registra en la bitácora (DEC-xx) y el registro de cambios (CAM-xx) del Plan, y se incrementa la versión de este documento.
 
@@ -828,3 +830,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.8 | 13-dic-2026 | Contraseña fuerte (8 a 72 caracteres con mayúscula, minúscula, número y símbolo) al registrarse, cambiarla y asignarla al personal (RF-01, RF-06, RF-51, RNF-01); botón para ver u ocultar la contraseña en la web | *(equipo)* |
 | 4.9 | 13-dic-2026 | F6: en `api-mobile` todas las rutas autenticadas exigen el rol cliente y el token dura 7 días (11.2); `cors` solo en `api-mobile`, porque la app no tiene proxy (13) | *(equipo)* |
 | 4.10 | 13-dic-2026 | F7: la app móvil (12.1) con sus decisiones (3 pasos para reservar, token en el dispositivo, dirección de la API según la plataforma, Capacitor y estilo Ionic) y la definición de terminado de F7 cumplida | *(equipo)* |
+| 4.11 | 14-dic-2026 | F8: integración continua en `.github/workflows/pruebas.yml` con PostgreSQL 18 y las pruebas de la base y de las dos APIs (5); documentos de cierre en `docs/` (5, 15.2, E-11, E-12): mediciones de 9.1, respaldo, manual de usuario y guion de la demo. Sin cambios en los requisitos ni en la base | *(equipo)* |

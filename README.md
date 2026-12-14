@@ -1,7 +1,17 @@
 # SIRM
 
 Sistema de reserva de mesas para "Hermos Restobar" (caso ficticio, proyecto académico). Todo se ejecuta en local.
-El alcance está en [alcance_v4.md](alcance_v4.md). Las revisiones de la web y de la app, y el guion de pruebas con personas, están en [docs](docs).
+El alcance está en [alcance_v4.md](alcance_v4.md).
+
+| Documento | Para qué |
+|---|---|
+| [docs/manual_usuario.md](docs/manual_usuario.md) | Cómo se usa: cliente (web y app), personal y administrador |
+| [docs/guion_demo.md](docs/guion_demo.md) | Guion de la demo (CA-01 a CA-13), con su preparación |
+| [docs/respaldo.md](docs/respaldo.md) | Respaldar y restaurar la base |
+| [docs/trazabilidad_iso9126.md](docs/trazabilidad_iso9126.md) | Requisitos de calidad y su evidencia |
+| [docs/mediciones.md](docs/mediciones.md) | Rendimiento, memoria, índices, accesibilidad e instalación desde cero |
+| [docs/revision_web.md](docs/revision_web.md), [docs/revision_app.md](docs/revision_app.md) | Revisión de la web y de la app |
+| [docs/guion_pruebas_usuarios.md](docs/guion_pruebas_usuarios.md) | Prueba con personas (pendiente de realizar) |
 
 | Parte | Estado |
 |---|---|
@@ -28,9 +38,14 @@ En pgAdmin:
 
 Si tu base ya existía, aplica en orden las migraciones de `backend/schemas/migraciones` que le falten.
 
+Respaldo y restauración: [docs/respaldo.md](docs/respaldo.md). En pgAdmin es clic derecho en la base → Backup (formato Custom); los archivos van en `respaldos/`, que Git ignora.
+
 ### Pruebas
 1. En `backend/schemas`, copia `.env.example` como `.env` y completa los valores. Usa el usuario `postgres` y `sirm_pruebas` como base de pruebas.
 2. Ejecuta `npm install` y `npm test`. Borran y recrean `sirm_pruebas`; nunca tocan `sirm`.
+
+### Integración continua
+En cada push, GitHub Actions (`.github/workflows/pruebas.yml`) crea un PostgreSQL temporal, aplica `schema.sql` y corre las pruebas de `backend/schemas`, `backend/api-web` y `backend/api-mobile`. El resultado se ve en la pestaña **Actions** del repositorio. No despliega nada.
 
 ## API web
 1. Asigna una contraseña a `sirm_app` desde pgAdmin: `ALTER ROLE sirm_app PASSWORD '...';`

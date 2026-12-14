@@ -4,7 +4,7 @@ Caso ficticio "Hermos Restobar", un solo restaurante. No se despliega a producci
 Idioma de código, comentarios, mensajes al usuario y commits: **español**. Excepción: en `frontend/` los nombres de archivos, clases y variables van en **inglés**, como el código recuperado; las URL, los textos y los comentarios, en español.
 
 ## Fuente de verdad
-- `alcance_v4.md` (en la raíz, versión 4.10) es la única versión vigente del alcance. Léelo completo antes de planificar.
+- `alcance_v4.md` (en la raíz, versión 4.11) es la única versión vigente del alcance. Léelo completo antes de planificar.
 - No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
 
 ## Simplicidad primero
@@ -17,7 +17,9 @@ Proyecto académico: no va a producción y el equipo debe poder explicar cada pa
 ```
 SIRM/
 ├── CLAUDE.md, alcance_v4.md, README.md
-├── docs/             Revisión de la web, guion de pruebas con personas y trazabilidad ISO/IEC 9126
+├── .github/workflows/pruebas.yml   CI: PostgreSQL temporal + schema.sql + pruebas de schemas, api-web y api-mobile
+├── docs/             Revisiones (web y app), mediciones, respaldo, manual de usuario, guion de la demo,
+│                     guion de pruebas con personas y trazabilidad ISO/IEC 9126
 ├── frontend/
 │   ├── web/          Angular + Bootstrap (recuperado). Cliente, personal y administrador
 │   └── mobile/       Ionic + Angular + Capacitor (Android). Solo cliente
@@ -137,15 +139,21 @@ Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan
 **Base de datos** (carpeta `backend/schemas`), con pgAdmin:
 - Aplicar una migración: abrir `migraciones/NNN_descripcion.sql` en el Query Tool de la base `sirm` y ejecutar.
 - Crear la base desde cero: crear una base vacía, ejecutar `schema.sql` y luego `datos_prueba.sql`.
-- Respaldo: clic derecho en la base, Backup.
+- Respaldo: clic derecho en la base, Backup (formato Custom) a `respaldos/` (ignorada por Git); restaurar en una base vacía con Restore. Equivalente: `pg_dump -U postgres -d sirm -Fc -f respaldos/sirm.dump` y `pg_restore -U postgres -d <base vacía> respaldos/sirm.dump`. Procedimiento y prueba en `docs/respaldo.md`.
 
-**Pruebas de la base** (desde `backend/schemas`): `npm install` y `npm test`. Borran y recrean la base `sirm_pruebas`, nunca `sirm`. El `.env` de esa carpeta se usa solo para las pruebas.
+**Pruebas de la base** (desde `backend/schemas`): `npm install` y `npm test`. Borran y recrean la base `sirm_pruebas`, nunca `sirm`. El `.env` de esa carpeta se usa solo para las pruebas. Ojo: las pruebas que usan `datos_prueba.sql` con el reloj real dependen del día (los lunes no se crean reservas); no supongas que un cliente concreto tiene reservas próximas.
+
+**Integración continua:** `.github/workflows/pruebas.yml` corre en cada push. Crea un PostgreSQL 18 temporal, aplica `schema.sql`, escribe `.env` de usar y tirar y ejecuta `npm test` en `schemas`, `api-web` y `api-mobile`. No hay despliegue. Si agregas una variable al `.env` de una API, agrégala también al workflow.
+
+**Mediciones (F8, `docs/mediciones.md`):** CP-27 y la memoria están en `test/rendimiento.test.js` de cada API (dentro de `npm test`); `EXPLAIN` de los índices, en `esquema.test.js › RNF-32`. Lighthouse y el recorrido en Firefox se hicieron una vez, con Playwright fuera del repositorio.
 
 **API web** (desde `backend/api-web`): `npm install`, `npm run dev` (puerto 3000) y `npm test`. Las pruebas recrean `sirm_pruebas` con el `.env` de `backend/schemas` y levantan la API en el puerto 3100 con el suyo (`sirm_app`); los archivos se ejecutan de uno en uno porque comparten esa base. Si una prueba necesita algo de `src/`, se carga con `await import()` después de `apoyo.js`; con `import ... from` se conectaría a `sirm` (`apoyo.js` lo detecta y se detiene). Peticiones manuales: `test/api-web.http` (REST Client).
 
 **API móvil** (desde `backend/api-mobile`): `npm install`, `npm run dev` (puerto 3001) y `npm test`. Las pruebas recrean `sirm_pruebas` y levantan la API móvil en el puerto 3101; `coexistencia.test.js` arranca además `api-web` como proceso aparte en el 3102 (CP-13 y CA-12), así que también hace falta el `.env` de `api-web`. Peticiones manuales: `test/api-mobile.http` (REST Client).
 
-**Frontend web** (desde `frontend/web`): `npm ci`, `npm start` (puerto 4200; `proxy.conf.json` envía `/api` al 3000, así que `api-web` debe estar corriendo), `npm run build`, `npm test -- --watch=false`
+**Frontend web** (desde `frontend/web`): `npm ci`, `npm start` (puerto 4200; `proxy.conf.json` envía `/api` al 3000, así que `api-web` debe estar corriendo), `npm run build`, `npm test -- --watch=false`. En Firefox, `npm start` puede mostrar en la consola errores de `/@ng/component` (HMR del servidor de desarrollo); con `npx ng serve --no-hmr` no aparecen.
+
+**Demo:** `docs/guion_demo.md` (CA-01 a CA-13, con la preparación y el ensayo). Manual de usuario: `docs/manual_usuario.md`.
 
 **App móvil** (desde `frontend/mobile`): `npm ci`, `npm start` (puerto 8100, contra `api-mobile` en el 3001), `npm run build`, `npm test -- --watch=false`.
 - Llevar la web compilada al proyecto de Android: `npm run android` (`ng build` + `npx cap sync android`).
