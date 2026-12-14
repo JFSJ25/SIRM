@@ -1,0 +1,69 @@
+# RNF-20: en cada push, crea un PostgreSQL temporal, aplica schema.sql y corre las pruebas
+# de la base y de las dos APIs. No despliega nada (NA-32).
+name: Pruebas
+
+on: push
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    # PostgreSQL de usar y tirar: existe solo mientras corre este trabajo
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Comprueba que schema.sql crea la base completa en una base vacía (RNF-22)
+      - name: Crear la base con schema.sql
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE sirm"
+          psql -v ON_ERROR_STOP=1 -d sirm -f backend/schemas/schema.sql
+          psql -v ON_ERROR_STOP=1 -c "ALTER ROLE sirm_app PASSWORD 'sirm_app_ci'"
+
+      # Las pruebas leen la conexión de los .env de cada carpeta (valores solo para esta máquina temporal)
+      - name: Crear los .env de las pruebas
+        run: |
+          printf 'DB_USER=postgres\nDB_HOST=localhost\nDB_DATABASE_PRUEBAS=sirm_pruebas\nDB_PASSWORD=postgres\nDB_PORT=5432\n' > backend/schemas/.env
+          for api in api-web api-mobile; do
+            printf 'PORT=3000\nDB_USER=sirm_app\nDB_HOST=localhost\nDB_DATABASE=sirm\nDB_PASSWORD=sirm_app_ci\nDB_PORT=5432\nJWT_SECRETO=solo-para-la-ci\n' > backend/$api/.env
+          done
+
+      # Las tres antes de probar: coexistencia.test.js de api-mobile levanta api-web
+      - name: Instalar dependencias
+        run: |
+          npm ci --prefix backend/schemas
+          npm ci --prefix backend/api-web
+          npm ci --prefix backend/api-mobile
+
+      - name: Pruebas de la base
+        working-directory: backend/schemas
+        run: npm test
+
+      - name: Pruebas de api-web
+        working-directory: backend/api-web
+        run: npm test
+
+      - name: Pruebas de api-mobile
+        working-directory: backend/api-mobile
+        run: npm test
