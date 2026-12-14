@@ -117,3 +117,24 @@ test('RF-29: si la reserva cambia de hora se encola un recordatorio nuevo', enTr
     "SELECT DISTINCT contenido FROM notificaciones WHERE reserva_id = $1 AND asunto LIKE 'Recordatorio%'", [id])
   assert.equal(rows.length, 2)
 }))
+
+// RNF-32: con pocas filas PostgreSQL lee la tabla entera (es lo más rápido). Con un historial de tres años,
+// las búsquedas del personal (fecha y estado) y de "Mis reservas" (cliente) usan sus índices.
+test('RNF-32: las búsquedas por fecha y estado y por cliente usan sus índices', enTransaccion(() => base, async (bd) => {
+  await bd.query(`
+    INSERT INTO reservas (codigo, usuario_id, nombre_contacto, telefono_contacto, mesa_id, fecha,
+                          hora_inicio, hora_fin, numero_personas, estado, origen)
+    SELECT 'HIST-' || d::date || '-' || m.id,
+           (SELECT id FROM usuarios WHERE rol = 'cliente' ORDER BY id OFFSET m.id % 15 LIMIT 1),
+           'Historial', '0990000000', m.id, d::date, '13:00', '14:30', 2, 'completada', 'cliente'
+    FROM generate_series('2024-01-01'::date, '2026-11-30'::date, '1 day') d CROSS JOIN mesas m`)
+  await bd.query('ANALYZE reservas')
+
+  const plan = async (consulta, parametros) =>
+    (await bd.query(`EXPLAIN ${consulta}`, parametros)).rows.map((fila) => fila['QUERY PLAN']).join('\n')
+  const { rows: [{ fecha, usuario }] } = await bd.query(
+    "SELECT fecha::text, usuario_id AS usuario FROM reservas WHERE estado = 'confirmada' AND usuario_id IS NOT NULL LIMIT 1")
+
+  assert.match(await plan("SELECT * FROM fn_listar_reservas($1::date, 'confirmada')", [fecha]), /reservas_fecha_estado_idx/)
+  assert.match(await plan('SELECT * FROM fn_reservas_usuario($1::bigint)', [usuario]), /reservas_usuario_fecha_idx/)
+}))

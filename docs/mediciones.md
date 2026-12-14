@@ -1,0 +1,63 @@
+# Mediciones de F8
+
+Alcance 4.10, sección 9.1. Equipo de desarrollo: Windows 11, Node.js 24, PostgreSQL 18, todo en local.
+
+## CP-27: disponibilidad con 10 usuarios a la vez (RNF-16) y memoria (RNF-31)
+
+**Meta:** el 95 % de las consultas de disponibilidad en 2 s o menos, con 10 usuarios a la vez y unas 100 reservas. Cada API usa un pool de máximo 10 conexiones (`max: 10` en `src/database/connection.js`) y menos de 200 MB de memoria.
+
+**Pruebas automáticas** (se ejecutan con `npm test` y en la CI). Las dos hacen lo mismo:
+- `api-web/test/rendimiento.test.js` y `api-mobile/test/rendimiento.test.js` cargan `datos_prueba.sql` sobre `sirm_pruebas`.
+- 10 clientes ingresan y cada uno hace 20 consultas de disponibilidad seguidas, todos a la vez: 200 consultas.
+- Al final se lee la memoria del proceso (`process.memoryUsage().rss`). Ese proceso incluye la API y también las pruebas, así que la API sola usa menos.
+
+| API | Consultas | 95 % | Máximo | Memoria del proceso |
+|---|---|---|---|---|
+| `api-web` | 200 con 97 reservas | 28 ms | 255 ms | 85 MB |
+| `api-mobile` | 200 con 97 reservas | 29 ms | 168 ms | 85 MB |
+
+**Las dos APIs a la vez, como en la demo** (14 de diciembre de 2026):
+- `api-web` y `api-mobile` corrían con `npm start` sobre `sirm`, cada una en su propio proceso (puertos 3000 y 3001), con 100 reservas.
+- 10 clientes en cada API (`cliente01` a `cliente10`), 20 consultas por cliente, las 20 personas a la vez.
+- La memoria se tomó del sistema (*working set* del proceso de cada API), en muestras continuas durante la carga.
+
+| API | Consultas | 95 % | Máximo | Memoria al inicio | Memoria máxima |
+|---|---|---|---|---|---|
+| `api-web` | 200 | 75 ms | 167 ms | 59 MB | 64 MB |
+| `api-mobile` | 200 | 64 ms | 87 ms | 53 MB | 61 MB |
+
+Las 400 consultas respondieron 200, en 1,2 s en total.
+
+**Resultado:** el 95 % queda muy por debajo de 2 s y cada API usa menos de un tercio de los 200 MB permitidos.
+
+## EXPLAIN de las búsquedas frecuentes (RNF-32)
+
+Índices de `schema.sql`:
+- `reservas_fecha_estado_idx (fecha, estado)`: lo usa el listado del personal (`fn_listar_reservas`, RF-31 y RF-39).
+- `reservas_usuario_fecha_idx (usuario_id, fecha DESC)`: lo usa "Mis reservas" (`fn_reservas_usuario`, RF-18).
+
+**Con los datos de prueba (100 reservas).** PostgreSQL lee la tabla completa (`Seq Scan on reservas`, 3 páginas). Con tan pocas filas es lo más rápido, así que no indica un problema. Plan de `v_reservas_detalle WHERE fecha = '2026-12-17' AND estado = 'confirmada'` sobre `sirm`:
+```
+Nested Loop (actual rows=1.00 loops=1)
+  ->  Nested Loop
+        ->  Seq Scan on reservas r
+              Filter: ((fecha = '2026-12-17'::date) AND ((estado)::text = 'confirmada'::text))
+              Rows Removed by Filter: 99
+        ->  Index Scan using mesas_id_zona_id_key on mesas m
+  ->  Index Scan using zonas_pkey on zonas z
+```
+
+**Con un historial de tres años.** Se agregaron 19 170 reservas completadas (2024 a 2026, 18 mesas) en una transacción que después se deshizo, y luego se ejecutó `ANALYZE`. Con 19 270 reservas, PostgreSQL elige los dos índices por sí solo:
+```
+-- fn_listar_reservas('2026-12-17', 'confirmada')                       Execution Time: 0.242 ms
+->  Index Scan using reservas_fecha_estado_idx on reservas r (actual rows=1.00 loops=1)
+      Index Cond: ((fecha = '2026-12-17'::date) AND ((estado)::text = 'confirmada'::text))
+
+-- v_reservas_detalle WHERE usuario_id = 5 ORDER BY fecha DESC          Execution Time: 2.804 ms
+->  Bitmap Heap Scan on reservas r (actual rows=2138.00 loops=1)
+      Recheck Cond: (usuario_id = 5)
+      ->  Bitmap Index Scan on reservas_usuario_fecha_idx (actual rows=2138.00 loops=1)
+            Index Cond: (usuario_id = 5)
+```
+
+Lo comprueba también `esquema.test.js › RNF-32: las búsquedas por fecha y estado y por cliente usan sus índices`, que repite este historial en una transacción y revisa el plan de `fn_listar_reservas` y de `fn_reservas_usuario`.

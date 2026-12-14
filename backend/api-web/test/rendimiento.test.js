@@ -1,4 +1,5 @@
-// CP-27 y RNF-16: disponibilidad en 2 s o menos (95 %) con 10 usuarios a la vez y unas 100 reservas
+// CP-27, RNF-16 y RNF-31: disponibilidad en 2 s o menos (95 %) con 10 usuarios a la vez y unas 100 reservas,
+// y menos de 200 MB de memoria
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { leerSql } from '../../schemas/pruebas/apoyo.js'
@@ -37,4 +38,10 @@ test('CP-27: disponibilidad con 10 usuarios a la vez', async () => {
   const percentil95 = tiempos[Math.ceil(tiempos.length * 0.95) - 1]
   console.log(`${tiempos.length} consultas con ${reservas} reservas: 95 % en ${Math.round(percentil95)} ms, máximo ${Math.round(tiempos.at(-1))} ms`)
   assert.ok(percentil95 <= 2000)
+
+  // RNF-31: memoria del proceso al terminar la carga. Incluye la API y también las pruebas que la usan,
+  // así que la de la API sola es menor
+  const memoria = Math.round(process.memoryUsage().rss / 1024 / 1024)
+  console.log(`Memoria del proceso (API y pruebas): ${memoria} MB`)
+  assert.ok(memoria < 200, `usa ${memoria} MB`)
 })
