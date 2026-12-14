@@ -97,3 +97,27 @@ Lo comprueba también `esquema.test.js › RNF-32: las búsquedas por fecha y es
 **Resultado:** las 20 páginas obtienen 100 en las dos mediciones. No hubo que corregir nada.
 
 **Observación:** Lighthouse incluye una auditoría experimental que no suma al puntaje, `label-content-name-mismatch`. En las páginas que tienen la búsqueda (inicio, reservar, modificar y nueva reserva del personal) marca los 7 botones de día: muestran "mar 15" y el lector de pantalla lee "martes 15 de diciembre". El nombre leído es más claro que el visible, así que se dejó así.
+
+## Instalación desde cero (RNF-22)
+
+**Cómo se hizo** (14 de diciembre de 2026): se clonó el repositorio en una carpeta vacía y se siguió el README en orden, sin usar nada de la carpeta de trabajo. Hubo dos excepciones:
+- Los `.env` se copiaron de la instalación existente, porque guardan las claves de este equipo.
+- La base se llamó `sirm_instalacion`, para no tocar `sirm`. Las dos APIs se levantaron con `DB_DATABASE=sirm_instalacion`.
+
+| Paso del README | Resultado |
+|---|---|
+| Base: base vacía, `schema.sql` y `datos_prueba.sql` | Sin errores; 18 usuarios y 96 reservas (la cantidad depende del día en que se carga) |
+| `backend/schemas`: `npm install` y `npm test` | 55 de 55 pruebas |
+| `backend/api-web`: `npm install`, `npm run dev` y `npm test` | Responde en el 3000 e ingresa `admin@sirm.test`; 52 de 52 pruebas |
+| `backend/api-mobile`: `npm install`, `npm run dev` y `npm test` | Responde en el 3001 e ingresa `cliente02@sirm.test`; 18 de 18 pruebas |
+| `frontend/web`: `npm ci`, `npm test -- --watch=false`, `npm run build` y `npm start` | 50 de 50 pruebas; compila; abre en el 4200 |
+| `frontend/mobile`: `npm ci`, `npm test -- --watch=false`, `npm run build` y `npm start` | 34 de 34 pruebas; compila; abre en el 8100 |
+| Las dos aplicaciones juntas | Con una cuenta nueva se reservó en la web (RES-20261217-0006) y la reserva apareció en "Mis reservas" de la app |
+
+El APK no se regeneró: ya se generó e instaló en F7 siguiendo el README (`revision_app.md`).
+
+**Corregido en el README:**
+1. No decía cómo obtener el código: se agregó el `git clone`.
+2. npm 11 avisa `npm warn install-scripts` por `bcrypt` y otros paquetes. Se explica que no hace falta aprobarlos, porque traen su versión ya compilada; las pruebas lo confirman.
+3. Si `sirm_app` ya existía en el servidor, el paso `ALTER ROLE` le cambiaría la contraseña a las otras bases. Ahora el README dice que se conserve la que ya tiene.
+4. La línea de pruebas de la web había quedado al final de la sección de inasistencia. Se movió a "Frontend web", junto con `npm run build`.

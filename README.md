@@ -14,13 +14,17 @@ El alcance está en [alcance_v4.md](alcance_v4.md). Las revisiones de la web y d
 ## Requisitos
 Node.js 24 y PostgreSQL 14 o superior.
 
+Para obtener el código: `git clone https://github.com/JFSJ25/SIRM.git`. Cada parte se instala por separado, desde su carpeta, como se indica abajo.
+
+npm 11 no ejecuta los scripts de instalación de los paquetes y avisa con `npm warn install-scripts` (por ejemplo, de `bcrypt`). No hace falta aprobarlos: esos paquetes traen su versión ya compilada y todo funciona igual.
+
 ## Base de datos
 En pgAdmin:
 1. Crea una base vacía llamada `sirm`.
 2. Abre el Query Tool de esa base y ejecuta `backend/schemas/schema.sql`.
 3. Ejecuta `backend/schemas/datos_prueba.sql`. Las cuentas de prueba están al inicio del archivo.
 
-`schema.sql` crea el usuario `sirm_app` sin contraseña si no existe. Asígnale una para que las APIs puedan conectarse.
+`schema.sql` crea el usuario `sirm_app` sin contraseña si no existe. Asígnale una para que las APIs puedan conectarse. Si ya existía en ese servidor (por ejemplo, por otra base de pruebas), conserva su contraseña: es la misma para todas las bases.
 
 Si tu base ya existía, aplica en orden las migraciones de `backend/schemas/migraciones` que le falten.
 
@@ -54,6 +58,8 @@ Las dos APIs pueden correr a la vez: usan puertos distintos y la misma base.
 2. En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).
 3. Ingresa con una cuenta de prueba (contraseña `Sirm2026*`): `cliente01@sirm.test` para reservar, `personal1@sirm.test` para atender las reservas del día o `admin@sirm.test` para administrar el local.
 
+Pruebas: `npm test -- --watch=false`. No necesitan la API. Compilar: `npm run build`.
+
 ### Correos simulados y recordatorio
 No se envía ningún correo. Cada minuto, la API web guarda los pendientes como archivos `.html` en `backend/api-web/correos-simulados`, y lo anuncia en su consola.
 
@@ -75,8 +81,6 @@ Para probar el recordatorio sin esperar 24 horas (CP-24):
    ```
 3. En la web, "No asistió" se rechaza: la tolerancia es de 15 minutos.
 4. Repite el `UPDATE` con `'16 minutes'`: ahora se acepta.
-
-Pruebas: `npm test -- --watch=false`. No necesitan la API.
 
 ## App móvil (Android)
 Ionic + Angular + Capacitor. Solo el cliente y solo habla con la API móvil. Requisitos: los de arriba y, para el APK o el emulador, Android Studio con su SDK (plataforma, build-tools y un system image de Android 10 o superior).
