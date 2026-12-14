@@ -1,0 +1,73 @@
+/* Estilos comunes de la app. Los colores vienen de theme/variables.css: nunca se escribe
+   un color suelto. Lo demás lo resuelven los componentes de Ionic. */
+
+/* Títulos con la misma letra que la web */
+.page-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.page-intro {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+.section-title {
+  margin: 1.5rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Tarjeta blanca con el mismo redondeo que la web */
+.surface {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.empty {
+  margin: 1rem 0;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--color-line);
+  border-radius: 16px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.field-error {
+  margin: 0.25rem 0 0;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+/* Estados de una reserva, con los colores de la web */
+.status {
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-pending {
+  background: var(--color-gold);
+  color: var(--color-mangrove);
+}
+.status-confirmed {
+  background: var(--color-mangrove-soft);
+  color: var(--color-mangrove);
+}
+.status-completed {
+  background: var(--color-mangrove);
+  color: #fff;
+}
+.status-no-show {
+  background: var(--color-shrimp-soft);
+  color: #7a1f0b;
+}
+.status-cancelled {
+  background: #dfe6e3;
+  color: #3d5350;
+}

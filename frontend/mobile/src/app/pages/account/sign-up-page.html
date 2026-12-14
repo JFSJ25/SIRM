@@ -1,0 +1,53 @@
+<ion-content class="ion-padding">
+  <div class="account">
+    <p class="brand">Hermos Restobar</p>
+    <h1 class="page-title">Crea tu cuenta</h1>
+    <p class="page-intro">Con una cuenta reservas en menos de un minuto.</p>
+
+    <ion-input
+      fill="outline"
+      labelPlacement="floating"
+      label="Nombre completo"
+      autocapitalize="words"
+      [value]="name"
+      (ionInput)="name = $any($event.target).value"
+    ></ion-input>
+
+    <ion-input
+      fill="outline"
+      labelPlacement="floating"
+      label="Correo electrónico"
+      type="email"
+      inputmode="email"
+      autocapitalize="off"
+      [value]="email"
+      (ionInput)="email = $any($event.target).value"
+    ></ion-input>
+
+    <ion-input
+      fill="outline"
+      labelPlacement="floating"
+      label="Teléfono"
+      type="tel"
+      inputmode="tel"
+      [value]="phone"
+      (ionInput)="phone = $any($event.target).value"
+    ></ion-input>
+
+    <app-password-input [(value)]="password" [showRules]="true" />
+    <app-password-input [(value)]="confirmation" label="Repite la contraseña" />
+
+    @if (error()) {
+      <ion-text color="danger"><p role="alert" class="field-error">{{ error() }}</p></ion-text>
+    }
+
+    <ion-button expand="block" [disabled]="loading()" (click)="submit()">
+      {{ loading() ? 'Creando la cuenta…' : 'Crear cuenta' }}
+    </ion-button>
+
+    <p class="switch">
+      ¿Ya tienes cuenta?
+      <a routerLink="/ingresar">Ingresar</a>
+    </p>
+  </div>
+</ion-content>

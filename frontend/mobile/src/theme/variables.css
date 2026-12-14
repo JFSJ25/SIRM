@@ -1,0 +1,54 @@
+/* Los mismos colores de la web (frontend/web/src/styles.css), escritos como variables de
+   Ionic: verde manglar para el texto y los botones, amarillo para el cliente y lo destacado.
+   Ionic pide cada color en tres partes: el color, su versión RGB y el texto que va encima. */
+:root {
+  --color-gold: #ffc52e;
+  --color-gold-soft: #ffe7a8;
+  --color-mangrove: #0c3b3a;
+  --color-mangrove-deep: #072a2a;
+  --color-mangrove-soft: #cfe6df;
+  --color-shrimp-soft: #ffd9ce;
+  --color-danger: #a82c12;
+  --color-mist: #edf2f0;
+  --color-line: #cbd8d4;
+  --color-muted: #4c6461;
+
+  --font-display: 'Sansita', Georgia, serif;
+
+  /* Primario: el verde de los botones y la barra superior */
+  --ion-color-primary: #0c3b3a;
+  --ion-color-primary-rgb: 12, 59, 58;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #072a2a;
+  --ion-color-primary-tint: #155552;
+
+  /* Secundario: el amarillo del cliente y de lo destacado */
+  --ion-color-secondary: #ffc52e;
+  --ion-color-secondary-rgb: 255, 197, 46;
+  --ion-color-secondary-contrast: #0c3b3a;
+  --ion-color-secondary-contrast-rgb: 12, 59, 58;
+  --ion-color-secondary-shade: #e0ad28;
+  --ion-color-secondary-tint: #ffcb43;
+
+  /* Peligro: cancelar y eliminar */
+  --ion-color-danger: #a82c12;
+  --ion-color-danger-rgb: 168, 44, 18;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #8a220d;
+  --ion-color-danger-tint: #b44129;
+
+  --ion-background-color: #edf2f0;
+  --ion-background-color-rgb: 237, 242, 240;
+  --ion-text-color: #0c3b3a;
+  --ion-text-color-rgb: 12, 59, 58;
+  --ion-font-family: 'Asap', system-ui, sans-serif;
+
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-toolbar-background: #0c3b3a;
+  --ion-toolbar-color: #ffffff;
+  --ion-tab-bar-background: #ffffff;
+  --ion-border-color: #cbd8d4;
+}
