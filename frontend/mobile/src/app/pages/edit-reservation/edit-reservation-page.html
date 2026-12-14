@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/mis-reservas" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Modificar reserva</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (error()) {
+    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+  }
+
+  @if (reservation(); as reservation) {
+    @if (step() !== 'done') {
+      <ion-note>
+        Ahora: {{ formatDate(reservation.fecha) }} a las {{ reservation.hora }},
+        {{ formatPeople(reservation.personas) }}, {{ reservation.zona }}.
+      </ion-note>
+    }
+
+    @switch (step()) {
+      @case ('search') {
+        <app-availability-form
+          [initial]="slot()"
+          [current]="reservation"
+          (slotSelected)="chooseSlot($event)"
+        />
+      }
+      @case ('review') {
+        @if (slot(); as chosen) {
+          <h1 class="page-title">Quedará así</h1>
+          <div class="surface">
+            <p><strong>{{ chosen.time }}</strong></p>
+            <p>{{ formatDate(chosen.date) }}</p>
+            <p>{{ formatPeople(chosen.partySize) }}</p>
+            <p>{{ chosen.zone || 'Sin preferencia de zona' }}</p>
+          </div>
+          <ion-button
+            class="save-button"
+            expand="block"
+            [disabled]="saving()"
+            (click)="save()"
+          >
+            {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+          </ion-button>
+          <ion-button expand="block" fill="clear" (click)="backToSearch()">
+            Cambiar horario
+          </ion-button>
+        }
+      }
+      @case ('done') {
+        <div role="status">
+          <h1 class="page-title">Tu reserva fue modificada</h1>
+          <app-reservation-summary [reservation]="reservation" />
+          <ion-button expand="block" routerLink="/mis-reservas">Ver mis reservas</ion-button>
+        </div>
+      }
+    }
+  } @else if (!error()) {
+    <p role="status">Cargando la reserva…</p>
+  }
+</ion-content>

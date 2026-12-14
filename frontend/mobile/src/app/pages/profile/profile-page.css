@@ -1,0 +1,12 @@
+ion-input,
+app-password-input {
+  display: block;
+  margin-bottom: 1rem;
+}
+ion-button {
+  margin-bottom: 1rem;
+}
+ion-note {
+  display: block;
+  margin-bottom: 1rem;
+}

@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/mis-reservas" text="Mis reservas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (error()) {
+    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+  }
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+
+  @if (reservation(); as reservation) {
+    <app-reservation-summary [reservation]="reservation" />
+    <!-- Solo las activas se pueden cambiar; el plazo de 2 horas lo decide la base (RN-08) -->
+    @if (reservation.estado === 'confirmada' || reservation.estado === 'pendiente') {
+      <ion-button expand="block" [routerLink]="['/mis-reservas', code, 'modificar']">
+        Modificar
+      </ion-button>
+      <ion-button
+        class="cancel-button"
+        expand="block"
+        fill="outline"
+        color="danger"
+        [disabled]="cancelling()"
+        (click)="askCancel(reservation)"
+      >
+        {{ cancelling() ? 'Cancelando…' : 'Cancelar reserva' }}
+      </ion-button>
+    }
+  } @else if (!error()) {
+    <p role="status">Cargando la reserva…</p>
+  }
+</ion-content>

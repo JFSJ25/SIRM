@@ -1,0 +1,80 @@
+<div class="surface">
+  <label class="field-label" for="personas">Personas</label>
+  <div class="stepper">
+    <ion-button
+      fill="outline"
+      aria-label="Una persona menos"
+      [disabled]="partySize() <= 1"
+      (click)="changePeople(-1)"
+    >
+      <ion-icon slot="icon-only" name="remove"></ion-icon>
+    </ion-button>
+    <ion-input
+      id="personas"
+      type="number"
+      inputmode="numeric"
+      min="1"
+      aria-label="Personas"
+      [value]="partySize()"
+      (ionChange)="partySize.set(+$any($event.target).value); criteriaChanged()"
+    ></ion-input>
+    <ion-button fill="outline" aria-label="Una persona más" (click)="changePeople(1)">
+      <ion-icon slot="icon-only" name="add"></ion-icon>
+    </ion-button>
+  </div>
+
+  <span class="field-label" id="zona-titulo">Zona</span>
+  <ion-segment
+    aria-labelledby="zona-titulo"
+    [value]="zone()"
+    (ionChange)="zone.set($any($event.detail.value)); criteriaChanged()"
+  >
+    <ion-segment-button value="">Sin preferencia</ion-segment-button>
+    <ion-segment-button value="Interior">Interior</ion-segment-button>
+    <ion-segment-button value="Terraza">Terraza</ion-segment-button>
+  </ion-segment>
+
+  <span class="field-label">Día</span>
+  <ion-datetime
+    presentation="date"
+    locale="es-EC"
+    firstDayOfWeek="1"
+    aria-label="Día de la reserva"
+    [min]="today"
+    [value]="date()"
+    (ionChange)="changeDate($any($event.detail.value))"
+  ></ion-datetime>
+</div>
+
+@if (!searched()) {
+  <ion-button class="search-button" expand="block" (click)="search()">Ver horarios</ion-button>
+}
+
+@if (searched()) {
+  <section class="results" aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p><ion-spinner name="dots" aria-label="Buscando horarios"></ion-spinner></p>
+    }
+    @if (error()) {
+      <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+    }
+    @if (message()) {
+      <p class="empty">{{ message() }}</p>
+    }
+    @if (times().length > 0) {
+      <app-time-slot-list
+        title="Elige la hora"
+        [times]="times()"
+        (selected)="choose($event, zone())"
+      />
+    }
+    <!-- RF-11: se sugiere la otra zona; cambia solo si el cliente elige una de sus horas -->
+    @if (otherZone(); as other) {
+      <app-time-slot-list
+        [title]="'En ' + other.zona + ' sí hay horarios'"
+        [times]="toTimes(other.horarios)"
+        (selected)="choose($event, other.zona)"
+      />
+    }
+  </section>
+}

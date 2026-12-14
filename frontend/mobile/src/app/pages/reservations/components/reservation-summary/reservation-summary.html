@@ -1,0 +1,41 @@
+<ion-list class="summary" inset="true">
+  <ion-item>
+    <ion-label>
+      <p>Fecha y hora</p>
+      <h3>{{ formatDate(reservation().fecha) }}</h3>
+      <h3>{{ reservation().hora }} a {{ reservation().hora_fin }}</h3>
+    </ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-label>
+      <p>Mesa</p>
+      <h3>Mesa {{ reservation().mesa }}, {{ reservation().zona }}</h3>
+    </ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-label>
+      <p>Personas</p>
+      <h3>{{ formatPeople(reservation().personas) }}</h3>
+    </ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-label><p>Estado</p></ion-label>
+    <span slot="end" class="status" [class]="statusColors[reservation().estado]">
+      {{ statusLabel(reservation().estado) }}
+    </span>
+  </ion-item>
+  <ion-item [lines]="reservation().observaciones ? 'full' : 'none'">
+    <ion-label>
+      <p>Código</p>
+      <h3>{{ reservation().codigo }}</h3>
+    </ion-label>
+  </ion-item>
+  @if (reservation().observaciones) {
+    <ion-item lines="none">
+      <ion-label class="ion-text-wrap">
+        <p>Observaciones</p>
+        <ion-note>{{ reservation().observaciones }}</ion-note>
+      </ion-label>
+    </ion-item>
+  }
+</ion-list>

@@ -1,0 +1,73 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mi perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (error()) {
+    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+  }
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+
+  @if (user(); as user) {
+    <h1 class="page-title">Hola, {{ user.nombre }}</h1>
+    <ion-note>{{ user.correo }}</ion-note>
+
+    <h2 class="section-title">Tus datos</h2>
+    <ion-input
+      fill="outline"
+      labelPlacement="floating"
+      label="Nombre completo"
+      autocapitalize="words"
+      [value]="name"
+      (ionInput)="name = $any($event.target).value"
+    ></ion-input>
+    <ion-input
+      fill="outline"
+      labelPlacement="floating"
+      label="Teléfono"
+      type="tel"
+      inputmode="tel"
+      [value]="phone"
+      (ionInput)="phone = $any($event.target).value"
+    ></ion-input>
+    <ion-button class="save-profile" expand="block" [disabled]="saving()" (click)="saveProfile()">
+      Guardar datos
+    </ion-button>
+
+    <h2 class="section-title">Cambiar la contraseña</h2>
+    <app-password-input [(value)]="currentPassword" label="Contraseña actual" />
+    <app-password-input [(value)]="newPassword" label="Contraseña nueva" [showRules]="true" />
+    <app-password-input [(value)]="confirmation" label="Repite la nueva" />
+    <ion-button
+      class="save-password"
+      expand="block"
+      [disabled]="saving()"
+      (click)="changePassword()"
+    >
+      Guardar contraseña
+    </ion-button>
+
+    <h2 class="section-title">Tu cuenta</h2>
+    <ion-button expand="block" fill="outline" (click)="signOut()">Cerrar sesión</ion-button>
+    <ion-note>
+      Para eliminar tu cuenta primero cancela tus reservas próximas. Tus datos personales se
+      borran y el historial queda sin identificarte.
+    </ion-note>
+    <ion-button
+      class="delete-account"
+      expand="block"
+      fill="outline"
+      color="danger"
+      [disabled]="saving()"
+      (click)="askDelete()"
+    >
+      Eliminar mi cuenta
+    </ion-button>
+  } @else if (!error()) {
+    <p role="status">Cargando tu perfil…</p>
+  }
+</ion-content>

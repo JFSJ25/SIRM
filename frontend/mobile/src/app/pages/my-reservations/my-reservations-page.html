@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mis reservas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-segment [value]="activeTab()" (ionChange)="selectTab($any($event.detail.value))">
+    <ion-segment-button value="upcoming">Próximas</ion-segment-button>
+    <ion-segment-button value="history">Historial</ion-segment-button>
+  </ion-segment>
+
+  @if (error()) {
+    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+  }
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+
+  @for (reservation of visibleReservations(); track reservation.codigo) {
+    <article class="surface reservation-card" [class.past]="!reservation.proxima">
+      <div class="card-head">
+        <div>
+          <h2>{{ reservation.hora }} a {{ reservation.hora_fin }}</h2>
+          <p>{{ formatShortDate(reservation.fecha) }}</p>
+        </div>
+        <span class="status" [class]="statusColors[reservation.estado]">
+          {{ statusLabel(reservation.estado) }}
+        </span>
+      </div>
+      <p>
+        {{ formatPeople(reservation.personas) }} en la mesa {{ reservation.mesa }},
+        {{ reservation.zona }}
+      </p>
+      <p class="code">{{ reservation.codigo }}</p>
+      <div class="actions">
+        <ion-button
+          fill="outline"
+          size="small"
+          [routerLink]="['/mis-reservas', reservation.codigo]"
+          [attr.aria-label]="'Ver la reserva ' + reservation.codigo"
+        >
+          Ver
+        </ion-button>
+        @if (reservation.proxima) {
+          <ion-button
+            fill="outline"
+            size="small"
+            [routerLink]="['/mis-reservas', reservation.codigo, 'modificar']"
+          >
+            Modificar
+          </ion-button>
+          <ion-button
+            class="cancel-button"
+            fill="outline"
+            size="small"
+            color="danger"
+            [disabled]="cancellingCode() === reservation.codigo"
+            (click)="askCancel(reservation)"
+          >
+            {{ cancellingCode() === reservation.codigo ? 'Cancelando…' : 'Cancelar' }}
+          </ion-button>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (loading()) {
+      <p role="status">Cargando tus reservas…</p>
+    } @else if (!error()) {
+      <div class="empty">
+        @if (activeTab() === 'upcoming') {
+          <p>No tienes reservas próximas.</p>
+          <ion-button routerLink="/reservar">Reservar mesa</ion-button>
+        } @else {
+          <p>Aquí verás las reservas que ya pasaron o que cancelaste.</p>
+        }
+      </div>
+    }
+  }
+</ion-content>

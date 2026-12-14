@@ -1,0 +1,55 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Avisos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (error()) {
+    <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+  }
+
+  @for (notification of notifications(); track notification.id) {
+    <article class="surface notification" [class.unread]="!notification.leida_en">
+      <h2>
+        {{ notification.asunto }}
+        @if (!notification.leida_en) {
+          <span class="status status-pending">Nueva</span>
+        }
+      </h2>
+      <p>{{ notification.contenido }}</p>
+      <ion-note>{{ formatDateTime(notification.creada_en) }}</ion-note>
+      <div class="actions">
+        @if (notification.reserva) {
+          <ion-button
+            fill="outline"
+            size="small"
+            [routerLink]="['/mis-reservas', notification.reserva]"
+          >
+            Ver reserva
+          </ion-button>
+        }
+        @if (!notification.leida_en) {
+          <ion-button
+            class="read-button"
+            fill="clear"
+            size="small"
+            (click)="markAsRead(notification.id)"
+          >
+            Marcar como leída
+          </ion-button>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (loading()) {
+      <p role="status">Cargando tus notificaciones…</p>
+    } @else if (!error()) {
+      <p class="empty">Aún no hay avisos. Aquí verás los cambios de tus reservas.</p>
+    }
+  }
+</ion-content>

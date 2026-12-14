@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Reservar</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @switch (step()) {
+    @case ('search') {
+      <h1 class="page-title">¿Cuántos vienen?</h1>
+      <p class="page-intro">Elige las personas, el día y la zona para ver las horas libres.</p>
+      <app-availability-form
+        [initial]="initial"
+        (criteriaChange)="search.save($event)"
+        (slotSelected)="chooseSlot($event)"
+      />
+    }
+
+    @case ('details') {
+      @if (slot(); as chosen) {
+        <h1 class="page-title">Revisa y confirma</h1>
+        <div class="surface chosen-slot">
+          <p class="time">{{ chosen.time }}</p>
+          <p>{{ formatDate(chosen.date) }}</p>
+          <p>{{ formatPeople(chosen.partySize) }}</p>
+          <p>{{ chosen.zone || 'Sin preferencia de zona' }}</p>
+        </div>
+
+        <p>
+          A nombre de <strong>{{ user()?.nombre }}</strong>, teléfono {{ user()?.telefono }}.
+        </p>
+
+        <ion-textarea
+          class="details-notes"
+          fill="outline"
+          labelPlacement="floating"
+          label="¿Algo que debamos saber? (opcional)"
+          placeholder="Alergias, silla para niño u otra nota"
+          [rows]="3"
+          [maxlength]="200"
+          [counter]="true"
+          [value]="notes()"
+          (ionInput)="notes.set($any($event.target).value)"
+        ></ion-textarea>
+
+        @if (errorMessage()) {
+          <ion-text color="danger"><p role="alert">{{ errorMessage() }}</p></ion-text>
+        }
+
+        <ion-button
+          class="confirm-button"
+          expand="block"
+          [disabled]="submitting()"
+          (click)="completeReservation()"
+        >
+          {{ submitting() ? 'Guardando…' : 'Confirmar reserva' }}
+        </ion-button>
+        <ion-button class="back-button" expand="block" fill="clear" (click)="backToSearch()">
+          Elegir otra hora
+        </ion-button>
+      }
+    }
+
+    @case ('confirmation') {
+      @if (reservation(); as created) {
+        <div class="confirmation" role="status">
+          <h1 class="page-title">¡Mesa reservada!</h1>
+          <p class="page-intro">
+            Te esperamos. Si cambian los planes, puedes modificarla o cancelarla.
+          </p>
+          <app-reservation-summary [reservation]="created" />
+          <ion-note>Te enviamos un aviso a tu centro de notificaciones.</ion-note>
+          <ion-button expand="block" routerLink="/mis-reservas">Ver mis reservas</ion-button>
+          <ion-button expand="block" fill="clear" (click)="startAgain()">
+            Hacer otra reserva
+          </ion-button>
+        </div>
+      }
+    }
+  }
+</ion-content>
