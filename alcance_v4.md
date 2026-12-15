@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.11 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.12 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -831,3 +831,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.9 | 13-dic-2026 | F6: en `api-mobile` todas las rutas autenticadas exigen el rol cliente y el token dura 7 días (11.2); `cors` solo en `api-mobile`, porque la app no tiene proxy (13) | *(equipo)* |
 | 4.10 | 13-dic-2026 | F7: la app móvil (12.1) con sus decisiones (3 pasos para reservar, token en el dispositivo, dirección de la API según la plataforma, Capacitor y estilo Ionic) y la definición de terminado de F7 cumplida | *(equipo)* |
 | 4.11 | 14-dic-2026 | F8: integración continua en `.github/workflows/pruebas.yml` con PostgreSQL 18 y las pruebas de la base y de las dos APIs (5); documentos de cierre en `docs/` (5, 15.2, E-11, E-12): mediciones de 9.1, respaldo, manual de usuario y guion de la demo. Sin cambios en los requisitos ni en la base | *(equipo)* |
+| 4.12 | 14-dic-2026 | Páginas estáticas de contenido, sin backend ni requisitos nuevos: en la web `/menu`, `/acerca`, `/eventos`, `/contacto`, `/politicas` y `/faq`, enlazadas desde el encabezado y el pie; en la app, La carta, El restaurante y Eventos. El horario publicado y las reglas que se muestran son los de `horarios_atencion` y `configuracion`, no los del local real | *(equipo)* |
