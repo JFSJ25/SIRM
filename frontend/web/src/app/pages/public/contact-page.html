@@ -3,8 +3,8 @@
     <div>
       <h1 class="page-title">Contacto</h1>
       <p class="page-intro">
-        Para reservar no hace falta llamar: se hace desde la web. Escríbenos si necesitas algo más,
-        como organizar un evento o preguntar por un grupo grande.
+        Para reservar no hace falta llamar: se hace desde la web. Si necesitas algo más, como
+        organizar un evento o preguntar por un grupo grande, escríbenos por WhatsApp o por correo.
       </p>
     </div>
   </div>
@@ -44,6 +44,10 @@
         </div>
       </dl>
 
+      <a class="btn btn-primary" routerLink="/reservar">Reservar mesa</a>
+    </div>
+
+    <div class="contact-map">
       <iframe
         class="map"
         title="Mapa con la ubicación de Hermos Resto-Bar en Santa Rosa, El Oro"
@@ -58,48 +62,6 @@
         rel="noopener"
         >Abrir en Google Maps</a
       >
-    </div>
-
-    <div class="contact-form surface">
-      <h2 class="section-title">Escríbenos</h2>
-      @if (sent()) {
-        <p class="alert alert-success" role="status">
-          Tu mensaje ha sido enviado. Te contactaremos pronto.
-        </p>
-      }
-      <form (submit)="send($event)">
-        <div class="mb-3">
-          <label class="form-label" for="nombre">Nombre</label>
-          <input
-            class="form-control"
-            id="nombre"
-            name="nombre"
-            type="text"
-            autocomplete="name"
-            required
-          />
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="correo">Correo electrónico</label>
-          <input
-            class="form-control"
-            id="correo"
-            name="correo"
-            type="email"
-            autocomplete="email"
-            required
-          />
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="mensaje">Mensaje</label>
-          <textarea class="form-control" id="mensaje" name="mensaje" rows="5" required></textarea>
-        </div>
-        <button class="btn btn-primary btn-lg w-100" type="submit">Enviar mensaje</button>
-        <p class="form-text mt-3 mb-0">
-          ¿Quieres una mesa para hoy? <a routerLink="/reservar">Reserva en línea</a>: se confirma al
-          instante.
-        </p>
-      </form>
     </div>
   </div>
 </section>
