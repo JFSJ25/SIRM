@@ -19,6 +19,20 @@
     [class.menu-open]="menuOpen()"
     aria-label="Navegación principal"
   >
+    @if (!auth.user() || auth.user()?.rol === 'cliente') {
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()"
+        >Inicio</a
+      >
+      <a routerLink="/menu" routerLinkActive="active" (click)="closeMenu()">Carta</a>
+      <a routerLink="/eventos" routerLinkActive="active" (click)="closeMenu()">Eventos</a>
+      <a routerLink="/acerca" routerLinkActive="active" (click)="closeMenu()">Acerca de</a>
+      <a routerLink="/contacto" routerLinkActive="active" (click)="closeMenu()">Contacto</a>
+      <span class="nav-divider" aria-hidden="true"></span>
+    }
     @if (auth.user(); as user) {
       @if (user.rol === 'cliente') {
         <a routerLink="/mis-reservas" routerLinkActive="active" (click)="closeMenu()"

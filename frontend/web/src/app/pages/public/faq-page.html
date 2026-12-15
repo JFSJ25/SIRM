@@ -1,0 +1,30 @@
+<section class="page">
+  <div class="faq-head">
+    <h1 class="page-title">Preguntas frecuentes</h1>
+    <p class="page-intro">
+      Las diez que más nos hacen, con la respuesta corta. Si la tuya no está aquí, escríbenos.
+    </p>
+  </div>
+
+  <div class="faq-list">
+    @for (item of questions; track item.question) {
+      <details class="faq-item" name="faq">
+        <summary>
+          {{ item.question }}
+          <span class="material-symbol" aria-hidden="true">expand_more</span>
+        </summary>
+        <p>{{ item.answer }}</p>
+      </details>
+    }
+  </div>
+
+  <aside class="faq-foot">
+    <p>
+      ¿Te quedó una duda? Escríbenos por
+      <a href="https://wa.me/593997764217" target="_blank" rel="noopener">WhatsApp</a>
+      o desde la página de <a routerLink="/contacto">contacto</a>. Las reglas completas están en
+      <a routerLink="/politicas">políticas de reserva</a>.
+    </p>
+    <a class="btn btn-primary" routerLink="/reservar">Reservar mesa</a>
+  </aside>
+</section>

@@ -1,0 +1,89 @@
+/* Texto legal: una sola columna angosta, para que se lea de corrido, con un índice al lado. */
+
+.policies-head {
+  max-width: 62ch;
+  margin-bottom: 2rem;
+}
+
+.policies-body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 52rem);
+  justify-content: start;
+  align-items: start;
+  gap: 2.5rem;
+}
+
+.policies-index {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  border-left: 2px solid var(--color-line);
+}
+.policies-index a {
+  padding: 0.5rem 0.875rem;
+  color: var(--color-mangrove);
+  font-weight: 500;
+  text-decoration: none;
+}
+.policies-index a:hover {
+  background: var(--color-gold-soft);
+  text-decoration: underline;
+}
+
+.policies-text {
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.policies-text > section + section {
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-line);
+}
+.policies-text h2 {
+  margin-bottom: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.policies-text h3 {
+  margin: 1.75rem 0 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.policies-text h3:first-of-type {
+  margin-top: 0;
+}
+.policies-text p {
+  max-width: 68ch;
+}
+.policies-text p:last-child {
+  margin-bottom: 0;
+}
+
+.policies-foot {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  font-weight: 500;
+}
+
+@media (max-width: 991px) {
+  .policies-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .policies-index {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-left: 0;
+  }
+  .policies-index a {
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+  }
+}

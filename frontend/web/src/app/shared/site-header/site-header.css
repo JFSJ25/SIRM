@@ -55,11 +55,18 @@
 .nav-cta {
   margin-left: 0.5rem;
 }
+/* Separa las páginas del restaurante de los enlaces de la cuenta */
+.nav-divider {
+  width: 1px;
+  height: 24px;
+  margin-inline: 0.375rem;
+  background: rgb(12 59 58 / 25%);
+}
 .menu-toggle {
   display: none;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1100px) {
   .site-header {
     min-height: 64px;
   }
@@ -100,5 +107,10 @@
   }
   .nav-cta {
     margin: 0.5rem 0 0;
+  }
+  .nav-divider {
+    width: auto;
+    height: 1px;
+    margin: 0.5rem 0;
   }
 }

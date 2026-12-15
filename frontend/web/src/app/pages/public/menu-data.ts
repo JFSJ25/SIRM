@@ -321,9 +321,7 @@ export const menuSections: MenuSection[] = [
       },
       {
         title: 'Milkshakes',
-        dishes: [
-          { name: 'Oreo, fresa, chocolate o menta', price: '$3.50' },
-        ],
+        dishes: [{ name: 'Oreo, fresa, chocolate o menta', price: '$3.50' }],
       },
       {
         title: 'Gaseosas, té y agua',

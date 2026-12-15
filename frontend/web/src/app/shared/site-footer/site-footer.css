@@ -1,5 +1,6 @@
 :host {
   display: block;
+  --focus-color: var(--color-gold);
   background: var(--color-mangrove-deep);
   color: #d5e4e0;
 }
@@ -9,9 +10,9 @@
   padding: 2rem clamp(1.125rem, 4vw, 2.5rem);
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
+  gap: 1.5rem 2rem;
 }
 strong {
   color: var(--color-gold);
@@ -20,4 +21,25 @@ strong {
 }
 p {
   margin: 0;
+}
+nav {
+  display: grid;
+  gap: 0.25rem;
+}
+nav a {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  color: #d5e4e0;
+  text-decoration: none;
+}
+nav a:hover {
+  color: var(--color-gold);
+  text-decoration: underline;
+}
+
+@media (max-width: 575px) {
+  nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

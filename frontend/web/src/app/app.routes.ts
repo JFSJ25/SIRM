@@ -20,9 +20,24 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/public/about-page').then((page) => page.AboutPage),
   },
   {
+    path: 'eventos',
+    title: 'Eventos y celebraciones | Hermos Restobar',
+    loadComponent: () => import('./pages/public/events-page').then((page) => page.EventsPage),
+  },
+  {
     path: 'contacto',
     title: 'Contacto | Hermos Restobar',
     loadComponent: () => import('./pages/public/contact-page').then((page) => page.ContactPage),
+  },
+  {
+    path: 'politicas',
+    title: 'Políticas y privacidad | Hermos Restobar',
+    loadComponent: () => import('./pages/public/policies-page').then((page) => page.PoliciesPage),
+  },
+  {
+    path: 'faq',
+    title: 'Preguntas frecuentes | Hermos Restobar',
+    loadComponent: () => import('./pages/public/faq-page').then((page) => page.FaqPage),
   },
   {
     path: 'reservar',
