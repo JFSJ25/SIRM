@@ -8,6 +8,8 @@ import { Capacitor } from '@capacitor/core';
 // la IP del PC en la Wi-Fi (la da "ipconfig") para un teléfono en la misma red.
 // En el navegador (npm start, puerto 8100) se usa localhost y esto no se aplica.
 const servidor = 'localhost';
+// const servidor = '10.0.2.2'; // Emulador Android Studio
+// const servidor = '192.168.100.95'; // Wifi (ipconfig)
 
 export const apiUrl = Capacitor.isNativePlatform()
   ? `http://${servidor}:3001/api`
