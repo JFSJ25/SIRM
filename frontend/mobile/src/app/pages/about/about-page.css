@@ -1,0 +1,40 @@
+.gold-band .page-title {
+  max-width: 14ch;
+  font-size: 1.5rem;
+}
+.gold-band p {
+  margin: 0.5rem 0 0;
+}
+
+.address {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.hours {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+.social {
+  margin: 0.75rem 0 0;
+  color: var(--color-muted);
+}
+
+dl {
+  margin: 0;
+}
+dt {
+  margin-top: 0.875rem;
+  color: var(--color-mangrove);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+dt:first-child {
+  margin-top: 0;
+}
+dd {
+  margin: 0;
+  color: var(--color-muted);
+}

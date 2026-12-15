@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/reservar" text="Atrás"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Eventos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <section class="karaoke">
+    <h1>Viernes de karaoke</h1>
+    <p>
+      Todos los viernes el micrófono queda abierto, con las luces de neón encendidas. No hay turno
+      ni inscripción: te anotas al llegar y cantas.
+    </p>
+  </section>
+
+  <section class="surface">
+    <h2 class="section-title">Música en vivo</h2>
+    <p>
+      En fechas especiales traemos bandas al local: el show de San Valentín, los feriados largos y
+      las noches de diciembre. Anunciamos cada fecha en &#64;hermosrestobar unos días antes.
+    </p>
+  </section>
+
+  <section class="surface">
+    <h2 class="section-title">Celebra con nosotros</h2>
+    <p>
+      Cumpleaños, reuniones familiares y eventos de empresa. Cada mesa admite hasta 10 personas; si
+      son más, haz varias reservas seguidas y las dejamos juntas.
+    </p>
+  </section>
+
+  <section class="season">
+    <h2 class="section-title">Menú de temporada</h2>
+    <p class="season-lead">En diciembre cambiamos la carta por un menú de fiestas.</p>
+    <ul class="dishes">
+      <li class="line">
+        <span class="name">Pavo en salsa de vino blanco</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">$17</span>
+      </li>
+      <li class="line">
+        <span class="name">Matambre ahumado en salsa de durazno</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">$15</span>
+      </li>
+      <li class="line">
+        <span class="name">Lomo de res en vino tinto con champiñones</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">$15</span>
+      </li>
+      <li class="line">
+        <span class="name">Pollo al horno en salsa caribeña</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">$12</span>
+      </li>
+    </ul>
+    <p class="season-note">
+      Todos incluyen arroz cubano, ensalada griega, milhojas de papa, relleno, jugo, copa de
+      champagne y postre.
+    </p>
+  </section>
+
+  <ion-button expand="block" routerLink="/reservar">Reservar mesa</ion-button>
+  <ion-button
+    expand="block"
+    fill="outline"
+    href="https://wa.me/593997764217"
+    target="_blank"
+    rel="noopener"
+  >
+    Escribir por WhatsApp
+  </ion-button>
+</ion-content>

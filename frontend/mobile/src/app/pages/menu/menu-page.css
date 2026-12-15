@@ -1,0 +1,78 @@
+/* Los platos se leen como en la web: nombre, línea de puntos y precio a la derecha. */
+
+ion-accordion-group {
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+ion-accordion ion-item {
+  --padding-top: 0.5rem;
+  --padding-bottom: 0.5rem;
+}
+ion-accordion ion-item h2 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+ion-accordion ion-item p {
+  color: var(--color-muted);
+}
+
+.section-body {
+  padding: 0.25rem 1rem 1rem;
+  background: #fff;
+}
+.section-body h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.section-body h3:first-child {
+  margin-top: 0.5rem;
+}
+
+.dishes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dish {
+  margin-bottom: 0.75rem;
+}
+.line {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.name {
+  font-weight: 600;
+}
+.leader {
+  flex: 1 1 auto;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--color-line);
+  transform: translateY(-0.25rem);
+}
+.price {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.detail {
+  margin: 0.125rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.section-note {
+  margin: 1rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--color-gold);
+  color: var(--color-muted);
+}
+
+.menu-cta {
+  margin-top: 1.25rem;
+}

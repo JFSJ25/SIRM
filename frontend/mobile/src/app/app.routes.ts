@@ -50,6 +50,21 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'carta',
+        title: 'La carta | Hermos Restobar',
+        loadComponent: () => import('./pages/menu/menu-page').then((page) => page.MenuPage),
+      },
+      {
+        path: 'eventos',
+        title: 'Eventos | Hermos Restobar',
+        loadComponent: () => import('./pages/events/events-page').then((page) => page.EventsPage),
+      },
+      {
+        path: 'acerca',
+        title: 'El restaurante | Hermos Restobar',
+        loadComponent: () => import('./pages/about/about-page').then((page) => page.AboutPage),
+      },
+      {
         path: 'notificaciones',
         title: 'Avisos | Hermos Restobar',
         loadComponent: () =>
@@ -58,7 +73,8 @@ export const routes: Routes = [
       {
         path: 'perfil',
         title: 'Mi perfil | Hermos Restobar',
-        loadComponent: () => import('./pages/profile/profile-page').then((page) => page.ProfilePage),
+        loadComponent: () =>
+          import('./pages/profile/profile-page').then((page) => page.ProfilePage),
       },
       { path: '', pathMatch: 'full', redirectTo: 'reservar' },
     ],

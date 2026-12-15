@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/reservar" text="Atrás"></ion-back-button>
+    </ion-buttons>
+    <ion-title>La carta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="page-intro">
+    Parrilla, costillas con salsas hechas aquí y platos para compartir. Toca una sección para verla.
+  </p>
+
+  <ion-accordion-group>
+    @for (section of sections; track section.id) {
+      <ion-accordion [value]="section.id">
+        <ion-item slot="header">
+          <ion-label>
+            <h2>{{ section.title }}</h2>
+            <p>{{ section.lead }}</p>
+          </ion-label>
+        </ion-item>
+
+        <div class="section-body" slot="content">
+          @for (group of section.groups; track $index) {
+            @if (group.title) {
+              <h3>{{ group.title }}</h3>
+            }
+            <ul class="dishes">
+              @for (dish of group.dishes; track dish.name) {
+                <li class="dish">
+                  <p class="line">
+                    <span class="name">{{ dish.name }}</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="price">{{ dish.price }}</span>
+                  </p>
+                  @if (dish.description) {
+                    <p class="detail">{{ dish.description }}</p>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (section.note) {
+            <p class="section-note">{{ section.note }}</p>
+          }
+        </div>
+      </ion-accordion>
+    }
+  </ion-accordion-group>
+
+  <ion-button class="menu-cta" expand="block" routerLink="/reservar">Reservar mesa</ion-button>
+</ion-content>

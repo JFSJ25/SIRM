@@ -2,13 +2,17 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
+  IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonNote,
   IonText,
   IonTextarea,
   IonToolbar,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { musicalNotesOutline, restaurantOutline } from 'ionicons/icons';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { Reservation } from '../../core/reservations/reservation.models';
@@ -27,8 +31,10 @@ type ReservationStep = 'search' | 'details' | 'confirmation';
   selector: 'app-reservation-page',
   imports: [
     IonButton,
+    IonButtons,
     IonContent,
     IonHeader,
+    IonIcon,
     IonNote,
     IonText,
     IonTextarea,
@@ -56,6 +62,11 @@ export class ReservationPage {
   protected readonly submitting = signal(false);
   protected readonly formatDate = formatDate;
   protected readonly formatPeople = formatPeople;
+
+  constructor() {
+    // Íconos de los accesos a la carta y a los eventos, en la barra de arriba
+    addIcons({ musicalNotesOutline, restaurantOutline });
+  }
 
   protected chooseSlot(slot: SelectedSlot): void {
     this.slot.set(slot);
