@@ -1,0 +1,105 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Contacto</h1>
+      <p class="page-intro">
+        Para reservar no hace falta llamar: se hace desde la web. Escríbenos si necesitas algo
+        más, como organizar un evento o preguntar por un grupo grande.
+      </p>
+    </div>
+  </div>
+
+  <div class="contact-body">
+    <div class="contact-data surface">
+      <h2 class="section-title">Dónde estamos</h2>
+      <p class="address">Av. Joffre Lima y Olga Morla<br />Santa Rosa, El Oro, Ecuador</p>
+      <p class="hours">Martes a domingo, de 12:00 a 22:00. Los lunes descansamos.</p>
+
+      <dl class="channels">
+        <div>
+          <dt>Teléfono y WhatsApp</dt>
+          <dd>
+            <a href="tel:+593997764217">099 776 4217</a>
+            ·
+            <a href="https://wa.me/593997764217" target="_blank" rel="noopener"
+              >Escribir por WhatsApp</a
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>Correo</dt>
+          <dd><a href="mailto:hermos_restobar@hotmail.com">hermos_restobar&#64;hotmail.com</a></dd>
+        </div>
+        <div>
+          <dt>Redes</dt>
+          <dd>
+            <a href="https://www.instagram.com/hermosrestobar" target="_blank" rel="noopener"
+              >Instagram</a
+            >
+            y
+            <a href="https://www.facebook.com/hermosrestobar" target="_blank" rel="noopener"
+              >Facebook</a
+            >, los dos como &#64;hermosrestobar
+          </dd>
+        </div>
+      </dl>
+
+      <iframe
+        class="map"
+        title="Mapa con la ubicación de Hermos Resto-Bar en Santa Rosa, El Oro"
+        src="https://www.google.com/maps?q=-3.4538,-79.9625&amp;hl=es&amp;z=16&amp;output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+      <a
+        class="map-link"
+        href="https://www.google.com/maps/search/?api=1&amp;query=-3.4538,-79.9625"
+        target="_blank"
+        rel="noopener"
+        >Abrir en Google Maps</a
+      >
+    </div>
+
+    <div class="contact-form surface">
+      <h2 class="section-title">Escríbenos</h2>
+      @if (sent()) {
+        <p class="alert alert-success" role="status">
+          Tu mensaje ha sido enviado. Te contactaremos pronto.
+        </p>
+      }
+      <form (submit)="send($event)">
+        <div class="mb-3">
+          <label class="form-label" for="nombre">Nombre</label>
+          <input
+            class="form-control"
+            id="nombre"
+            name="nombre"
+            type="text"
+            autocomplete="name"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="correo">Correo electrónico</label>
+          <input
+            class="form-control"
+            id="correo"
+            name="correo"
+            type="email"
+            autocomplete="email"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="mensaje">Mensaje</label>
+          <textarea class="form-control" id="mensaje" name="mensaje" rows="5" required></textarea>
+        </div>
+        <button class="btn btn-primary btn-lg w-100" type="submit">Enviar mensaje</button>
+        <p class="form-text mt-3 mb-0">
+          ¿Quieres una mesa para hoy? <a routerLink="/reservar">Reserva en línea</a>: se confirma al
+          instante.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>

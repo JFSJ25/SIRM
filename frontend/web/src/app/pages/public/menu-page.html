@@ -1,0 +1,61 @@
+<section class="page">
+  <div class="menu-head">
+    <h1 class="page-title">La carta</h1>
+    <p class="page-intro">
+      Parrilla, costillas con salsas hechas aquí y platos para compartir. Los precios están en
+      dólares e incluyen impuestos.
+    </p>
+  </div>
+
+  <div class="menu-body">
+    <nav class="menu-index" aria-label="Secciones de la carta">
+      @for (section of sections; track section.id) {
+        <a [href]="'#' + section.id">{{ section.title }}</a>
+      }
+    </nav>
+
+    <div class="menu-sections">
+      @for (section of sections; track section.id) {
+        <section
+          class="menu-section"
+          [id]="section.id"
+          [class.house]="section.id === 'costillas'"
+          [attr.aria-labelledby]="section.id + '-titulo'"
+        >
+          <h2 [id]="section.id + '-titulo'">{{ section.title }}</h2>
+          <p class="section-lead">{{ section.lead }}</p>
+
+          @for (group of section.groups; track $index) {
+            @if (group.title) {
+              <h3>{{ group.title }}</h3>
+            }
+            <ul class="dishes">
+              @for (dish of group.dishes; track dish.name) {
+                <li class="dish">
+                  <p class="line">
+                    <span class="name">{{ dish.name }}</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="price">{{ dish.price }}</span>
+                  </p>
+                  @if (dish.description) {
+                    <p class="detail">{{ dish.description }}</p>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          @if (section.note) {
+            <p class="section-note">{{ section.note }}</p>
+          }
+        </section>
+      }
+
+      <aside class="menu-cta">
+        <h2>¿Ya sabes qué vas a pedir?</h2>
+        <p>Aparta tu mesa y llega directo a sentarte. Hasta 10 personas por mesa.</p>
+        <a class="btn btn-primary btn-lg" routerLink="/reservar">Reservar mesa</a>
+      </aside>
+    </div>
+  </div>
+</section>

@@ -10,6 +10,21 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home-page').then((page) => page.HomePage),
   },
   {
+    path: 'menu',
+    title: 'La carta | Hermos Restobar',
+    loadComponent: () => import('./pages/public/menu-page').then((page) => page.MenuPage),
+  },
+  {
+    path: 'acerca',
+    title: 'Acerca de nosotros | Hermos Restobar',
+    loadComponent: () => import('./pages/public/about-page').then((page) => page.AboutPage),
+  },
+  {
+    path: 'contacto',
+    title: 'Contacto | Hermos Restobar',
+    loadComponent: () => import('./pages/public/contact-page').then((page) => page.ContactPage),
+  },
+  {
     path: 'reservar',
     title: 'Reservar | Hermos Restobar',
     canActivate: [customerGuard],

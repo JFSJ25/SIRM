@@ -1,0 +1,177 @@
+/* La carta se compone como una carta impresa: nombre, línea de puntos y precio a la derecha,
+   en dos columnas cuando hay ancho. Las secciones van seguidas en una sola hoja blanca,
+   separadas por una regla, no en tarjetas sueltas. */
+
+.menu-head {
+  max-width: 62ch;
+  margin-bottom: 2rem;
+}
+
+.menu-body {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+}
+
+/* Índice de secciones: acompaña el desplazamiento en pantalla ancha */
+.menu-index {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  border-left: 2px solid var(--color-line);
+}
+.menu-index a {
+  padding: 0.5rem 0.875rem;
+  color: var(--color-mangrove);
+  font-weight: 500;
+  text-decoration: none;
+}
+.menu-index a:hover {
+  background: var(--color-gold-soft);
+  text-decoration: underline;
+}
+
+.menu-sections {
+  --pad: clamp(1.25rem, 3vw, 2.75rem);
+  padding: var(--pad);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.menu-section + .menu-section {
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-line);
+}
+.menu-section h2 {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+.section-lead {
+  max-width: 54ch;
+  margin-bottom: 1.5rem;
+  color: var(--color-muted);
+}
+.menu-section h3 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.menu-section h3:first-of-type {
+  margin-top: 0;
+}
+.section-note {
+  margin: 1.5rem 0 0;
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--color-gold);
+  color: var(--color-muted);
+}
+
+/* Dos columnas de platos cuando hay ancho; ningún plato se parte entre columnas */
+.dishes {
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 3.5rem;
+  list-style: none;
+}
+.dish {
+  margin-bottom: 0.875rem;
+  break-inside: avoid;
+}
+.line {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.name {
+  font-weight: 600;
+}
+.leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  border-bottom: 1px dotted var(--color-line);
+  transform: translateY(-0.25rem);
+}
+.price {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.detail {
+  max-width: 44ch;
+  margin: 0.125rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+/* La especialidad de la casa se lee distinta porque lo es: hoja verde y precios en oro */
+.menu-section.house {
+  margin-inline: calc(-1 * var(--pad));
+  padding: clamp(2rem, 4vw, 3rem) var(--pad);
+  border-top: 0;
+  background: var(--color-mangrove);
+  color: #fff;
+}
+.house .section-lead,
+.house .detail,
+.house .section-note {
+  color: var(--color-mangrove-soft);
+}
+.house .leader {
+  border-bottom-color: rgb(255 255 255 / 35%);
+}
+.house .price {
+  color: var(--color-gold);
+}
+.house .section-note {
+  border-left-color: var(--color-gold);
+}
+
+.menu-cta {
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-line);
+}
+.menu-cta h2 {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.menu-cta p {
+  max-width: 48ch;
+  margin-bottom: 1.25rem;
+  color: var(--color-muted);
+}
+
+@media (max-width: 991px) {
+  .menu-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  /* En pantalla angosta el índice es una tira que se desliza, sobre el contenido */
+  .menu-index {
+    position: static;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    border-left: 0;
+  }
+  .menu-index a {
+    flex: none;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+  }
+  .dishes {
+    columns: 1;
+  }
+}
