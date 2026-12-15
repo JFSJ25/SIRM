@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { menuSections } from './menu-data';
 
-// La carta, solo informativa: aquí no se piden platos, se reserva la mesa.
+// El menú, solo informativo: aquí no se piden platos, se reserva la mesa.
 // El contenido está en menu-data.ts; esta página solo lo compone.
 @Component({
   selector: 'app-menu-page',

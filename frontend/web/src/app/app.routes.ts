@@ -11,7 +11,7 @@ export const routes: Routes = [
   },
   {
     path: 'menu',
-    title: 'La carta | Hermos Restobar',
+    title: 'Menú | Hermos Restobar',
     loadComponent: () => import('./pages/public/menu-page').then((page) => page.MenuPage),
   },
   {

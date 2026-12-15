@@ -1,6 +1,6 @@
 <section class="page">
   <div class="menu-head">
-    <h1 class="page-title">La carta</h1>
+    <h1 class="page-title">Menú</h1>
     <p class="page-intro">
       Parrilla, costillas con salsas hechas aquí y platos para compartir. Los precios están en
       dólares e incluyen impuestos.
@@ -8,9 +8,9 @@
   </div>
 
   <div class="menu-body">
-    <nav class="menu-index" aria-label="Secciones de la carta">
+    <nav class="menu-index" aria-label="Secciones del menú">
       @for (section of sections; track section.id) {
-        <a [href]="'#' + section.id">{{ section.title }}</a>
+        <a [href]="'/menu#' + section.id">{{ section.title }}</a>
       }
     </nav>
 

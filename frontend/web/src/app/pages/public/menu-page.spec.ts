@@ -20,7 +20,7 @@ describe('MenuPage', () => {
     expect(page.querySelectorAll('.dish .price')).toHaveLength(dishes.length);
     // El índice lleva a cada sección por su ancla
     expect(page.querySelector('.menu-index a')?.getAttribute('href')).toBe(
-      `#${menuSections[0].id}`,
+      `/menu#${menuSections[0].id}`,
     );
   });
 });

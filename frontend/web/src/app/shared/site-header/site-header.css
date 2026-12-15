@@ -30,6 +30,10 @@
   align-items: center;
   gap: 0.25rem;
 }
+.main-nav > a,
+.nav-logout {
+  white-space: nowrap;
+}
 .main-nav > a:not(.nav-cta),
 .nav-logout {
   min-height: 44px;
@@ -66,7 +70,9 @@
   display: none;
 }
 
-@media (max-width: 1100px) {
+/* Con un cliente ingresado la barra lleva 10 enlaces y necesita unos 1320 px. Por debajo de
+   eso se pliega en el botón de menú, haya sesión o no, para que no cambie al ingresar. */
+@media (max-width: 1340px) {
   .site-header {
     min-height: 64px;
   }

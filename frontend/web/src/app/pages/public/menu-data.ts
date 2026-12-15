@@ -1,4 +1,4 @@
-// La carta del restaurante. Es contenido fijo: no hay endpoint ni tabla de platos,
+// El menú del restaurante. Es contenido fijo: no hay endpoint ni tabla de platos,
 // porque el sistema solo reserva mesas (sección 8 del alcance).
 // El precio se guarda ya escrito, con su símbolo, porque hay rangos y tamaños.
 
