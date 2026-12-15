@@ -100,16 +100,29 @@ Las dos aplicaciones, cada una con su API, dieron el mismo resultado sobre los m
 
 ## Probar en un teléfono real
 
-La API corre en el PC, así que el teléfono tiene que llegar a él por la red. Pasos:
+La API corre en el PC, así que el teléfono tiene que llegar a él. La dirección se configura en un solo archivo: la constante `servidor` de `frontend/mobile/src/app/core/api.ts`.
 
-1. Conectar el teléfono y el PC a la **misma red Wi-Fi**.
-2. Ver la IP del PC en esa red: `ipconfig` (la "Dirección IPv4" del adaptador Wi-Fi; el router la puede cambiar).
+**Forma normal: por cable USB (`adb reverse`)**
+
+1. En el teléfono, activar las opciones de desarrollador y la **depuración por USB**, y conectarlo al PC.
+2. En el PC: `adb devices` (debe aparecer el teléfono) y luego
+   `adb reverse tcp:3001 tcp:3001`
+   Con eso, `localhost:3001` dentro del teléfono es el puerto 3001 del PC. Hay que repetirlo cada vez que se reconecta el cable.
+3. Con `servidor = 'localhost'` (como está), `npm run android`, `cd android && gradlew assembleDebug` y `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+4. Tener `api-mobile` corriendo en el PC (`npm run dev`).
+
+Funciona en cualquier red, también sin Wi-Fi ni datos, y no depende de la IP ni del Firewall de Windows. Sirve igual con el emulador.
+
+**Sin cable: por Wi-Fi**
+
+1. Teléfono y PC en la misma red Wi-Fi.
+2. Ver la IP del PC con `ipconfig` ("Dirección IPv4" del adaptador Wi-Fi; el router la puede cambiar) y escribirla en `servidor`.
 3. Permitir el puerto 3001 en el Firewall de Windows, una sola vez, en PowerShell **como administrador**:
    `New-NetFirewallRule -DisplayName "SIRM api-mobile 3001" -Direction Inbound -Protocol TCP -LocalPort 3001 -Profile Any -Action Allow`
    El perfil `Any` cubre las redes marcadas como públicas, que es como Windows marca una Wi-Fi nueva y donde bloquea todo lo entrante. En la red de casa conviene además ponerla como privada (Configuración → Red e Internet → Wi-Fi → la red → "Red privada").
-4. Escribir esa IP en la constante `servidor` de `frontend/mobile/src/app/core/api.ts` (en el emulador va `10.0.2.2`).
-5. `npm run android` y `cd android && gradlew assembleDebug`; instalar el APK en el teléfono (`adb install -r` con el teléfono en modo depuración por USB, o copiando el archivo).
-6. Con `api-mobile` corriendo en el PC (`npm run dev`), comprobar desde el navegador del teléfono que `http://<IP>:3001/` responde. Si no responde, es la red o el firewall, no la app.
+4. Generar e instalar el APK igual que arriba, y comprobar desde el navegador del teléfono que `http://<IP>:3001/` responde. Si no responde, es la red o el firewall, no la app. Muchas redes de institución o públicas aíslan los dispositivos entre sí y no dejan pasar esta conexión.
+
+En el emulador, `servidor` va en `10.0.2.2` (así ve el emulador el localhost del PC) o se usa también `adb reverse`.
 
 La app ya permite HTTP sin cifrar (`cleartext` en `capacitor.config.ts`) y `api-mobile` escucha en todas las interfaces del PC, así que no hace falta cambiar nada más.
 
