@@ -1,3 +1,5 @@
+<app-dish-carousel />
+
 <section class="hero">
   <form class="hero-form" (submit)="showTimes($event)">
     <p class="kicker">Reserva tu mesa</p>
@@ -44,23 +46,13 @@
         (dateChange)="date.set($event); remember()"
         (zoneChange)="zone.set($event); remember()"
       />
-      <div class="next">
-        <button class="btn btn-primary btn-lg" type="submit" #submit>Ver horarios</button>
-        <p>
-          Paso 1 de 3: luego eliges la hora y confirmas.
-          @if (!user()) {
-            <br />Te pediremos ingresar; lo que elegiste se guarda.
-          }
-        </p>
-      </div>
+      <button class="btn btn-primary btn-lg" type="submit" #submit>Ver horarios</button>
     } @else {
       <a class="btn btn-primary btn-lg" routerLink="/personal">Ir a las reservas</a>
     }
   </form>
   <app-table-mark class="hero-table lively" [people]="people()" [round]="zone() !== 'Interior'" />
 </section>
-
-<app-dish-carousel />
 
 <section class="zones" aria-label="Ambientes del restaurante">
   <article class="zone interior">

@@ -1,4 +1,4 @@
-/* Franja verde oscuro bajo la búsqueda amarilla: las fotos resaltan y la etiqueta del
+/* Franja verde oscuro sobre la búsqueda amarilla: las fotos resaltan y la etiqueta del
    plato es amarilla, como en la carta. Los márgenes laterales son los del inicio. */
 :host {
   --side: max(clamp(1.125rem, 4vw, 2.5rem), calc((100% - 1200px) / 2));
