@@ -4,7 +4,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { enableDialogs } from '../../../shared/confirm-dialog/confirm-dialog.testing';
 import { AdminCustomersPage } from './admin-customers-page';
 
-const customer = { id: '7', nombre: 'Ana Pérez', telefono: '0991000001', estado: 'activo' };
+const customer = {
+  id: '7',
+  nombre: 'Ana Pérez',
+  telefono: '0991000001',
+  estado: 'activo',
+  correo: 'ana@sirm.test',
+};
 
 describe('AdminCustomersPage', () => {
   let http: HttpTestingController;
@@ -31,6 +37,10 @@ describe('AdminCustomersPage', () => {
     (page.querySelector(selector) as HTMLElement).click();
     fixture.detectChanges();
   }
+
+  it('shows the email, the only unique field of a customer', () => {
+    expect(page.querySelector('tbody')?.textContent).toContain('ana@sirm.test');
+  });
 
   it('resets the password only after confirming and shows the new one (RF-59)', () => {
     click('.reset-button');

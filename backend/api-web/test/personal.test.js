@@ -44,7 +44,11 @@ test('CP-18: reserva telefónica sin cuenta, pendiente y sin notificaciones', as
 test('RF-32: reserva para un cliente con cuenta, buscado por nombre, teléfono o correo', async () => {
   const { usuario } = await registrar()
   const { clientes } = await pedir('GET', `/api/personal/clientes?busqueda=${usuario.correo}`, { token })
-  assert.deepEqual(clientes, [{ id: usuario.id, nombre: usuario.nombre, telefono: usuario.telefono, estado: 'activo' }])
+  // El personal no ve el correo (RNF-06); el administrador sí, porque es el dato único (RF-52)
+  assert.deepEqual(clientes, [{ id: usuario.id, nombre: usuario.nombre, telefono: usuario.telefono, estado: 'activo', correo: null }])
+  const admin = await registrarConRol('administrador')
+  const comoAdmin = await pedir('GET', `/api/personal/clientes?busqueda=${usuario.correo}`, { token: admin.token })
+  assert.equal(comoAdmin.clientes[0].correo, usuario.correo)
 
   const { estado, reserva } = await registrarReserva({ cliente_id: usuario.id, nombre: undefined, telefono: undefined, origen: 'presencial' })
   assert.equal(estado, 201)

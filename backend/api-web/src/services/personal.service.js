@@ -18,7 +18,7 @@ export const obtenerCuadriculaService = (fecha) => obtenerCuadriculaRepository(f
 
 export const obtenerAlertasService = () => obtenerAlertasRepository()
 
-export const buscarClientesService = (busqueda) => buscarClientesRepository(busqueda?.trim() ?? '')
+export const buscarClientesService = (busqueda, conCorreo) => buscarClientesRepository(busqueda?.trim() ?? '', conCorreo)
 
 // Con clienteId, la base toma el nombre y el teléfono de la cuenta.
 // zona es null cuando no hay preferencia.

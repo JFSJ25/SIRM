@@ -31,6 +31,7 @@
       <thead>
         <tr>
           <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
           <th scope="col">Teléfono</th>
           <th scope="col">Estado</th>
           <th scope="col">Acciones</th>
@@ -40,6 +41,7 @@
         @for (customer of customers(); track customer.id) {
           <tr>
             <th scope="row">{{ customer.nombre }}</th>
+            <td>{{ customer.correo }}</td>
             <td>{{ customer.telefono }}</td>
             <td>
               <span
@@ -69,7 +71,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="4">No encontramos clientes.</td>
+            <td colspan="5">No encontramos clientes.</td>
           </tr>
         }
       </tbody>

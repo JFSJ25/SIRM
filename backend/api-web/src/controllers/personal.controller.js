@@ -57,7 +57,7 @@ export const listarAlertas = async (req, res) => {
 
 export const listarClientes = async (req, res) => {
   try {
-    const clientes = await buscarClientesService(req.query.busqueda)
+    const clientes = await buscarClientesService(req.query.busqueda, req.usuario.rol === 'administrador')
     res.json({ mensaje: 'Clientes obtenidos correctamente', total: clientes.length, clientes })
   } catch (error) {
     responderError(res, error, 'Error al buscar clientes')

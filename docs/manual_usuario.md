@@ -155,7 +155,7 @@ Igual que al desactivar una mesa, si hay reservas afectadas el sistema las lista
 **Nueva cuenta** crea una cuenta de personal con contraseña fuerte. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; el sistema no recupera contraseñas por correo. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, su contraseña pasa a ser `Hermos#123` y el aviso verde la muestra para que se la digas. Si prefiere otra, asígnasela con **Editar cuenta**.
 
 ### Clientes
-Buscar por nombre, teléfono o correo y **Desactivar** o **Reactivar** la cuenta de un cliente. Una cuenta desactivada no puede ingresar.
+Buscar por nombre, teléfono o correo y **Desactivar** o **Reactivar** la cuenta de un cliente. La tabla muestra el correo, que es el dato que distingue a dos clientes con el mismo nombre. Una cuenta desactivada no puede ingresar.
 
 Si un cliente olvidó su contraseña, **Restablecer contraseña** la cambia a `Hermos#123` después de confirmar. Comunícasela por teléfono o en persona y pídele que la cambie en **Mi perfil**. La contraseña que se asigna está en la configuración de la base (`contrasena_restablecida`) y no se edita desde la web.
 

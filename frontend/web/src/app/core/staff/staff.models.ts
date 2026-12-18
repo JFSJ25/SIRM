@@ -52,6 +52,7 @@ export interface Customer {
   nombre: string;
   telefono: string;
   estado: 'activo' | 'inactivo';
+  correo: string | null; // solo lo recibe el administrador (RNF-06)
 }
 
 export interface AvailableTable {

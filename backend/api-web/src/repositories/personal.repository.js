@@ -24,14 +24,15 @@ export const obtenerAlertasRepository = async () => {
 
 // Busca por nombre, teléfono o correo, pero no devuelve el correo: el personal no lo necesita para atender.
 // Las cuentas eliminadas por el cliente (RF-07) no aparecen.
-export const buscarClientesRepository = async (busqueda) => {
+// El correo solo lo ve el administrador (RNF-06): para el personal llega null
+export const buscarClientesRepository = async (busqueda, conCorreo) => {
   const resultado = await pool.query(
-    `SELECT id, nombre, telefono, estado
+    `SELECT id, nombre, telefono, estado, CASE WHEN $2 THEN correo END AS correo
      FROM usuarios
      WHERE rol = 'cliente' AND contrasena_hash <> 'eliminada'
        AND concat_ws(' ', nombre, telefono, correo) ILIKE '%' || $1 || '%'
      ORDER BY nombre`,
-    [busqueda]
+    [busqueda, conCorreo]
   )
   return resultado.rows
 }
