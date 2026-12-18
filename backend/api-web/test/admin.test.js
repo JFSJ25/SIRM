@@ -222,6 +222,8 @@ test('RF-51: crear, editar y desactivar al personal', async () => {
   assert.deepEqual([repetido.estado, repetido.mensaje], [409, 'Ya existe una cuenta con ese correo'])
   assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'corta' })).estado, 400)
   assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'sinmayuscula1*' })).estado, 400)
+  assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'Hermos2026*' })).estado, 400)
+  assert.equal((await admin('PUT', `personal/${usuario.id}`, { ...datos, contrasena: 'Sirm2026*' })).estado, 400)
 
   // Sin contraseña conserva la anterior; con contraseña, la cambia
   await admin('PUT', `personal/${usuario.id}`, { nombre: 'Luis Salas', correo: datos.correo })
@@ -269,14 +271,17 @@ test('RF-59: restablecer la contraseña de un cliente o del personal, nunca la d
   assert.equal((await restablecer(cliente.usuario.id, cliente.token)).estado, 403)
   assert.equal((await restablecer(cliente.usuario.id, personal.token)).estado, 403)
 
+  const temporales = []
   for (const cuenta of [cliente, personal]) {
     const { estado, contrasena, usuario } = await restablecer(cuenta.usuario.id)
     assert.equal(estado, 200)
-    assert.equal(contrasena, 'Hermos#123')
+    temporales.push(contrasena)
     assert.equal(usuario.id, cuenta.usuario.id)
     assert.equal((await ingresar(cuenta.usuario.correo, CONTRASENA)).estado, 401)
-    assert.equal((await ingresar(cuenta.usuario.correo, 'Hermos#123')).estado, 200)
+    assert.equal((await ingresar(cuenta.usuario.correo, contrasena)).estado, 200)
   }
+  // Cada persona recibe una distinta
+  assert.notEqual(temporales[0], temporales[1])
   // Se guarda con hash, no en texto
   const { rows } = await base.query('SELECT contrasena_hash FROM usuarios WHERE id = $1', [cliente.usuario.id])
   assert.match(rows[0].contrasena_hash, /^\$2[aby]\$/)

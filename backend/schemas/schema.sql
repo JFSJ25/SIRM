@@ -202,7 +202,6 @@ INSERT INTO configuracion (clave, valor, descripcion, minimo, maximo) VALUES
     ('alerta_inasistencias_periodo_dias', '90', 'Días en que se cuentan las inasistencias', 1, 365),
     ('anticipacion_maxima_dias', '30', 'Anticipación máxima para reservar (días)', 1, 365),
     ('anticipacion_minima_horas', '2', 'Anticipación mínima para reservar (horas)', 0, 72),
-    ('contrasena_restablecida', '"Hermos#123"', 'Contraseña que asigna el administrador al restablecer una cuenta', NULL, NULL),
     ('correo_maximo_intentos', '3', 'Intentos para generar un correo antes de abandonarlo', 1, 10),
     ('correo_minutos_entre_intentos', '5', 'Espera antes de reintentar un correo fallido (minutos)', 1, 120),
     ('duracion_reserva_hasta_6_minutos', '90', 'Duración para grupos de hasta 6 personas (minutos)', 30, 240),

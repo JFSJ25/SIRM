@@ -1,8 +1,8 @@
-import bcrypt from 'bcrypt'
 import {
-  cambiarEstadoUsuarioRepository, crearUsuarioRepository, editarPersonalRepository, obtenerContrasenaRestablecidaRepository,
-  obtenerPersonalRepository, restablecerContrasenaRepository
+  cambiarEstadoUsuarioRepository, crearUsuarioRepository, editarPersonalRepository, obtenerPersonalRepository,
+  restablecerContrasenaRepository
 } from '../repositories/usuarios.repository.js'
+import { cifrarContrasena, generarContrasenaTemporal } from '../utils/contrasenas.js'
 
 export const obtenerPersonalService = () => obtenerPersonalRepository()
 
@@ -11,7 +11,7 @@ export const crearPersonalService = async ({ nombre, correo, contrasena }) =>
     nombre: nombre.trim(),
     correo: correo.trim(),
     telefono: null,
-    contrasenaHash: await bcrypt.hash(contrasena, 10),
+    contrasenaHash: await cifrarContrasena(contrasena),
     rol: 'personal'
   })
 
@@ -20,14 +20,14 @@ export const editarPersonalService = async (id, { nombre, correo, contrasena }) 
   editarPersonalRepository(id, {
     nombre: nombre.trim(),
     correo: correo.trim(),
-    contrasenaHash: contrasena ? await bcrypt.hash(contrasena, 10) : null
+    contrasenaHash: contrasena ? await cifrarContrasena(contrasena) : null
   })
 
 export const cambiarEstadoCuentaService = (id, estado) => cambiarEstadoUsuarioRepository(id, estado)
 
-// RF-59: devuelve la contraseña asignada para que el administrador se la comunique a la persona
+// RF-59: asigna una contraseña temporal al azar y la devuelve para que el administrador se la comunique a la persona
 export const restablecerContrasenaService = async (id) => {
-  const contrasena = await obtenerContrasenaRestablecidaRepository()
-  const usuario = await restablecerContrasenaRepository(id, await bcrypt.hash(contrasena, 10))
+  const contrasena = generarContrasenaTemporal()
+  const usuario = await restablecerContrasenaRepository(id, await cifrarContrasena(contrasena))
   return usuario && { usuario, contrasena }
 }
