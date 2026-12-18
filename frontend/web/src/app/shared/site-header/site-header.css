@@ -54,7 +54,7 @@
 .nav-logout:hover {
   background: rgb(12 59 58 / 10%);
 }
-.main-nav > a.active {
+.main-nav > a.active:not(.account) {
   text-decoration: underline;
   text-decoration-thickness: 3px;
   text-underline-offset: 8px;
@@ -65,6 +65,7 @@
 /* Saludo con la sesión iniciada ("Hola, Ana"). Dos copias del mismo enlace: "wide" dentro
    de la barra ancha y "compact" junto al botón del menú; solo se ve una a la vez */
 .account {
+  position: relative;
   min-height: 44px;
   padding: 0 0.875rem 0 0.625rem;
   display: flex;
@@ -79,10 +80,15 @@
 .account:hover {
   background: rgb(12 59 58 / 10%);
 }
-.account.active .name {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
+/* La línea de la página actual abarca el saludo entero, icono incluido, y queda a la
+   misma altura que el subrayado de los demás enlaces */
+.account.active::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.625rem 0.875rem;
+  bottom: 5px;
+  height: 3px;
+  background: currentcolor;
 }
 .account .material-symbol {
   font-size: 26px;
@@ -173,6 +179,9 @@
   }
   .account.compact {
     padding-inline: 0.375rem;
+  }
+  .account.compact.active::after {
+    inset-inline: 0.375rem;
   }
   .account .hello {
     display: none;
