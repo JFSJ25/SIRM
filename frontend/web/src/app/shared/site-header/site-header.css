@@ -27,20 +27,29 @@
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .main-nav {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.125rem;
 }
 .main-nav > a,
 .nav-logout {
   white-space: nowrap;
 }
+/* En la barra ancha los enlaces conservan su tamaño: si falta espacio, el único que cede
+   es el saludo, que corta el nombre con "…" */
+.main-nav > a:not(.account),
+.nav-divider,
+.nav-logout {
+  flex-shrink: 0;
+}
 .main-nav > a:not(.nav-cta, .account),
 .nav-logout {
   min-height: 44px;
-  padding: 0 0.875rem;
+  padding: 0 0.625rem;
   display: flex;
   align-items: center;
   border: 0;
@@ -66,8 +75,9 @@
    de la barra ancha y "compact" junto al botón del menú; solo se ve una a la vez */
 .account {
   position: relative;
+  min-width: 0;
   min-height: 44px;
-  padding: 0 0.875rem 0 0.625rem;
+  padding: 0 0.625rem 0 0.5rem;
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -85,7 +95,7 @@
 .account.active::after {
   content: '';
   position: absolute;
-  inset-inline: 0.625rem 0.875rem;
+  inset-inline: 0.5rem 0.625rem;
   bottom: 5px;
   height: 3px;
   background: currentcolor;
@@ -93,11 +103,23 @@
 .account .material-symbol {
   font-size: 26px;
 }
-/* Un nombre largo se corta con "…" en lugar de empujar la barra */
+/* Un nombre largo se corta con "…" en lugar de empujar la barra. El mínimo en cero deja
+   que el nombre ceda espacio cuando la pantalla se angosta, así el botón del menú siempre
+   cabe; el máximo evita que un nombre larguísimo ocupe media barra en pantalla ancha */
 .account .name {
+  min-width: 0;
   max-width: 11rem;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* La barra ancha ya lleva diez enlaces y ahí el saludo tiene menos sitio. El mínimo del
+   enlace (menor que el de un saludo corto, así nunca estorba) deja ver las primeras letras
+   del nombre con su "…" aunque el espacio aprete */
+.account.wide {
+  min-width: 6.5rem;
+}
+.account.wide .name {
+  max-width: 7rem;
 }
 .account.compact {
   display: none;
