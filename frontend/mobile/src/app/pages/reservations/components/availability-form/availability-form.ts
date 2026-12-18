@@ -35,6 +35,10 @@ import { TableMark } from '../../../../shared/table-mark/table-mark';
 import { ReservationCriteria, SelectedSlot } from '../../reservation.models';
 import { TimeSlotList } from '../time-slot-list/time-slot-list';
 
+// Ninguna mesa pasa de 10 personas (RN-10): el botón + se detiene ahí, como en la web.
+// Si se escribe un número mayor en el campo, la API avisa el máximo (RF-13)
+const maxPeople = 10;
+
 // Busca horarios (personas, día y zona) y avisa cuál eligió el cliente.
 // Lo usan la página de reservar y la de modificar, igual que en la web.
 @Component({
@@ -82,6 +86,7 @@ export class AvailabilityForm implements OnInit {
   protected readonly otherZone = signal<AvailabilityResponse['otra_zona']>(null);
   // "Mesa para ti y tu pareja". Si se escriben más de 10, la API avisa el máximo (RF-13)
   protected readonly title = computed(() => partyTitle(this.partySize()));
+  protected readonly maxPeople = maxPeople;
   // Al cambiar el título, el texto nuevo entra con un fundido corto. No al abrir la
   // página: "animated" se enciende después del primer dibujo
   protected readonly animated = signal(false);
@@ -110,7 +115,7 @@ export class AvailabilityForm implements OnInit {
   }
 
   protected changePeople(difference: number): void {
-    this.partySize.update((people) => Math.max(1, (people || 0) + difference));
+    this.partySize.update((people) => Math.min(maxPeople, Math.max(1, (people || 0) + difference)));
     this.criteriaChanged();
   }
 

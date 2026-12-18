@@ -83,6 +83,8 @@ Las mismas 26 fotos de la web (ver `revision_web.md`), copiadas en `public/fotos
 
 Los mismos títulos que la web ("Mesa para ti" … "Mesa para ti y tu familia", `partyTitle` en `shared/format.ts`) y "Elige tu ambiente" en lugar de "Zona". El título pasó a ocupar todo el ancho de la franja amarilla, con los botones y la mesa debajo: al lado de la mesa se partía en seis líneas. Reserva dos líneas, así los botones no se mueven al cambiar de 1 a 4 personas, y el número exacto queda en el campo entre − y +. Al cambiar, el título nuevo entra con un fundido corto (280 ms, sube 0,2 em); no se anima al abrir la página ni si el sistema pide reducir el movimiento. Comprobado con 36 pruebas (`reservation-page.spec.ts › names the party…`, también con 6 personas) y capturas a 390 px.
 
+**Corregido:** el botón + de la búsqueda (Reservar en la app, `/reservar` en la web, también para el personal) no tenía tope; dependía de que la API rechazara más de 10 personas (RF-13). Se notó cuando el título dejó de mostrar el número. Ahora se desactiva en 10 (RN-10), como ya hacía el del inicio de la web. Escribir un número mayor en el campo sigue llegando a la API, que responde con el máximo (`reservation-page.spec.ts › stops the + button at 10 people…`, en la web y en la app).
+
 ## Prueba en Android (CA-01, CA-12, RNF-21, RNF-23, RNF-35)
 
 APK de depuración (`frontend/mobile/android/app/build/outputs/apk/debug/app-debug.apk`, 5 MB) instalado con `adb install -r` en el emulador. Las dos APIs y la web corrían a la vez en el PC: `api-web` en el 3000, `api-mobile` en el 3001 y la web en el 4200, todas sobre la base `sirm`. Capturas en [capturas_app](capturas_app).

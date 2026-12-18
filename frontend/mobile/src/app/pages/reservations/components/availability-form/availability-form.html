@@ -18,11 +18,17 @@
       type="number"
       inputmode="numeric"
       min="1"
+      [max]="maxPeople"
       aria-label="Personas"
       [value]="partySize()"
       (ionChange)="partySize.set(+$any($event.target).value); criteriaChanged()"
     ></ion-input>
-    <ion-button shape="round" aria-label="Una persona más" (click)="changePeople(1)">
+    <ion-button
+      shape="round"
+      aria-label="Una persona más"
+      [disabled]="partySize() >= maxPeople"
+      (click)="changePeople(1)"
+    >
       <ion-icon slot="icon-only" name="add"></ion-icon>
     </ion-button>
   </div>

@@ -20,7 +20,12 @@
         (change)="updatePartySize($event)"
         required
       />
-      <button type="button" aria-label="Una persona más" (click)="changePeople(1)">
+      <button
+        type="button"
+        aria-label="Una persona más"
+        [disabled]="partySize() >= maxPeople"
+        (click)="changePeople(1)"
+      >
         <span class="material-symbol" aria-hidden="true">add</span>
       </button>
     </div>

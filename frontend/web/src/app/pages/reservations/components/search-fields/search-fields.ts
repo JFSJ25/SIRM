@@ -1,6 +1,10 @@
 import { Component, computed, input, model } from '@angular/core';
 import { dateParts, formatDate, todayInputValue } from '../../../../shared/format';
 
+// Ninguna mesa pasa de 10 personas (RN-10): el botón + se detiene ahí. Si se escribe un
+// número mayor en el campo, la API avisa el máximo (RF-13)
+const maxPeople = 10;
+
 // Personas, día y zona. Los usan el inicio y la búsqueda de horarios
 @Component({
   selector: 'app-search-fields',
@@ -16,6 +20,7 @@ export class SearchFields {
   // Al cliente se le habla de "ambiente"; el personal sigue con "Zona", como en su panel
   readonly zoneLabel = input('Elige tu ambiente');
 
+  protected readonly maxPeople = maxPeople;
   protected readonly today = todayInputValue();
   // Los próximos 7 días como botones; los demás, con el campo de fecha
   protected readonly days = Array.from({ length: 7 }, (_, index) => {
@@ -30,7 +35,7 @@ export class SearchFields {
   protected readonly dateLabel = computed(() => (this.date() ? formatDate(this.date()) : ''));
 
   protected changePeople(difference: number): void {
-    this.partySize.update((people) => Math.max(1, (people || 0) + difference));
+    this.partySize.update((people) => Math.min(maxPeople, Math.max(1, (people || 0) + difference)));
   }
 
   protected updateDate(event: Event): void {

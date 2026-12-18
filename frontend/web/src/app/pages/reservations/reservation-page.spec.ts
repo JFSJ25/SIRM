@@ -147,6 +147,15 @@ describe('ReservationPage', () => {
     expect(page.querySelector('.chosen-slot')?.textContent).toContain('Terraza');
   });
 
+  it('stops the + button at 10 people, the most for a table (RN-10)', () => {
+    change('#personas', '9');
+    const more = page.querySelector<HTMLButtonElement>('[aria-label="Una persona más"]')!;
+    expect(more.disabled).toBe(false);
+    click('[aria-label="Una persona más"]');
+    expect((page.querySelector('#personas') as HTMLInputElement).value).toBe('10');
+    expect(more.disabled).toBe(true);
+  });
+
   it('shows the message of the API and keeps the search when going back', () => {
     change('#personas', '11');
     search(

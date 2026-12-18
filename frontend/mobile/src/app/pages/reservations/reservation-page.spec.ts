@@ -207,6 +207,20 @@ describe('ReservationPage', () => {
     expect(page.querySelector('.chosen-slot')?.textContent).toContain('Terraza');
   });
 
+  it('stops the + button at 10 people, the most for a table (RN-10)', () => {
+    changePeople(9);
+    const more = page.querySelector<HTMLIonButtonElement>('.stepper ion-button:last-child')!;
+    expect(more.disabled).toBe(false);
+    more.click();
+    fixture.detectChanges();
+    expect(String((page.querySelector('#personas') as HTMLInputElement).value)).toBe('10');
+    expect(more.disabled).toBe(true);
+    // Aunque se pulse otra vez, no pasa de 10
+    more.click();
+    fixture.detectChanges();
+    expect(String((page.querySelector('#personas') as HTMLInputElement).value)).toBe('10');
+  });
+
   it('shows the message of the API when the party is too big (RF-13)', () => {
     changePeople(11);
     search(

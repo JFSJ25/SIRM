@@ -135,5 +135,7 @@ El menú y el inicio llevan fotos de los platos para llamar la atención del cli
 
 **Cómo se comprobó:** 58 pruebas de la web (`home-page.spec.ts` recorre los cinco títulos y el número anunciado; `new-reservation-page.spec.ts › speaks of "zona" to the staff…`).
 
+**Corregido:** el botón + de la búsqueda (Reservar en la app, `/reservar` en la web, también para el personal) no tenía tope; dependía de que la API rechazara más de 10 personas (RF-13). Se notó cuando el título dejó de mostrar el número. Ahora se desactiva en 10 (RN-10), como ya hacía el del inicio de la web. Escribir un número mayor en el campo sigue llegando a la API, que responde con el máximo (`reservation-page.spec.ts › stops the + button at 10 people…`, en la web y en la app).
+
 ## Observaciones
 1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.
