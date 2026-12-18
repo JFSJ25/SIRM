@@ -90,6 +90,13 @@ describe('ReservationPage', () => {
     expect(times()).toEqual(['19:30', '20:00']);
   });
 
+  it('invites to see the menu, with a photo, below the search', () => {
+    const teaser = page.querySelector<HTMLAnchorElement>('a.menu-teaser');
+    expect(teaser?.getAttribute('href')).toBe('/carta');
+    expect(teaser?.querySelector('img')?.getAttribute('src')).toBe('fotos/costilla-hermos.webp');
+    expect(teaser?.textContent).toContain('Mira la carta');
+  });
+
   it('names the party in the title and asks for the day chosen with its button', () => {
     expect(page.querySelector('h1')?.textContent).toContain('Mesa para dos');
     changePeople(4);

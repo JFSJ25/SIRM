@@ -16,6 +16,11 @@
     @for (section of sections; track section.id) {
       <ion-accordion [value]="section.id">
         <ion-item slot="header">
+          @if (section.photographed[0]; as first) {
+            <ion-thumbnail slot="start">
+              <img [src]="'fotos/' + first.photo + '.webp'" alt="" />
+            </ion-thumbnail>
+          }
           <ion-label>
             <h2>{{ section.title }}</h2>
             <p>{{ section.lead }}</p>
@@ -23,6 +28,27 @@
         </ion-item>
 
         <div class="section-body" slot="content">
+          @if (section.photographed.length) {
+            <ul class="photos">
+              @for (dish of section.photographed; track dish.name) {
+                <li>
+                  <figure class="dish-photo">
+                    <img
+                      [src]="'fotos/' + dish.photo + '.webp'"
+                      [alt]="photos[dish.photo!].alt"
+                      width="800"
+                      height="600"
+                      loading="lazy"
+                    />
+                    <figcaption>
+                      <span class="tag">{{ dish.price }}</span>
+                      {{ photos[dish.photo!].label ?? dish.name }}
+                    </figcaption>
+                  </figure>
+                </li>
+              }
+            </ul>
+          }
           @for (group of section.groups; track $index) {
             @if (group.title) {
               <h3>{{ group.title }}</h3>
@@ -51,4 +77,20 @@
   </ion-accordion-group>
 
   <ion-button class="menu-cta" expand="block" routerLink="/reservar">Reservar mesa</ion-button>
+
+  <details class="photo-credits">
+    <summary>Sobre las fotos</summary>
+    <p>
+      Las fotos son de referencia: muestran platos parecidos a los nuestros, tomados de bancos de
+      fotos libres. Cada una se usa con la licencia de su autor.
+    </p>
+    <ul>
+      @for (credit of credits; track credit.dish) {
+        <li>
+          {{ credit.dish }}: foto de {{ credit.author }},
+          <a [href]="credit.source" target="_blank" rel="noopener">{{ credit.license }}</a>
+        </li>
+      }
+    </ul>
+  </details>
 </ion-content>
