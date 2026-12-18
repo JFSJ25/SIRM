@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">
+  <!-- Grano de papel: va sobre cualquier color, solo lo oscurece un poco -->
+  <filter id="grano" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="4" stitchTiles="stitch" />
+    <feColorMatrix values="0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 0 0  0.6 0 0 0 -0.26" />
+  </filter>
+  <rect width="240" height="240" filter="url(#grano)" />
+</svg>

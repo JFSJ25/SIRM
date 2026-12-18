@@ -144,6 +144,10 @@ En el emulador, `servidor` va en `10.0.2.2` (así ve el emulador el localhost de
 
 La app ya permite HTTP sin cifrar (`cleartext` en `capacitor.config.ts`) y `api-mobile` escucha en todas las interfaces del PC, así que no hace falta cambiar nada más.
 
+## Fotos en Eventos y El restaurante, y fondos con textura (18 de diciembre de 2026)
+
+Lo mismo que la web (ver `revision_web.md`), en versión corta: fotos de karaoke, música en vivo, cumpleaños y menú de temporada en Eventos; costillas, terraza e interior en El restaurante, con sus créditos al final. Las franjas amarillas llevan la textura de papel, y el menú de temporada, el mantel de cuadros (`--bg-gold` y `--bg-tablecloth` en `theme/variables.css`). Las tarjetas y los formularios siguen lisos. Comprobado con 40 pruebas (`place-photos.spec.ts`, nueva) y capturas en Chrome a 390 px con la API simulada; falta verlo en un teléfono.
+
 ## Observaciones
 1. El campo "Personas" es un campo de número: al tocarlo se abre el teclado numérico del teléfono. Los botones − y + evitan tener que escribir.
 2. Durante la prueba, el emulador actualizó solo "Android System WebView" y Android cerró la app. Al volver a abrirla, la sesión seguía iniciada, porque el token se guarda en el dispositivo.

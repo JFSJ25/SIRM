@@ -7,7 +7,7 @@
 .account-art {
   display: grid;
   place-items: center;
-  background: var(--color-gold);
+  background: var(--bg-gold);
 }
 app-table-mark {
   width: min(70%, 420px);

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">
+  <!-- Mantel de cuadros: dos franjas que se cruzan y donde coinciden se oscurecen -->
+  <g fill="#ef5b3c" opacity="0.13">
+    <rect width="24" height="48" />
+  </g>
+  <g fill="#ef5b3c" opacity="0.13">
+    <rect width="48" height="24" />
+  </g>
+</svg>

@@ -14,6 +14,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
+import { PhotoCredits } from '../../shared/photo-credits/photo-credits';
 import { menuSections } from './menu-data';
 import { menuPhotos } from './menu-photos';
 
@@ -38,6 +39,7 @@ const dishesOf = (section: (typeof menuSections)[number]) =>
     IonThumbnail,
     IonTitle,
     IonToolbar,
+    PhotoCredits,
     RouterLink,
   ],
   templateUrl: './menu-page.html',
@@ -51,7 +53,7 @@ export class MenuPage {
   protected readonly photos = menuPhotos;
   protected readonly credits = this.sections.flatMap((section) =>
     section.photographed.map((dish) => ({
-      dish: menuPhotos[dish.photo!].label ?? dish.name,
+      name: menuPhotos[dish.photo!].label ?? dish.name,
       ...menuPhotos[dish.photo!],
     })),
   );

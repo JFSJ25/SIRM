@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PhotoCredits } from '../../shared/photo-credits/photo-credits';
 import { menuSections } from './menu-data';
 import { menuPhotos } from './menu-photos';
 
@@ -10,7 +11,7 @@ const dishesOf = (section: (typeof menuSections)[number]) =>
 // El contenido está en menu-data.ts y las fotos en menu-photos.ts; esta página los compone.
 @Component({
   selector: 'app-menu-page',
-  imports: [RouterLink],
+  imports: [PhotoCredits, RouterLink],
   templateUrl: './menu-page.html',
   styleUrl: './menu-page.css',
 })
@@ -23,7 +24,7 @@ export class MenuPage {
   protected readonly photos = menuPhotos;
   protected readonly credits = this.sections.flatMap((section) =>
     section.photographed.map((dish) => ({
-      dish: menuPhotos[dish.photo!].label ?? dish.name,
+      name: menuPhotos[dish.photo!].label ?? dish.name,
       ...menuPhotos[dish.photo!],
     })),
   );

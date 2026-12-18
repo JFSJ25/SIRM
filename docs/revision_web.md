@@ -147,5 +147,12 @@ El menú y el inicio llevan fotos de los platos para llamar la atención del cli
 
 **Cómo se comprobó:** 65 pruebas de la web (`site-header.spec.ts`, nueva).
 
+## Fotos en Eventos y Acerca, y fondos con textura (18 de diciembre de 2026)
+- **Eventos:** el karaoke abre con un micrófono que se funde con el verde de la banda; música en vivo, cumpleaños, reuniones familiares, eventos de empresa y menú de temporada llevan una foto cada uno. **Acerca:** costillas en la parrilla al abrir (en lugar del dibujo de la mesa) y una sección nueva, "Elige dónde sentarte", con la terraza y el interior.
+- **Origen:** ocho fotos nuevas de Wikimedia Commons (CC BY y CC BY-SA), recortadas, en `public/fotos/` (`lugar-*` y `evento-*`); la de reuniones familiares es la del asado familiar de la carta. Son de referencia y la página lo dice: no muestran el local ni sus eventos. Datos en `pages/public/place-photos.ts`; los créditos usan `shared/photo-credits`, que también usa la carta.
+- **Texturas** (`public/texturas/`, tres SVG propios de menos de 2 KB): papel en las bandas amarillas, tablas de madera en las verdes y mantel de cuadros en las rosadas, con un degradado suave. Son variables en `styles.css` (`--bg-gold`, `--bg-wood`, `--bg-wood-deep`, `--bg-tablecloth`). Se usan en el inicio, Acerca, Eventos, el ingreso y el registro. La barra superior, los formularios, las tablas, la carta, las políticas y los paneles del personal y del administrador siguen lisos, porque ahí se lee o se trabaja.
+
+**Cómo se comprobó:** 71 pruebas de la web (`place-photos.spec.ts`, nueva: cada foto con su texto y su crédito) y capturas a 390, 1000 y 1440 px, sin desbordes. El contraste del texto se midió en Chrome sobre los píxeles del fondo (inicio, Acerca y Eventos, a 390, 1000 y 1440 px): el peor caso es 4,6 a 1. La medición encontró el título del karaoke sobre la foto a 1000 px (2 a 1), ya corregido.
+
 ## Observaciones
 1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.

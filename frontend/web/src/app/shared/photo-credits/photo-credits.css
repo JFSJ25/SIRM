@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+summary {
+  color: var(--color-mangrove);
+  font-weight: 600;
+  cursor: pointer;
+}
+p {
+  max-width: 62ch;
+  margin: 0.75rem 0;
+}
+ul {
+  margin: 0;
+  padding-left: 1.125rem;
+  columns: 2;
+  column-gap: 2.5rem;
+}
+li {
+  break-inside: avoid;
+}
+@media (max-width: 991px) {
+  ul {
+    columns: 1;
+  }
+}

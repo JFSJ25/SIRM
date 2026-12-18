@@ -13,7 +13,7 @@
   align-items: center;
   gap: 1.5rem 4rem;
   overflow: hidden;
-  background: var(--color-gold);
+  background: var(--bg-gold);
 }
 .hero-form {
   display: grid;
@@ -159,11 +159,11 @@ app-search-fields {
 .interior {
   --table-color: var(--color-gold);
   --cutlery-color: var(--color-mangrove);
-  background: var(--color-mangrove);
+  background: var(--bg-wood);
   color: #fff;
 }
 .terrace {
-  background: var(--color-shrimp-soft);
+  background: var(--bg-tablecloth);
 }
 
 .facts {

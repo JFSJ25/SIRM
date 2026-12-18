@@ -3,10 +3,25 @@
   margin: 0 0 1rem;
   padding: 1.25rem 1rem 1.5rem;
   border-radius: 16px;
-  background: var(--color-mangrove-deep);
+  overflow: hidden;
+  background:
+    radial-gradient(16rem 10rem at 0% 100%, rgb(239 91 60 / 38%), transparent 70%),
+    var(--color-mangrove-deep);
   color: var(--color-mangrove-soft);
 }
+/* La foto del micrófono se funde con el verde, hacia el título */
+.karaoke img {
+  display: block;
+  width: calc(100% + 2rem);
+  max-width: none;
+  height: 11rem;
+  margin: -1.25rem -1rem -1rem;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(#000 50%, transparent);
+  mask-image: linear-gradient(#000 50%, transparent);
+}
 .karaoke h1 {
+  position: relative;
   margin: 0 0 0.5rem;
   color: var(--color-gold);
   font-family: var(--font-display);
@@ -27,8 +42,16 @@
   margin: 0 0 1rem;
   padding: 1rem;
   border-radius: 16px;
-  background: var(--color-shrimp-soft);
+  background: var(--bg-tablecloth);
 }
+/* La banda completa cabe solo en una foto más ancha */
+.photo.wide {
+  aspect-ratio: 2 / 1;
+}
+.photo + .section-title {
+  margin-top: 1rem;
+}
+
 .season-lead {
   margin: 0 0 0.75rem;
 }

@@ -16,6 +16,15 @@
 
   --font-display: 'Sansita', Georgia, serif;
 
+  /* Fondos con textura (public/texturas), los mismos de la web y en menos lugares: papel en
+     el amarillo y mantel de cuadros en el rosado. Las tarjetas y los formularios, lisos. */
+  --bg-gold:
+    url('/texturas/papel.svg'), radial-gradient(22rem 14rem at 90% 20%, #ffdc7d, transparent 70%),
+    linear-gradient(var(--color-gold) 40%, #f9b41c);
+  --bg-tablecloth:
+    linear-gradient(90deg, var(--color-shrimp-soft) 25%, rgb(255 217 206 / 35%)),
+    url('/texturas/mantel.svg'), linear-gradient(var(--color-shrimp-soft), var(--color-shrimp-soft));
+
   /* Primario: el verde de los botones y la barra superior */
   --ion-color-primary: #0c3b3a;
   --ion-color-primary-rgb: 12, 59, 58;

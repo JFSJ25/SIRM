@@ -161,29 +161,8 @@
   color: var(--color-muted);
 }
 
-/* Créditos de las fotos: plegados, para no competir con la carta */
 .photo-credits {
   margin-top: 2rem;
-  color: var(--color-muted);
-  font-size: 0.875rem;
-}
-.photo-credits summary {
-  color: var(--color-mangrove);
-  font-weight: 600;
-  cursor: pointer;
-}
-.photo-credits p {
-  max-width: 62ch;
-  margin: 0.75rem 0;
-}
-.photo-credits ul {
-  margin: 0;
-  padding-left: 1.125rem;
-  columns: 2;
-  column-gap: 2.5rem;
-}
-.photo-credits li {
-  break-inside: avoid;
 }
 
 @media (max-width: 991px) {
@@ -206,8 +185,7 @@
     border-radius: 999px;
     background: var(--color-surface);
   }
-  .dishes,
-  .photo-credits ul {
+  .dishes {
     columns: 1;
   }
 }

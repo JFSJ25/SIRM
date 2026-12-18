@@ -7,7 +7,7 @@
       aquí mismo, servidas en mesas donde la gente se queda conversando después de comer.
     </p>
   </div>
-  <app-table-mark class="intro-table" [people]="8" />
+  <img class="photo" [src]="photos.grill.src" [alt]="photos.grill.alt" width="1200" height="900" />
 </section>
 
 <section class="story">
@@ -24,6 +24,28 @@
       cambió fue la idea original: que una mesa alcance para toda la familia y que nadie tenga que
       apurarse.
     </p>
+  </div>
+</section>
+
+<section class="places">
+  <h2>Elige dónde sentarte</h2>
+  <div class="places-grid">
+    @for (place of places; track place.name) {
+      <figure>
+        <img
+          class="photo"
+          [src]="place.src"
+          [alt]="place.alt"
+          width="960"
+          height="640"
+          loading="lazy"
+        />
+        <figcaption>
+          <strong>{{ place.name }}</strong>
+          {{ place.text }}
+        </figcaption>
+      </figure>
+    }
   </div>
 </section>
 
@@ -69,4 +91,11 @@
       <a class="btn btn-outline-primary" routerLink="/menu">Ver el menú</a>
     </div>
   </div>
+</section>
+
+<section class="credits">
+  <app-photo-credits [credits]="credits">
+    Las fotos son de referencia, de bancos de fotos libres: no muestran nuestro local. Están
+    recortadas y cada una se usa con la licencia de su autor.
+  </app-photo-credits>
 </section>

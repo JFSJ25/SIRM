@@ -141,7 +141,17 @@ ion-tab-button.tab-selected ion-label {
 .gold-band {
   margin: calc(-1 * var(--ion-padding, 16px)) calc(-1 * var(--ion-padding, 16px)) 1rem;
   padding: 0.5rem 1rem 1.25rem;
-  background: var(--color-gold);
+  background: var(--bg-gold);
+}
+
+/* Foto del local o de un evento, a lo ancho de su tarjeta */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 12px;
+  object-fit: cover;
 }
 
 /* Aviso de éxito (cancelar, guardar) */

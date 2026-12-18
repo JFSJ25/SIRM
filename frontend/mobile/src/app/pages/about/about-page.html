@@ -14,7 +14,23 @@
       Restaurante familiar en Santa Rosa, El Oro. Parrilla, costilla babyback y salsas que
       preparamos aquí mismo.
     </p>
+    <img class="photo" [src]="photos.grill.src" [alt]="photos.grill.alt" width="800" height="600" />
   </div>
+
+  <section class="surface">
+    <h2 class="section-title">Elige dónde sentarte</h2>
+    <div class="places">
+      @for (place of places; track place.name) {
+        <figure>
+          <img class="photo" [src]="place.src" [alt]="place.alt" width="800" height="533" />
+          <figcaption>
+            <strong>{{ place.name }}</strong>
+            {{ place.text }}
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </section>
 
   <section class="surface">
     <h2 class="section-title">Dónde estamos</h2>
@@ -69,4 +85,8 @@
       </dd>
     </dl>
   </section>
+  <app-photo-credits [credits]="credits">
+    Las fotos son de referencia, de bancos de fotos libres: no muestran nuestro local. Están
+    recortadas y cada una se usa con la licencia de su autor.
+  </app-photo-credits>
 </ion-content>

@@ -78,19 +78,8 @@
 
   <ion-button class="menu-cta" expand="block" routerLink="/reservar">Reservar mesa</ion-button>
 
-  <details class="photo-credits">
-    <summary>Sobre las fotos</summary>
-    <p>
-      Las fotos son de referencia: muestran platos parecidos a los nuestros, tomados de bancos de
-      fotos libres. Cada una se usa con la licencia de su autor.
-    </p>
-    <ul>
-      @for (credit of credits; track credit.dish) {
-        <li>
-          {{ credit.dish }}: foto de {{ credit.author }},
-          <a [href]="credit.source" target="_blank" rel="noopener">{{ credit.license }}</a>
-        </li>
-      }
-    </ul>
-  </details>
+  <app-photo-credits class="photo-credits" [credits]="credits">
+    Las fotos son de referencia: muestran platos parecidos a los nuestros, tomados de bancos de
+    fotos libres. Cada una se usa con la licencia de su autor.
+  </app-photo-credits>
 </ion-content>

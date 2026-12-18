@@ -7,8 +7,15 @@
 </section>
 
 <section class="karaoke">
-  <h2>Viernes de karaoke</h2>
+  <img
+    class="karaoke-photo"
+    [src]="photos.karaoke.src"
+    [alt]="photos.karaoke.alt"
+    width="1200"
+    height="800"
+  />
   <div class="karaoke-text">
+    <h2>Viernes de karaoke</h2>
     <p>
       Todos los viernes el micrófono queda abierto, con las luces de neón encendidas y la lista de
       canciones en la barra. No hay turno ni inscripción: te anotas al llegar y cantas.
@@ -21,22 +28,40 @@
 </section>
 
 <section class="live">
-  <h2>Música en vivo</h2>
-  <p>
-    En fechas especiales traemos bandas al local: el show de San Valentín, los fines de semana de
-    feriado y las noches de diciembre. Anunciamos cada fecha en
-    <a href="https://www.instagram.com/hermosrestobar" target="_blank" rel="noopener"
-      >&#64;hermosrestobar</a
-    >
-    unos días antes. Son noches de mucha demanda, así que la mesa conviene reservarla apenas se
-    anuncia la fecha.
-  </p>
+  <div>
+    <h2>Música en vivo</h2>
+    <p>
+      En fechas especiales traemos bandas al local: el show de San Valentín, los fines de semana de
+      feriado y las noches de diciembre. Anunciamos cada fecha en
+      <a href="https://www.instagram.com/hermosrestobar" target="_blank" rel="noopener"
+        >&#64;hermosrestobar</a
+      >
+      unos días antes. Son noches de mucha demanda, así que la mesa conviene reservarla apenas se
+      anuncia la fecha.
+    </p>
+  </div>
+  <img
+    class="photo"
+    [src]="photos.live.src"
+    [alt]="photos.live.alt"
+    width="1000"
+    height="500"
+    loading="lazy"
+  />
 </section>
 
 <section class="celebrate">
   <h2>Celebra con nosotros</h2>
   <div class="celebrate-grid">
     <article>
+      <img
+        class="photo"
+        [src]="photos.birthday.src"
+        [alt]="photos.birthday.alt"
+        width="800"
+        height="600"
+        loading="lazy"
+      />
       <h3>Cumpleaños</h3>
       <p>
         Preparamos la mesa, coordinamos el momento del postre y te ayudamos con la decoración.
@@ -44,6 +69,14 @@
       </p>
     </article>
     <article>
+      <img
+        class="photo"
+        [src]="photos.family.src"
+        [alt]="photos.family.alt"
+        width="800"
+        height="600"
+        loading="lazy"
+      />
       <h3>Reuniones familiares</h3>
       <p>
         El asado familiar alcanza para seis y el jumbo para más. Cada mesa admite hasta 10 personas;
@@ -51,6 +84,14 @@
       </p>
     </article>
     <article>
+      <img
+        class="photo"
+        [src]="photos.company.src"
+        [alt]="photos.company.alt"
+        width="800"
+        height="600"
+        loading="lazy"
+      />
       <h3>Eventos de empresa</h3>
       <p>
         Cierres de año, despedidas y almuerzos de trabajo, en el interior bajo techo. Llámanos para
@@ -61,45 +102,55 @@
 </section>
 
 <section class="season">
-  <h2>Menús de temporada</h2>
-  <p class="season-lead">
-    En diciembre cambiamos el menú por uno de fiestas. Este fue el del año pasado, para que te hagas
-    una idea.
-  </p>
-  <ul class="dishes">
-    <li>
-      <p class="line">
-        <span class="name">Pavo en salsa de vino blanco</span>
-        <span class="leader" aria-hidden="true"></span>
-        <span class="price">$17</span>
-      </p>
-    </li>
-    <li>
-      <p class="line">
-        <span class="name">Matambre ahumado en salsa de durazno</span>
-        <span class="leader" aria-hidden="true"></span>
-        <span class="price">$15</span>
-      </p>
-    </li>
-    <li>
-      <p class="line">
-        <span class="name">Lomo de res en reducción de vino tinto con champiñones</span>
-        <span class="leader" aria-hidden="true"></span>
-        <span class="price">$15</span>
-      </p>
-    </li>
-    <li>
-      <p class="line">
-        <span class="name">Pollo al horno en salsa caribeña</span>
-        <span class="leader" aria-hidden="true"></span>
-        <span class="price">$12</span>
-      </p>
-    </li>
-  </ul>
-  <p class="season-note">
-    Todos incluyen arroz cubano, ensalada griega, milhojas de papa, relleno, jugo, copa de champagne
-    y postre.
-  </p>
+  <div>
+    <h2>Menús de temporada</h2>
+    <p class="season-lead">
+      En diciembre cambiamos el menú por uno de fiestas. Este fue el del año pasado, para que te
+      hagas una idea.
+    </p>
+    <ul class="dishes">
+      <li>
+        <p class="line">
+          <span class="name">Pavo en salsa de vino blanco</span>
+          <span class="leader" aria-hidden="true"></span>
+          <span class="price">$17</span>
+        </p>
+      </li>
+      <li>
+        <p class="line">
+          <span class="name">Matambre ahumado en salsa de durazno</span>
+          <span class="leader" aria-hidden="true"></span>
+          <span class="price">$15</span>
+        </p>
+      </li>
+      <li>
+        <p class="line">
+          <span class="name">Lomo de res en reducción de vino tinto con champiñones</span>
+          <span class="leader" aria-hidden="true"></span>
+          <span class="price">$15</span>
+        </p>
+      </li>
+      <li>
+        <p class="line">
+          <span class="name">Pollo al horno en salsa caribeña</span>
+          <span class="leader" aria-hidden="true"></span>
+          <span class="price">$12</span>
+        </p>
+      </li>
+    </ul>
+    <p class="season-note">
+      Todos incluyen arroz cubano, ensalada griega, milhojas de papa, relleno, jugo, copa de
+      champagne y postre.
+    </p>
+  </div>
+  <img
+    class="photo"
+    [src]="photos.season.src"
+    [alt]="photos.season.alt"
+    width="1000"
+    height="750"
+    loading="lazy"
+  />
 </section>
 
 <section class="cta">
@@ -114,4 +165,11 @@
       >Escribir por WhatsApp</a
     >
   </div>
+</section>
+
+<section class="credits">
+  <app-photo-credits [credits]="credits">
+    Las fotos son de referencia, de bancos de fotos libres: no son de nuestros eventos. Están
+    recortadas y cada una se usa con la licencia de su autor.
+  </app-photo-credits>
 </section>

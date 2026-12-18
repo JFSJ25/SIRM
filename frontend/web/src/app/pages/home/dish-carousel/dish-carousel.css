@@ -4,7 +4,7 @@
   --side: max(clamp(1.125rem, 4vw, 2.5rem), calc((100% - 1200px) / 2));
   display: block;
   padding-block: clamp(1rem, 3vw, 2rem) clamp(1.25rem, 3vw, 1.75rem);
-  background: var(--color-mangrove-deep);
+  background: var(--bg-wood-deep);
   color: #fff;
 }
 

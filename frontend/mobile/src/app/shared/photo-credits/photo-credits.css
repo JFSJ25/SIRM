@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  margin-top: 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+summary {
+  color: var(--color-mangrove);
+  font-weight: 600;
+}
+ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.125rem;
+}

@@ -9,6 +9,7 @@
 
 <ion-content class="ion-padding">
   <section class="karaoke">
+    <img [src]="photos.karaoke.src" [alt]="photos.karaoke.alt" width="800" height="533" />
     <h1>Viernes de karaoke</h1>
     <p>
       Todos los viernes el micrófono queda abierto, con las luces de neón encendidas. No hay turno
@@ -17,6 +18,7 @@
   </section>
 
   <section class="surface">
+    <img class="photo wide" [src]="photos.live.src" [alt]="photos.live.alt" width="800" height="533" />
     <h2 class="section-title">Música en vivo</h2>
     <p>
       En fechas especiales traemos bandas al local: el show de San Valentín, los feriados largos y
@@ -25,6 +27,13 @@
   </section>
 
   <section class="surface">
+    <img
+      class="photo"
+      [src]="photos.birthday.src"
+      [alt]="photos.birthday.alt"
+      width="800"
+      height="533"
+    />
     <h2 class="section-title">Celebra con nosotros</h2>
     <p>
       Cumpleaños, reuniones familiares y eventos de empresa. Cada mesa admite hasta 10 personas; si
@@ -33,6 +42,13 @@
   </section>
 
   <section class="season">
+    <img
+      class="photo"
+      [src]="photos.season.src"
+      [alt]="photos.season.alt"
+      width="800"
+      height="533"
+    />
     <h2 class="section-title">Menú de temporada</h2>
     <p class="season-lead">En diciembre cambiamos la carta por un menú de fiestas.</p>
     <ul class="dishes">
@@ -73,4 +89,8 @@
   >
     Escribir por WhatsApp
   </ion-button>
+  <app-photo-credits [credits]="credits">
+    Las fotos son de referencia, de bancos de fotos libres: no son de nuestros eventos. Están
+    recortadas y cada una se usa con la licencia de su autor.
+  </app-photo-credits>
 </ion-content>
