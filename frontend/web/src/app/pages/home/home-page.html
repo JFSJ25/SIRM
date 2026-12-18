@@ -2,7 +2,11 @@
 
 <section class="hero">
   <form class="hero-form" (submit)="showTimes($event)">
-    <h1>{{ title() }}</h1>
+    <h1>
+      @for (text of [title()]; track text) {
+        <span class="title-text" [class.swap]="animated()">{{ text }}</span>
+      }
+    </h1>
     @if (!user() || user()?.rol === 'cliente') {
       <div class="stepper" role="group" aria-label="Número de personas">
         <button

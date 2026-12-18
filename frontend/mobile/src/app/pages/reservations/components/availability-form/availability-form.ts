@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import {
   IonButton,
   IonButtons,
@@ -73,6 +82,9 @@ export class AvailabilityForm implements OnInit {
   protected readonly otherZone = signal<AvailabilityResponse['otra_zona']>(null);
   // "Mesa para ti y tu pareja". Si se escriben más de 10, la API avisa el máximo (RF-13)
   protected readonly title = computed(() => partyTitle(this.partySize()));
+  // Al cambiar el título, el texto nuevo entra con un fundido corto. No al abrir la
+  // página: "animated" se enciende después del primer dibujo
+  protected readonly animated = signal(false);
   // Los próximos 7 días como botones; otro día, con el calendario de "Otra fecha"
   protected readonly days = Array.from({ length: 7 }, (_, index) => {
     const value = todayInputValue(index);
@@ -81,6 +93,7 @@ export class AvailabilityForm implements OnInit {
 
   constructor() {
     addIcons({ add, remove });
+    afterNextRender(() => this.animated.set(true));
   }
 
   ngOnInit(): void {

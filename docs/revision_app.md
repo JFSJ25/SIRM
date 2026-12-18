@@ -81,7 +81,7 @@ Las mismas 26 fotos de la web (ver `revision_web.md`), copiadas en `public/fotos
 
 ## Búsqueda en tono cercano (17 de diciembre de 2026)
 
-Los mismos títulos que la web ("Mesa para ti" … "Mesa para ti y tu familia", `partyTitle` en `shared/format.ts`) y "Elige tu ambiente" en lugar de "Zona". El título pasó a ocupar todo el ancho de la franja amarilla, con los botones y la mesa debajo: al lado de la mesa se partía en seis líneas. Reserva dos líneas, así los botones no se mueven al cambiar de 1 a 4 personas, y el número exacto queda en el campo entre − y +. Comprobado con 36 pruebas (`reservation-page.spec.ts › names the party…`, también con 6 personas) y capturas a 390 px.
+Los mismos títulos que la web ("Mesa para ti" … "Mesa para ti y tu familia", `partyTitle` en `shared/format.ts`) y "Elige tu ambiente" en lugar de "Zona". El título pasó a ocupar todo el ancho de la franja amarilla, con los botones y la mesa debajo: al lado de la mesa se partía en seis líneas. Reserva dos líneas, así los botones no se mueven al cambiar de 1 a 4 personas, y el número exacto queda en el campo entre − y +. Al cambiar, el título nuevo entra con un fundido corto (280 ms, sube 0,2 em); no se anima al abrir la página ni si el sistema pide reducir el movimiento. Comprobado con 36 pruebas (`reservation-page.spec.ts › names the party…`, también con 6 personas) y capturas a 390 px.
 
 ## Prueba en Android (CA-01, CA-12, RNF-21, RNF-23, RNF-35)
 

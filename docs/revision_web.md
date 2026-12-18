@@ -131,7 +131,7 @@ El menú y el inicio llevan fotos de los platos para llamar la atención del cli
 ## Búsqueda en tono cercano (17 de diciembre de 2026)
 - **Título según las personas:** "Mesa para ti", "Mesa para ti y tu pareja", "Mesa para ti, tu pareja y tu amigo", "Mesa para ti, tu pareja, tu amigo y tu ex" y, desde 5, "Mesa para ti y tu familia" (`partyTitle`, en `shared/format.ts`).
 - **"Elige tu ambiente"** en lugar de "Zona" en la búsqueda del cliente, y "Sin preferencia de ambiente" en la ficha. El personal sigue viendo "Zona", como en el resto de su panel (`zoneLabel` y `anyZone`).
-- **Accesibilidad:** el título ya no dice el número desde 5 personas, así que el número exacto se ve junto a − y + y se anuncia al lector de pantalla ("5 personas", `aria-live`). El título reserva el alto de su versión más larga: los botones quedan a la misma altura con 1 o con 6 personas (medido en Chrome a 390 y 1366 px), así nada salta al tocarlos. Se escribe "ti", sin tilde.
+- **Accesibilidad:** el título ya no dice el número desde 5 personas, así que el número exacto se ve junto a − y + y se anuncia al lector de pantalla ("5 personas", `aria-live`). El título reserva el alto de su versión más larga: los botones quedan a la misma altura con 1 o con 6 personas (medido en Chrome a 390 y 1366 px), así nada salta al tocarlos. Se escribe "ti", sin tilde. Al cambiar, el título nuevo entra con un fundido corto (280 ms, sube 0,2 em); no se anima al abrir la página ni si el sistema pide reducir el movimiento (comprobado en Chrome con `getAnimations()`).
 
 **Cómo se comprobó:** 58 pruebas de la web (`home-page.spec.ts` recorre los cinco títulos y el número anunciado; `new-reservation-page.spec.ts › speaks of "zona" to the staff…`).
 

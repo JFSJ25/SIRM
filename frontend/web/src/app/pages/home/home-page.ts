@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { formatPeople, partyTitle, todayInputValue } from '../../shared/format';
@@ -29,6 +29,13 @@ export class HomePage {
   protected readonly zone = signal(this.saved?.zone ?? '');
   protected readonly maxPeople = maxPeople;
   protected readonly title = computed(() => partyTitle(this.people()));
+  // Al cambiar el título, el texto nuevo entra con un fundido corto. No al abrir la
+  // página: "animated" se enciende después del primer dibujo
+  protected readonly animated = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.animated.set(true));
+  }
   protected readonly formatPeople = formatPeople;
 
   protected changePeople(difference: number): void {

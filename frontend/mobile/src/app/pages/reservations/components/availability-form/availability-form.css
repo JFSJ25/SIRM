@@ -20,6 +20,21 @@
   font-size: 1.875rem;
   line-height: 1.05;
 }
+/* El título nuevo entra con un fundido y sube un poco (ver "animated") */
+.title-text.swap {
+  animation: title-in 280ms ease-out;
+}
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.2em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-text.swap {
+    animation: none;
+  }
+}
 app-table-mark {
   width: 100px;
 }

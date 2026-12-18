@@ -1,5 +1,9 @@
 <section class="party">
-  <h1 class="page-title">{{ title() }}</h1>
+  <h1 class="page-title">
+    @for (text of [title()]; track text) {
+      <span class="title-text" [class.swap]="animated()">{{ text }}</span>
+    }
+  </h1>
   <div class="stepper">
     <ion-button
       shape="round"
