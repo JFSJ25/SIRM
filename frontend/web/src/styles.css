@@ -30,6 +30,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* La barra superior es fija (76 px): al ir a una sección, su título queda debajo de ella */
+  scroll-padding-top: 5.75rem;
 }
 
 body {

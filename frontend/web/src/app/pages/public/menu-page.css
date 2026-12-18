@@ -17,7 +17,7 @@
 /* Índice de secciones: acompaña el desplazamiento en pantalla ancha */
 .menu-index {
   position: sticky;
-  top: 1.5rem;
+  top: 5rem;
   display: grid;
   border-left: 2px solid var(--color-line);
 }
