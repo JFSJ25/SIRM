@@ -57,4 +57,20 @@ describe('SiteHeader', () => {
     const visitor = open(null);
     expect(visitor.querySelector('a.account')).toBeNull();
   });
+
+  it('closes the folded menu with a click outside the header, not with one inside', () => {
+    const toggle = open(null).querySelector<HTMLButtonElement>('.menu-toggle')!;
+    // aria-expanded se lee tras pintar de nuevo el componente
+    const expanded = () => {
+      TestBed.tick();
+      return toggle.getAttribute('aria-expanded');
+    };
+    document.body.append(toggle.closest('header')!.parentElement!);
+
+    toggle.querySelector('span')!.click();
+    expect(expanded()).toBe('true');
+
+    document.body.click();
+    expect(expanded()).toBe('false');
+  });
 });
