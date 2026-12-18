@@ -105,6 +105,13 @@
                 >
                   {{ account.estado === 'activo' ? 'Desactivar' : 'Reactivar' }}
                 </button>
+                <button
+                  class="reset-button btn btn-sm btn-outline-primary"
+                  type="button"
+                  (click)="askResetPassword(account)"
+                >
+                  Restablecer contraseña
+                </button>
               </div>
             </td>
           </tr>
@@ -117,3 +124,4 @@
     </table>
   </div>
 }
+<app-confirm-dialog />

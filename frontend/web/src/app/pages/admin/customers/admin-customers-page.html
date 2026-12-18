@@ -33,7 +33,7 @@
           <th scope="col">Nombre</th>
           <th scope="col">Teléfono</th>
           <th scope="col">Estado</th>
-          <th scope="col">Acción</th>
+          <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -49,13 +49,22 @@
               >
             </td>
             <td>
-              <button
-                class="toggle-button btn btn-sm btn-outline-primary"
-                type="button"
-                (click)="toggleStatus(customer)"
-              >
-                {{ customer.estado === 'activo' ? 'Desactivar' : 'Reactivar' }}
-              </button>
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  class="toggle-button btn btn-sm btn-outline-primary"
+                  type="button"
+                  (click)="toggleStatus(customer)"
+                >
+                  {{ customer.estado === 'activo' ? 'Desactivar' : 'Reactivar' }}
+                </button>
+                <button
+                  class="reset-button btn btn-sm btn-outline-primary"
+                  type="button"
+                  (click)="askResetPassword(customer)"
+                >
+                  Restablecer contraseña
+                </button>
+              </div>
             </td>
           </tr>
         } @empty {
@@ -67,3 +76,4 @@
     </table>
   </div>
 }
+<app-confirm-dialog />

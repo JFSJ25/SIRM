@@ -142,6 +142,13 @@ export class AdminService {
     return this.http.patch(`/api/admin/usuarios/${id}/estado`, { estado: status });
   }
 
+  // Personal o cliente (RF-59). Devuelve la contraseña asignada, que viene de configuracion
+  resetPassword(id: string): Observable<string> {
+    return this.http
+      .patch<{ contrasena: string }>(`/api/admin/usuarios/${id}/contrasena`, {})
+      .pipe(map((response) => response.contrasena));
+  }
+
   getReservationsReport(filters: ReportFilters): Observable<ReservationsReportRow[]> {
     return this.getReport('reservas', filters);
   }

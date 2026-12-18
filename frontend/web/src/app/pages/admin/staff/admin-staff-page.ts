@@ -1,19 +1,21 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { type Observable } from 'rxjs';
 import { StaffAccount } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
 import { apiErrorMessage } from '../../../core/api-error';
+import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { PasswordInput } from '../../../shared/password-input/password-input';
 import { isStrongPassword, weakPasswordMessage } from '../../../shared/password-rules';
 
-// Cuentas del personal de sala (RF-51)
+// Cuentas del personal de sala (RF-51) y restablecer su contraseña (RF-59)
 @Component({
   selector: 'app-admin-staff-page',
-  imports: [PasswordInput],
+  imports: [ConfirmDialog, PasswordInput],
   templateUrl: './admin-staff-page.html',
 })
 export class AdminStaffPage {
   private readonly admin = inject(AdminService);
+  private readonly dialog = viewChild.required(ConfirmDialog);
   protected readonly accounts = signal<StaffAccount[]>([]);
   // Cuenta del formulario: 'new' al crear, null si está cerrado
   protected readonly editing = signal<StaffAccount | 'new' | null>(null);
@@ -65,6 +67,28 @@ export class AdminStaffPage {
     this.save(
       this.admin.setAccountStatus(account.id, active ? 'inactivo' : 'activo'),
       `La cuenta de ${account.nombre} quedó ${active ? 'desactivada' : 'activa'}.`,
+    );
+  }
+
+  // El personal no cambia su propia contraseña: si quiere otra, se la asigna el administrador
+  protected askResetPassword(account: StaffAccount): void {
+    this.dialog().ask(
+      {
+        title: `¿Restablecer la contraseña de ${account.nombre}?`,
+        text: 'Su contraseña actual deja de servir. Comunícale la nueva en persona.',
+        action: 'Restablecer contraseña',
+      },
+      () => {
+        this.notice.set('');
+        this.error.set('');
+        this.admin.resetPassword(account.id).subscribe({
+          next: (password) =>
+            this.notice.set(
+              `La contraseña de ${account.nombre} ahora es ${password}. Si prefiere otra, asígnasela con Editar.`,
+            ),
+          error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+        });
+      },
     );
   }
 

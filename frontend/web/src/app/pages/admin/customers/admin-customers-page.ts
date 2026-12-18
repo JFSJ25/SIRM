@@ -1,17 +1,21 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { AdminService } from '../../../core/admin/admin.service';
 import { apiErrorMessage } from '../../../core/api-error';
 import { Customer } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
+import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 
-// Desactivar y reactivar cuentas de clientes (RF-52). Es una decisión manual (RN-14)
+// Desactivar y reactivar cuentas de clientes (RF-52). Es una decisión manual (RN-14).
+// También restablecer su contraseña (RF-59)
 @Component({
   selector: 'app-admin-customers-page',
+  imports: [ConfirmDialog],
   templateUrl: './admin-customers-page.html',
 })
 export class AdminCustomersPage {
   private readonly admin = inject(AdminService);
   private readonly staff = inject(StaffService);
+  private readonly dialog = viewChild.required(ConfirmDialog);
   private search = ''; // vacío: todos los clientes
   protected readonly customers = signal<Customer[]>([]);
   protected readonly loading = signal(true);
@@ -43,6 +47,27 @@ export class AdminCustomersPage {
       },
       error: (error: unknown) => this.error.set(apiErrorMessage(error)),
     });
+  }
+
+  protected askResetPassword(customer: Customer): void {
+    this.dialog().ask(
+      {
+        title: `¿Restablecer la contraseña de ${customer.nombre}?`,
+        text: 'Su contraseña actual deja de servir. Comunícale la nueva por teléfono o en persona.',
+        action: 'Restablecer contraseña',
+      },
+      () => {
+        this.notice.set('');
+        this.error.set('');
+        this.admin.resetPassword(customer.id).subscribe({
+          next: (password) =>
+            this.notice.set(
+              `La contraseña de ${customer.nombre} ahora es ${password}. Pídele que la cambie en Mi perfil.`,
+            ),
+          error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+        });
+      },
+    );
   }
 
   private load(): void {
