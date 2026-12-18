@@ -16,20 +16,20 @@ GET http://localhost:3000/
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Cliente Nuevo", "correo": "nuevo@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+{ "nombre": "Cliente Nuevo", "correo": "nuevo@sirm.test", "telefono": "0991234567", "contrasena": "Mesa-Azul-27*" }
 
 ### CP-26: correo repetido con otras mayúsculas (409)
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Otra persona", "correo": "NUEVO@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+{ "nombre": "Otra persona", "correo": "NUEVO@sirm.test", "telefono": "0991234567", "contrasena": "Mesa-Azul-27*" }
 
 ### Ingresar
 # @name ingresar
 POST {{api}}/auth/ingresar
 Content-Type: application/json
 
-{ "correo": "nuevo@sirm.test", "contrasena": "Clave2026*" }
+{ "correo": "nuevo@sirm.test", "contrasena": "Mesa-Azul-27*" }
 
 ### Sesión
 GET {{api}}/auth/yo
@@ -51,7 +51,7 @@ PUT {{api}}/perfil/contrasena
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "contrasena_actual": "Clave2026*", "contrasena_nueva": "Clave2026*" }
+{ "contrasena_actual": "Mesa-Azul-27*", "contrasena_nueva": "Mesa-Azul-27*" }
 
 ### Disponibilidad sin preferencia de zona
 GET {{api}}/disponibilidad?fecha={{fecha}}&personas=4
@@ -101,14 +101,14 @@ Authorization: Bearer {{token}}
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Otro Cliente", "correo": "otro@sirm.test", "telefono": "0991234567", "contrasena": "Clave2026*" }
+{ "nombre": "Otro Cliente", "correo": "otro@sirm.test", "telefono": "0991234567", "contrasena": "Mesa-Azul-27*" }
 
 ### CP-15: ingresar con el otro cliente
 # @name intruso
 POST {{api}}/auth/ingresar
 Content-Type: application/json
 
-{ "correo": "otro@sirm.test", "contrasena": "Clave2026*" }
+{ "correo": "otro@sirm.test", "contrasena": "Mesa-Azul-27*" }
 
 ### CP-15: el otro cliente no ve la reserva (404)
 GET {{api}}/reservas/{{codigo}}
@@ -289,7 +289,7 @@ POST {{api}}/admin/personal
 Authorization: Bearer {{admin.response.body.token}}
 Content-Type: application/json
 
-{ "nombre": "Luis Sala", "correo": "luis@sirm.test", "contrasena": "Sirm2026*" }
+{ "nombre": "Luis Sala", "correo": "luis@sirm.test", "contrasena": "Mesa-Azul-27*" }
 
 ### Desactivarla (también sirve para clientes)
 PATCH {{api}}/admin/usuarios/{{cuenta.response.body.usuario.id}}/estado
@@ -298,7 +298,7 @@ Content-Type: application/json
 
 { "estado": "inactivo" }
 
-### Restablecer su contraseña a la de configuracion (también sirve para clientes)
+### Restablecer su contraseña: asigna una temporal al azar y la devuelve (también sirve para clientes)
 PATCH {{api}}/admin/usuarios/{{cuenta.response.body.usuario.id}}/contrasena
 Authorization: Bearer {{admin.response.body.token}}
 

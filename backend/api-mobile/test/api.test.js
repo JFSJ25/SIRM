@@ -198,3 +198,24 @@ test('Un cuerpo que no es JSON responde 400', async () => {
   assert.equal(respuesta.status, 400)
   assert.equal((await respuesta.json()).mensaje, 'La solicitud no tiene un formato válido')
 })
+
+test('RNF-01: el registro y el cambio rechazan contraseñas bloqueadas o de más de 72 bytes, y el ingreso no trunca', async () => {
+  const larga = `Aa1*${'x'.repeat(68)}`
+  const datos = { nombre: 'Ana', correo: 'larga@sirm.test', telefono: '0991234567' }
+  const registro = (contrasena) => pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
+  assert.match((await registro('Sirm2026*')).mensaje, /muy común/)
+  assert.match((await registro(`${larga}x`)).mensaje, /demasiado larga/)
+  const { estado, token } = await registro(larga)
+  assert.equal(estado, 201)
+
+  const ingresar = async (contrasena) => (await pedir('POST', '/api/auth/ingresar', { cuerpo: { correo: datos.correo, contrasena } })).estado
+  assert.equal(await ingresar(larga), 200)
+  assert.equal(await ingresar(`${larga}otra`), 401)
+
+  const cambiar = (actual, nueva) => pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: actual, contrasena_nueva: nueva } })
+  const bloqueada = await cambiar(larga, 'Hermos2026*')
+  assert.equal(bloqueada.estado, 400)
+  assert.match(bloqueada.mensaje, /muy común/)
+  assert.equal((await cambiar(`${larga}otra`, 'Nueva2026*')).estado, 400)
+  assert.equal(await ingresar(larga), 200)
+})

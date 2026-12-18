@@ -2,8 +2,9 @@ import {
   cambiarEstadoCuentaService, crearPersonalService, editarPersonalService, obtenerPersonalService,
   restablecerContrasenaService
 } from '../services/cuentas.service.js'
+import { revisarContrasena } from '../utils/contrasenas.js'
 import { responderError } from '../utils/errores.js'
-import { MENSAJE_CONTRASENA, esContrasena, esCorreo, esTexto } from '../utils/validaciones.js'
+import { esCorreo, esTexto } from '../utils/validaciones.js'
 
 export const listarPersonal = async (req, res) => {
   try {
@@ -20,8 +21,9 @@ export const registrarPersonal = async (req, res) => {
     if (!esTexto(nombre) || !esCorreo(correo)) {
       return res.status(400).json({ mensaje: 'Escribe el nombre y un correo válido' })
     }
-    if (!esContrasena(contrasena)) {
-      return res.status(400).json({ mensaje: MENSAJE_CONTRASENA })
+    const problema = revisarContrasena(contrasena)
+    if (problema) {
+      return res.status(400).json({ mensaje: problema })
     }
     const usuario = await crearPersonalService({ nombre, correo, contrasena })
     res.status(201).json({ mensaje: 'Cuenta creada correctamente', usuario })
@@ -37,8 +39,9 @@ export const editarPersonal = async (req, res) => {
     if (!esTexto(nombre) || !esCorreo(correo)) {
       return res.status(400).json({ mensaje: 'Escribe el nombre y un correo válido' })
     }
-    if (contrasena && !esContrasena(contrasena)) {
-      return res.status(400).json({ mensaje: MENSAJE_CONTRASENA })
+    const problema = contrasena ? revisarContrasena(contrasena) : null
+    if (problema) {
+      return res.status(400).json({ mensaje: problema })
     }
     const usuario = await editarPersonalService(req.params.id, { nombre, correo, contrasena })
     if (!usuario) return res.status(404).json({ mensaje: 'Cuenta no encontrada' })

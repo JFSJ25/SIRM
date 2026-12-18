@@ -1,6 +1,7 @@
 import { ingresarService, registrarClienteService } from '../services/auth.service.js'
+import { revisarContrasena } from '../utils/contrasenas.js'
 import { responderError } from '../utils/errores.js'
-import { MENSAJE_CONTRASENA, esContrasena, esCorreo, esTelefono, esTexto } from '../utils/validaciones.js'
+import { esCorreo, esTelefono, esTexto } from '../utils/validaciones.js'
 
 export const registrarCliente = async (req, res) => {
   try {
@@ -14,8 +15,9 @@ export const registrarCliente = async (req, res) => {
     if (!esTelefono(telefono)) {
       return res.status(400).json({ mensaje: 'Escribe un teléfono válido' })
     }
-    if (!esContrasena(contrasena)) {
-      return res.status(400).json({ mensaje: MENSAJE_CONTRASENA })
+    const problema = revisarContrasena(contrasena)
+    if (problema) {
+      return res.status(400).json({ mensaje: problema })
     }
     const sesion = await registrarClienteService({ nombre, correo, telefono, contrasena })
     res.status(201).json({ mensaje: 'Cuenta creada correctamente', ...sesion })
