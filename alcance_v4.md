@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.12 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.13 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -42,7 +42,7 @@ Las reservas por llamada y WhatsApp, anotadas en libreta u hoja de cálculo, pro
 | C-03 | **Tamaño máximo de grupo** | El personal registraba de 11 a 20 uniendo mesas | Máximo 10 personas en cualquier canal; nunca se unen mesas |
 | C-04 | **Mesas por reserva** | Tabla `ReservaMesa` | Columna `mesa_id` en `reservas` (una reserva = una mesa) |
 | C-05 | **Notificaciones** | Correo + push | Correo + centro de notificaciones dentro de la app (web y móvil). Sin push |
-| C-06 | **Recuperación de contraseña** | Incluida | Eliminada |
+| C-06 | **Recuperación de contraseña** | Incluida | Eliminada por correo; el administrador restablece la contraseña de una cuenta (RF-59) |
 | C-07 | **Inasistencia automática** | El sistema marcaba "No asistió" | La marca el personal al vencer la tolerancia |
 | C-08 | **Estado libre/ocupada de la mesa** | Marcado manual | Eliminado; la ocupación se deduce de las reservas |
 | C-09 | **Volumen de prueba** | 90 reservas/día, 30 usuarios concurrentes | ~100 reservas semilla, 10 usuarios concurrentes simulados |
@@ -96,6 +96,7 @@ Un único restaurante, un solo local. Todos los valores son **configurables** (t
 | Alerta de inasistencias | 3 en 90 días | `configuracion` |
 | Correos simulados | Hasta 3 intentos, uno cada 5 min | `configuracion` |
 | Zona horaria | America/Guayaquil | `configuracion` *(nueva clave)* |
+| Contraseña al restablecer una cuenta | `Hermos#123` (RF-59) | `configuracion` |
 | Volumen de prueba | ~100 reservas semilla; 10 usuarios concurrentes simulados | Script semilla |
 | Idioma | Español. Sin pagos ni moneda | — |
 
@@ -290,6 +291,7 @@ SIRM/
 | RF-50 | Bloquear una mesa o todo el restaurante por un rango de fechas (y opcionalmente horas), con motivo. | S |
 | RF-51 | Crear, editar y desactivar cuentas del personal. | S |
 | RF-52 | Desactivar y reactivar la cuenta de un cliente. | C |
+| RF-59 | Restablecer la contraseña de un cliente o del personal a la contraseña de `configuracion` (`Hermos#123`), para quien la olvidó. Nunca la de un administrador ni la de una cuenta eliminada. | S |
 
 ### 6.7 M7. Reportes (solo web)
 
@@ -579,6 +581,7 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 | GET / POST / DELETE | `/api/admin/bloqueos[/:id]` | Admin | RF-50 |
 | GET / POST / PUT | `/api/admin/personal[/:id]` | Admin | RF-51 |
 | PATCH | `/api/admin/usuarios/:id/estado` | Admin | RF-51, RF-52 |
+| PATCH | `/api/admin/usuarios/:id/contrasena` | Admin | RF-59 |
 | GET | `/api/admin/reportes/reservas?desde&hasta&agrupar` | Admin | RF-53 |
 | GET | `/api/admin/reportes/ocupacion?desde&hasta` | Admin | RF-54 |
 | GET | `/api/admin/reportes/cancelaciones?desde&hasta` | Admin | RF-55 |
@@ -589,9 +592,11 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 
 **Cuentas del personal:** al editar, `contrasena` es opcional; permite al administrador asignar una nueva, porque no hay recuperación de contraseña (C-06). `/api/admin/usuarios/:id/estado` nunca cambia la cuenta de un administrador.
 
+**Restablecer la contraseña (RF-59):** `/api/admin/usuarios/:id/contrasena` guarda con bcrypt la contraseña de `contrasena_restablecida` y la devuelve en `{ mensaje, usuario, contrasena }` para que el administrador se la comunique a la persona. Sirve para clientes y personal; con una cuenta de administrador o eliminada responde 404. No obliga a cambiarla al ingresar: el cliente puede cambiarla en su perfil (RF-06) y al personal se la cambia el administrador (RF-51).
+
 **Recordatorio:** `/api/recordatorios/responder` recibe `{ token, accion }`, con `accion` `confirmar` o `cancelar`. Un enlace vencido o no válido responde 400; una reserva ya cancelada o fuera de plazo, 409; una ya confirmada, 200 con un aviso.
 
-**Configuración:** cada parámetro tiene su rango permitido en la tabla `configuracion`. `zona_horaria` no se edita desde la web.
+**Configuración:** cada parámetro tiene su rango permitido en la tabla `configuracion`. `zona_horaria` y `contrasena_restablecida` no se editan desde la web.
 
 ### 11.2 `api-mobile` (puerto 3001) — solo clientes
 
@@ -832,3 +837,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.10 | 13-dic-2026 | F7: la app móvil (12.1) con sus decisiones (3 pasos para reservar, token en el dispositivo, dirección de la API según la plataforma, Capacitor y estilo Ionic) y la definición de terminado de F7 cumplida | *(equipo)* |
 | 4.11 | 14-dic-2026 | F8: integración continua en `.github/workflows/pruebas.yml` con PostgreSQL 18 y las pruebas de la base y de las dos APIs (5); documentos de cierre en `docs/` (5, 15.2, E-11, E-12): mediciones de 9.1, respaldo, manual de usuario y guion de la demo. Sin cambios en los requisitos ni en la base | *(equipo)* |
 | 4.12 | 14-dic-2026 | Páginas estáticas de contenido, sin backend ni requisitos nuevos: en la web `/menu`, `/acerca`, `/eventos`, `/contacto`, `/politicas` y `/faq`, enlazadas desde el encabezado y el pie; en la app, La carta, El restaurante y Eventos. El horario publicado y las reglas que se muestran son los de `horarios_atencion` y `configuracion`, no los del local real | *(equipo)* |
+| 4.13 | 17-dic-2026 | El administrador restablece la contraseña de un cliente o del personal a `Hermos#123`, guardada en `configuracion` (C-06, 3, RF-59, 11.1; migración 019). Botón en Clientes y Personal de la web; la app móvil no cambia | *(equipo)* |
