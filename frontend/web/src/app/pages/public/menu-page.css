@@ -56,6 +56,16 @@
   margin-bottom: 1.5rem;
   color: var(--color-muted);
 }
+/* Los platos con foto abren la sección (la foto es .dish-photo, en styles.css) */
+.photos {
+  margin: 0 0 2rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 1.5rem 1.25rem;
+  list-style: none;
+}
+
 .menu-section h3 {
   margin: 1.75rem 0 0.75rem;
   font-size: 1.0625rem;
@@ -151,6 +161,31 @@
   color: var(--color-muted);
 }
 
+/* Créditos de las fotos: plegados, para no competir con la carta */
+.photo-credits {
+  margin-top: 2rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.photo-credits summary {
+  color: var(--color-mangrove);
+  font-weight: 600;
+  cursor: pointer;
+}
+.photo-credits p {
+  max-width: 62ch;
+  margin: 0.75rem 0;
+}
+.photo-credits ul {
+  margin: 0;
+  padding-left: 1.125rem;
+  columns: 2;
+  column-gap: 2.5rem;
+}
+.photo-credits li {
+  break-inside: avoid;
+}
+
 @media (max-width: 991px) {
   .menu-body {
     grid-template-columns: minmax(0, 1fr);
@@ -171,7 +206,18 @@
     border-radius: 999px;
     background: var(--color-surface);
   }
-  .dishes {
+  .dishes,
+  .photo-credits ul {
     columns: 1;
+  }
+}
+/* En el teléfono, dos fotos por fila: con una sola, la lista queda muy abajo */
+@media (max-width: 575px) {
+  .photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+  }
+  .photos figcaption {
+    font-size: 0.9375rem;
   }
 }

@@ -3,6 +3,8 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { formatPeople, todayInputValue } from '../../shared/format';
 import { TableMark } from '../../shared/table-mark/table-mark';
+import { menuSections } from '../public/menu-data';
+import { menuPhotos } from '../public/menu-photos';
 import { SearchFields } from '../reservations/components/search-fields/search-fields';
 import { ReservationSearchService } from '../reservations/reservation-search.service';
 
@@ -19,6 +21,15 @@ const numberNames = [
   'nueve',
   'diez',
 ];
+
+// Las dos fotos del inicio: el nombre y el precio salen de la carta, así no se repiten
+const menuDishes = menuSections.flatMap((section) =>
+  section.groups.flatMap((group) => group.dishes),
+);
+const highlights = ['costilla-hermos', 't-bone'].map((photo) => ({
+  ...menuDishes.find((dish) => dish.photo === photo)!,
+  alt: menuPhotos[photo].alt,
+}));
 
 // El inicio ya es el primer paso de la reserva: lo que se elige aquí se guarda en
 // ReservationSearchService y Reservar empieza con eso, aunque antes haya que ingresar
@@ -40,6 +51,7 @@ export class HomePage {
   protected readonly maxPeople = numberNames.length;
   protected readonly peopleName = computed(() => numberNames[this.people() - 1]);
   protected readonly formatPeople = formatPeople;
+  protected readonly highlights = highlights;
 
   protected changePeople(difference: number): void {
     this.people.update((people) => people + difference);

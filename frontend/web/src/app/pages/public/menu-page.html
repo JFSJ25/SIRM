@@ -25,6 +25,28 @@
           <h2 [id]="section.id + '-titulo'">{{ section.title }}</h2>
           <p class="section-lead">{{ section.lead }}</p>
 
+          @if (section.photographed.length) {
+            <ul class="photos">
+              @for (dish of section.photographed; track dish.name) {
+                <li>
+                  <figure class="dish-photo">
+                    <img
+                      [src]="'fotos/' + dish.photo + '.webp'"
+                      [alt]="photos[dish.photo!].alt"
+                      width="800"
+                      height="600"
+                      loading="lazy"
+                    />
+                    <figcaption>
+                      <span class="tag">{{ dish.price }}</span>
+                      {{ photos[dish.photo!].label ?? dish.name }}
+                    </figcaption>
+                  </figure>
+                </li>
+              }
+            </ul>
+          }
+
           @for (group of section.groups; track $index) {
             @if (group.title) {
               <h3>{{ group.title }}</h3>
@@ -56,6 +78,22 @@
         <p>Aparta tu mesa y llega directo a sentarte. Hasta 10 personas por mesa.</p>
         <a class="btn btn-primary btn-lg" routerLink="/reservar">Reservar mesa</a>
       </aside>
+
+      <details class="photo-credits">
+        <summary>Sobre las fotos</summary>
+        <p>
+          Las fotos son de referencia: muestran platos parecidos a los nuestros, tomados de bancos
+          de fotos libres. Cada una se usa con la licencia de su autor.
+        </p>
+        <ul>
+          @for (credit of credits; track credit.dish) {
+            <li>
+              {{ credit.dish }}: foto de {{ credit.author }},
+              <a [href]="credit.source" target="_blank" rel="noopener">{{ credit.license }}</a>
+            </li>
+          }
+        </ul>
+      </details>
     </div>
   </div>
 </section>

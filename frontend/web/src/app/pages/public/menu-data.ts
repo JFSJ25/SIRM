@@ -6,6 +6,8 @@ export interface MenuDish {
   name: string;
   description?: string;
   price: string;
+  // Clave de la foto en menu-photos.ts; solo la llevan los platos que se muestran con foto
+  photo?: string;
 }
 
 export interface MenuGroup {
@@ -33,6 +35,7 @@ export const menuSections: MenuSection[] = [
         dishes: [
           {
             name: 'Súper Hermos',
+            photo: 'super-hermos',
             description:
               'Matambre, res y pollo con lechuga, tomate, triple tocino y cheddar. Con papas.',
             price: '$13',
@@ -51,6 +54,7 @@ export const menuSections: MenuSection[] = [
         dishes: [
           {
             name: 'Seis unidades',
+            photo: 'alitas',
             description:
               'Salsa a elegir: BBQ, honey mustard, hawaiana, maracuyá, búfalo, queso, fresa o mango.',
             price: '$5.75 a $6.75',
@@ -69,6 +73,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             name: 'Tacos Hermos',
+            photo: 'tacos-hermos',
             description: 'Dos porciones de pollo, res o mixto, con guacamole y salsa de queso.',
             price: '$5',
           },
@@ -79,6 +84,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             name: 'Ensalada César',
+            photo: 'ensalada-cesar',
             description: 'Pollo, croutones, parmesano, vegetales y aderezo.',
             price: '$5',
           },
@@ -117,6 +123,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             name: 'Mix picada Hermos',
+            photo: 'mix-picada',
             description:
               'Costilla, choricillo, morcilla, chorizo ahumado y choripán, con guacamole y pan de ajo.',
             price: '$20',
@@ -130,13 +137,13 @@ export const menuSections: MenuSection[] = [
           { name: 'Milanesa de pollo napolitana', price: '$9.50' },
           { name: 'Choclo o moro chicloso mixto', price: '$9 a $9.50' },
           { name: 'Chicharrón de camarón', price: '$9' },
-          { name: 'Brocheta asada de camarón', price: '$8' },
+          { name: 'Brocheta asada de camarón', photo: 'brocheta-camaron', price: '$8' },
           { name: 'Brocheta mar y tierra', price: '$8' },
           { name: 'Picada parrillera', price: '$7' },
           { name: 'Papas mega cheddar', price: '$15' },
-          { name: 'Papas cheddar', price: '$6' },
+          { name: 'Papas cheddar', photo: 'papas-cheddar', price: '$6' },
           { name: 'Papas a la diabla', price: '$6' },
-          { name: 'Empanaditas de carne', price: '$5' },
+          { name: 'Empanaditas de carne', photo: 'empanaditas', price: '$5' },
           { name: 'Empanaditas de queso', price: '$4' },
           { name: 'Nuggets de pollo', price: '$5' },
           { name: 'Choripán', price: '$4.50' },
@@ -154,6 +161,7 @@ export const menuSections: MenuSection[] = [
         dishes: [
           {
             name: 'Costilla Hermos',
+            photo: 'costilla-hermos',
             description: 'Media costilla babyback con salsa Hermos y parmesano.',
             price: '$13.50',
           },
@@ -165,7 +173,7 @@ export const menuSections: MenuSection[] = [
           { name: 'Búfalo', description: 'Salsa picante.', price: '$9' },
           { name: 'Fresa', price: '$9' },
           { name: 'Hawaiana tropical', description: 'Salsa de piña.', price: '$9' },
-          { name: 'BBQ', price: '$8.50' },
+          { name: 'BBQ', photo: 'costilla-bbq', price: '$8.50' },
           { name: 'Teriyaki', description: 'Salsa de soya y vegetales.', price: '$8.50' },
           { name: 'Honey mustard', price: '$8.50' },
           { name: 'Maracuyá', price: '$8.50' },
@@ -184,7 +192,7 @@ export const menuSections: MenuSection[] = [
         title: 'Una carne',
         dishes: [
           { name: 'Costilla de cerdo', price: '$7.25' },
-          { name: 'Chuleta', price: '$5.75' },
+          { name: 'Chuleta', photo: 'chuleta', price: '$5.75' },
           { name: 'Filete de res', price: '$5.50' },
           { name: 'Pollo', price: '$5' },
           { name: 'Ubre', price: '$5' },
@@ -201,6 +209,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             name: 'Asado familiar',
+            photo: 'asado-familiar',
             description:
               'Costilla, pollo, res, ternera, ubre y choricillo, con dos porciones de arroz y menestra y ensalada fría.',
             price: '$25',
@@ -223,12 +232,12 @@ export const menuSections: MenuSection[] = [
       {
         title: 'Res',
         dishes: [
-          { name: 'Picaña, 500 g', price: '$24' },
+          { name: 'Picaña, 500 g', photo: 'picana', price: '$24' },
           { name: 'Lomo bife, 500 g', price: '$23' },
           { name: 'Lomo, 500 g', price: '$22' },
-          { name: 'Tomahawk, 650 g', price: '$19.75' },
-          { name: 'Rib eye, 500 g', price: '$16' },
-          { name: 'T-bone, 500 g', price: '$15' },
+          { name: 'Tomahawk, 650 g', photo: 'tomahawk', price: '$19.75' },
+          { name: 'Rib eye, 500 g', photo: 'rib-eye', price: '$16' },
+          { name: 'T-bone, 500 g', photo: 't-bone', price: '$15' },
         ],
       },
       {
@@ -262,14 +271,15 @@ export const menuSections: MenuSection[] = [
         dishes: [
           {
             name: 'Fetuccini Hermos',
+            photo: 'fetuccini-hermos',
             description: 'Pollo, camarón, espinaca, parmesano y mozzarella.',
             price: '$9.25',
           },
           { name: 'Fetuccini con camarones', price: '$9' },
-          { name: 'Lasaña de carne', price: '$8.50' },
+          { name: 'Lasaña de carne', photo: 'lasana', price: '$8.50' },
           { name: 'Macarrones con carne', price: '$8' },
           { name: 'Spaghetti con pollo al pesto', price: '$8' },
-          { name: 'Spaghetti a la boloñesa', price: '$8' },
+          { name: 'Spaghetti a la boloñesa', photo: 'spaghetti', price: '$8' },
           { name: 'Fetuccini a la carbonara', price: '$8' },
         ],
       },
@@ -284,7 +294,7 @@ export const menuSections: MenuSection[] = [
         title: 'Calientes',
         dishes: [
           { name: 'Latte', price: '$3' },
-          { name: 'Cappuccino', price: '$3' },
+          { name: 'Cappuccino', photo: 'cappuccino', price: '$3' },
           { name: 'Bombón', price: '$3' },
           { name: 'Moccaccino', price: '$3.25' },
           { name: 'Americano', price: '$2' },
@@ -294,10 +304,10 @@ export const menuSections: MenuSection[] = [
       {
         title: 'Fríos',
         dishes: [
-          { name: 'Affogato', price: '$3.50' },
+          { name: 'Affogato', photo: 'affogato', price: '$3.50' },
           { name: 'Frappuccino', price: '$3.50' },
           { name: 'Frappemocca', price: '$3.50' },
-          { name: 'Latte frío', price: '$2.50' },
+          { name: 'Latte frío', photo: 'latte-frio', price: '$2.50' },
           { name: 'Café frío', price: '$2' },
         ],
       },
@@ -311,17 +321,17 @@ export const menuSections: MenuSection[] = [
       {
         title: 'Jugos naturales',
         dishes: [
-          { name: 'Jarra de jugo natural', price: '$3.50' },
+          { name: 'Jarra de jugo natural', photo: 'jugo-natural', price: '$3.50' },
           { name: 'Media jarra', price: '$2' },
           { name: 'Maracuyá con coco', price: '$2 clásica · $2.50 frozen' },
           { name: 'Limonada de coco', price: '$2 clásica · $2.50 frozen' },
-          { name: 'Limonada', price: '$1.75 clásica · $2.25 frozen' },
+          { name: 'Limonada', photo: 'limonada', price: '$1.75 clásica · $2.25 frozen' },
           { name: 'Limonada imperial', price: '$1.75 clásica · $2.25 frozen' },
         ],
       },
       {
         title: 'Milkshakes',
-        dishes: [{ name: 'Oreo, fresa, chocolate o menta', price: '$3.50' }],
+        dishes: [{ name: 'Oreo, fresa, chocolate o menta', photo: 'milkshake', price: '$3.50' }],
       },
       {
         title: 'Gaseosas, té y agua',
@@ -349,7 +359,7 @@ export const menuSections: MenuSection[] = [
           { name: 'Arroz moro chicloso', price: '$3.50' },
           { name: 'Arroz moro cremoso', price: '$3' },
           { name: 'Papas', price: '$2.25' },
-          { name: 'Patacones', price: '$2.25' },
+          { name: 'Patacones', photo: 'patacones', price: '$2.25' },
           { name: 'Ensalada de fideo', price: '$2.20' },
           { name: 'Arroz y menestra', price: '$1.75' },
           { name: 'Ensalada fría', price: '$1.50' },

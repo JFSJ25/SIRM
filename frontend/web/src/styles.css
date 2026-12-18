@@ -353,6 +353,40 @@ main:focus-visible {
   line-height: 1.1;
 }
 
+/* ---------- Fotos de platos ---------- */
+/* Como en la carta impresa del local: el precio va en una etiqueta sobre la foto y el
+   nombre debajo. <figure class="dish-photo"><img><figcaption><span class="tag"> */
+.dish-photo {
+  position: relative;
+  margin: 0;
+}
+.dish-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--color-mist);
+}
+.dish-photo figcaption {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.dish-photo .tag {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  max-width: calc(100% - 1.25rem);
+  padding: 0.125rem 0.5rem;
+  border-radius: 8px;
+  background: var(--color-gold);
+  color: var(--color-mangrove);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
 /* ---------- Tablas ---------- */
 
 .table {
