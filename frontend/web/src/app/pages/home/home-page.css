@@ -7,7 +7,7 @@
   padding-inline: max(clamp(1.125rem, 4vw, 2.5rem), calc((100% - 1200px) / 2));
 }
 .hero {
-  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2rem) clamp(2.5rem, 5vw, 4rem);
   display: grid;
   grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
   align-items: center;
@@ -18,7 +18,15 @@
 .hero-form {
   display: grid;
   justify-items: start;
-  gap: 1.5rem;
+  gap: 1.125rem;
+}
+/* Dice para qué es la página; el título de abajo es el chiste */
+.kicker {
+  margin: 0 0 -0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 /* El título cambia de largo con las personas ("Mesa para ti" hasta "…tu amigo y tu ex"):
    reserva el alto de tres líneas y el texto se apoya abajo, junto a los botones, para
@@ -30,13 +38,10 @@ h1 {
   display: flex;
   align-items: flex-end;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 1.25rem + 4vw, 4.5rem);
+  font-size: clamp(2.5rem, 1.25rem + 3vw, 3.25rem);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.02em;
-}
-app-search-fields {
-  width: 100%;
 }
 .hero-table {
   width: min(100%, 560px);
@@ -53,15 +58,20 @@ app-search-fields {
   }
 }
 
+.people,
+app-search-fields {
+  width: 100%;
+}
+/* − número + : el mismo orden que en Reservar, con el número grande al centro */
 .stepper {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 500;
+  gap: 1rem;
 }
 .stepper button {
   width: 56px;
   height: 56px;
+  flex: none;
   display: grid;
   place-items: center;
   border: 0;
@@ -69,8 +79,8 @@ app-search-fields {
   background: var(--color-mangrove);
   color: #fff;
 }
-.stepper button:hover {
-  background: #155552;
+.stepper button:hover:not(:disabled) {
+  background: var(--color-mangrove-deep);
 }
 .stepper button:disabled {
   opacity: 0.3;
@@ -78,8 +88,35 @@ app-search-fields {
 .stepper .material-symbol {
   font-size: 30px;
 }
-.stepper > span {
-  margin-left: 0.5rem;
+.count {
+  min-width: 5.5rem;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+.count strong {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.count small {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+/* Verde oscuro y no --color-muted: el gris sobre el amarillo no llega a 4,5:1 */
+.next p {
+  max-width: 42ch;
+  margin: 0;
+  font-size: 0.9375rem;
 }
 
 .zones {
@@ -105,6 +142,32 @@ app-search-fields {
   max-width: 30ch;
   margin: 0;
   font-size: 1.125rem;
+}
+.pick {
+  margin-top: 1rem;
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-border-width: 2px;
+  --bs-btn-color: currentColor;
+  --bs-btn-border-color: currentColor;
+  min-height: 44px;
+}
+.pick[aria-pressed='true']::before {
+  content: 'check';
+  margin-right: 0.375rem;
+  font-family: 'Material Symbols Rounded';
+  vertical-align: -0.2em;
+}
+.interior .pick:hover,
+.interior .pick[aria-pressed='true'] {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-mangrove);
+}
+.terrace .pick:hover,
+.terrace .pick[aria-pressed='true'] {
+  background: var(--color-mangrove);
+  border-color: var(--color-mangrove);
+  color: #fff;
 }
 .interior {
   --table-color: var(--color-gold);
@@ -145,8 +208,8 @@ app-search-fields {
     grid-template-columns: minmax(0, 1fr);
   }
   .hero-table {
-    width: min(64vw, 320px);
-    margin-block: -1.25rem -2rem;
+    width: min(48vw, 240px);
+    margin-block: -1.5rem -2.25rem;
     grid-row: 1;
   }
   .zones,
@@ -155,7 +218,8 @@ app-search-fields {
   }
 }
 @media (max-width: 575px) {
-  .hero-form > .btn {
+  .hero-form > .btn,
+  .next .btn {
     width: 100%;
   }
 }

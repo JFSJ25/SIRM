@@ -50,6 +50,30 @@ describe('HomePage', () => {
     expect(navigate).toHaveBeenCalledWith(['/reservar']);
   });
 
+  it('puts the search first and lets the zone cards choose the zone', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    // El buscador va antes que el carrusel de platos
+    expect(page.firstElementChild?.classList).toContain('hero');
+    expect(page.querySelector('.kicker')?.textContent).toBe('Reserva tu mesa');
+    expect(page.querySelector('#personas-titulo')?.textContent).toBe('¿Cuántos son?');
+    // Sin sesión se avisa que habrá que ingresar
+    expect(page.querySelector('.next')?.textContent).toContain('Paso 1 de 3');
+    expect(page.querySelector('.next')?.textContent).toContain('Te pediremos ingresar');
+
+    const terrace = [...page.querySelectorAll<HTMLButtonElement>('.pick')].find((button) =>
+      button.textContent?.includes('Terraza'),
+    )!;
+    terrace.click();
+    fixture.detectChanges();
+    expect((page.querySelector('#zona-terraza') as HTMLInputElement).checked).toBe(true);
+    expect(terrace.getAttribute('aria-pressed')).toBe('true');
+    expect(TestBed.inject(ReservationSearchService).criteria()?.zone).toBe('Terraza');
+  });
+
   it('starts with the last search, even after reloading the page', () => {
     sessionStorage.setItem(
       'sirm.reservation-search',

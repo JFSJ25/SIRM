@@ -1,33 +1,40 @@
-<app-dish-carousel />
-
 <section class="hero">
   <form class="hero-form" (submit)="showTimes($event)">
+    <p class="kicker">Reserva tu mesa</p>
     <h1>
       @for (text of [title()]; track text) {
         <span class="title-text" [class.swap]="animated()">{{ text }}</span>
       }
     </h1>
     @if (!user() || user()?.rol === 'cliente') {
-      <div class="stepper" role="group" aria-label="Número de personas">
-        <button
-          type="button"
-          aria-label="Una persona menos"
-          [disabled]="people() === 1"
-          (click)="changePeople(-1)"
-        >
-          <span class="material-symbol" aria-hidden="true">remove</span>
-        </button>
-        <button
-          type="button"
-          aria-label="Una persona más"
-          [disabled]="people() === maxPeople"
-          (click)="changePeople(1)"
-        >
-          <span class="material-symbol" aria-hidden="true">add</span>
-        </button>
-        <span aria-live="polite">
-          {{ formatPeople(people()) }}{{ people() === maxPeople ? ', el máximo por mesa' : '' }}
-        </span>
+      <div class="people" role="group" aria-labelledby="personas-titulo">
+        <span class="form-label d-block" id="personas-titulo">¿Cuántos son?</span>
+        <div class="stepper">
+          <button
+            type="button"
+            aria-label="Una persona menos"
+            [disabled]="people() === 1"
+            (click)="changePeople(-1)"
+          >
+            <span class="material-symbol" aria-hidden="true">remove</span>
+          </button>
+          <p class="count" aria-live="polite">
+            <strong aria-hidden="true">{{ people() }}</strong>
+            <span aria-hidden="true">{{ people() === 1 ? 'persona' : 'personas' }}</span>
+            <span class="visually-hidden">{{ formatPeople(people()) }}</span>
+            @if (people() === maxPeople) {
+              <small>Máximo por mesa</small>
+            }
+          </p>
+          <button
+            type="button"
+            aria-label="Una persona más"
+            [disabled]="people() === maxPeople"
+            (click)="changePeople(1)"
+          >
+            <span class="material-symbol" aria-hidden="true">add</span>
+          </button>
+        </div>
       </div>
       <app-search-fields
         [showPeople]="false"
@@ -37,7 +44,15 @@
         (dateChange)="date.set($event); remember()"
         (zoneChange)="zone.set($event); remember()"
       />
-      <button class="btn btn-primary btn-lg" type="submit">Ver horarios</button>
+      <div class="next">
+        <button class="btn btn-primary btn-lg" type="submit" #submit>Ver horarios</button>
+        <p>
+          Paso 1 de 3: luego eliges la hora y confirmas.
+          @if (!user()) {
+            <br />Te pediremos ingresar; lo que elegiste se guarda.
+          }
+        </p>
+      </div>
     } @else {
       <a class="btn btn-primary btn-lg" routerLink="/personal">Ir a las reservas</a>
     }
@@ -45,12 +60,24 @@
   <app-table-mark class="hero-table lively" [people]="people()" [round]="zone() !== 'Interior'" />
 </section>
 
+<app-dish-carousel />
+
 <section class="zones" aria-label="Ambientes del restaurante">
   <article class="zone interior">
     <app-table-mark [people]="6" />
     <div>
       <h2>Interior</h2>
       <p>Bajo techo, para una comida tranquila o una sobremesa larga.</p>
+      @if (!user() || user()?.rol === 'cliente') {
+        <button
+          type="button"
+          class="btn pick"
+          [attr.aria-pressed]="zone() === 'Interior'"
+          (click)="pickZone('Interior')"
+        >
+          Elegir Interior
+        </button>
+      }
     </div>
   </article>
   <article class="zone terrace">
@@ -58,6 +85,16 @@
     <div>
       <h2>Terraza</h2>
       <p>Al aire libre, para almorzar con brisa o pasar la noche con amigos.</p>
+      @if (!user() || user()?.rol === 'cliente') {
+        <button
+          type="button"
+          class="btn pick"
+          [attr.aria-pressed]="zone() === 'Terraza'"
+          (click)="pickZone('Terraza')"
+        >
+          Elegir Terraza
+        </button>
+      }
     </div>
   </article>
 </section>

@@ -1,4 +1,12 @@
-import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { formatPeople, partyTitle, todayInputValue } from '../../shared/format';
@@ -32,6 +40,7 @@ export class HomePage {
   // Al cambiar el título, el texto nuevo entra con un fundido corto. No al abrir la
   // página: "animated" se enciende después del primer dibujo
   protected readonly animated = signal(false);
+  private readonly submit = viewChild<ElementRef<HTMLButtonElement>>('submit');
 
   constructor() {
     afterNextRender(() => this.animated.set(true));
@@ -46,6 +55,16 @@ export class HomePage {
   // Cada cambio se guarda: si el cliente va a "Ingresar" o a "Reservar mesa", no se pierde
   protected remember(): void {
     this.search.save({ date: this.date(), partySize: this.people(), zone: this.zone() });
+  }
+
+  // Las tarjetas de ambiente eligen la zona en el buscador y llevan al botón "Ver horarios",
+  // para que se vea el cambio en "Elige tu ambiente"
+  protected pickZone(zone: string): void {
+    this.zone.set(zone);
+    this.remember();
+    const button = this.submit()?.nativeElement;
+    button?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    button?.focus({ preventScroll: true });
   }
 
   protected showTimes(event: Event): void {
