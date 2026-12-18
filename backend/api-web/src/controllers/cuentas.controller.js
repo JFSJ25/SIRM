@@ -1,5 +1,6 @@
 import {
-  cambiarEstadoCuentaService, crearPersonalService, editarPersonalService, obtenerPersonalService
+  cambiarEstadoCuentaService, crearPersonalService, editarPersonalService, obtenerPersonalService,
+  restablecerContrasenaService
 } from '../services/cuentas.service.js'
 import { responderError } from '../utils/errores.js'
 import { MENSAJE_CONTRASENA, esContrasena, esCorreo, esTexto } from '../utils/validaciones.js'
@@ -60,5 +61,16 @@ export const cambiarEstadoCuenta = async (req, res) => {
     res.json({ mensaje, usuario })
   } catch (error) {
     responderError(res, error, 'Error al cambiar el estado de la cuenta')
+  }
+}
+
+// RF-59: sirve para el personal y para los clientes, nunca para un administrador
+export const restablecerContrasena = async (req, res) => {
+  try {
+    const resultado = await restablecerContrasenaService(req.params.id)
+    if (!resultado) return res.status(404).json({ mensaje: 'Cuenta no encontrada' })
+    res.json({ mensaje: 'Contraseña restablecida correctamente', ...resultado })
+  } catch (error) {
+    responderError(res, error, 'Error al restablecer la contraseña')
   }
 }

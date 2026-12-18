@@ -298,6 +298,10 @@ Content-Type: application/json
 
 { "estado": "inactivo" }
 
+### Restablecer su contraseña a la de configuracion (también sirve para clientes)
+PATCH {{api}}/admin/usuarios/{{cuenta.response.body.usuario.id}}/contrasena
+Authorization: Bearer {{admin.response.body.token}}
+
 ### Reporte de reservas. Los otros: ocupacion y cancelaciones
 GET {{api}}/admin/reportes/reservas?desde=2026-12-01&hasta=2026-12-31&agrupar=semana
 Authorization: Bearer {{admin.response.body.token}}

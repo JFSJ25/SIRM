@@ -3,7 +3,9 @@ import {
   eliminarBloqueo, eliminarFechaCerrada, listarBloqueos, listarFechasCerradas, registrarBloqueo, registrarFechaCerrada
 } from '../controllers/bloqueos.controller.js'
 import { editarConfiguracion, verConfiguracion } from '../controllers/configuracion.controller.js'
-import { cambiarEstadoCuenta, editarPersonal, listarPersonal, registrarPersonal } from '../controllers/cuentas.controller.js'
+import {
+  cambiarEstadoCuenta, editarPersonal, listarPersonal, registrarPersonal, restablecerContrasena
+} from '../controllers/cuentas.controller.js'
 import {
   editarHorarios, editarTurno, eliminarTurno, listarHorarios, listarTurnos, registrarTurno
 } from '../controllers/horarios.controller.js'
@@ -51,6 +53,7 @@ router.get('/personal', listarPersonal)
 router.post('/personal', registrarPersonal)
 router.put('/personal/:id', editarPersonal)
 router.patch('/usuarios/:id/estado', cambiarEstadoCuenta)
+router.patch('/usuarios/:id/contrasena', restablecerContrasena)
 
 router.get('/reportes/:tipo', verReporte)
 router.get('/reportes/:tipo/csv', descargarReporte)

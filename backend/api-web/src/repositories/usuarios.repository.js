@@ -79,3 +79,20 @@ export const cambiarEstadoUsuarioRepository = async (id, estado) => {
   )
   return resultado.rows[0]
 }
+
+// RF-59: la contraseña que se asigna al restablecer está en configuracion
+export const obtenerContrasenaRestablecidaRepository = async () => {
+  const resultado = await pool.query("SELECT fn_config('contrasena_restablecida') #>> '{}' AS contrasena")
+  return resultado.rows[0].contrasena
+}
+
+// Las mismas cuentas que cambiarEstadoUsuarioRepository: clientes y personal que no se eliminaron
+export const restablecerContrasenaRepository = async (id, contrasenaHash) => {
+  const resultado = await pool.query(
+    `UPDATE usuarios SET contrasena_hash = $2
+     WHERE id = $1 AND rol <> 'administrador' AND contrasena_hash <> 'eliminada'
+     RETURNING id, nombre, rol`,
+    [id, contrasenaHash]
+  )
+  return resultado.rows[0]
+}

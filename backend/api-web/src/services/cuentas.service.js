@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt'
 import {
-  cambiarEstadoUsuarioRepository, crearUsuarioRepository, editarPersonalRepository, obtenerPersonalRepository
+  cambiarEstadoUsuarioRepository, crearUsuarioRepository, editarPersonalRepository, obtenerContrasenaRestablecidaRepository,
+  obtenerPersonalRepository, restablecerContrasenaRepository
 } from '../repositories/usuarios.repository.js'
 
 export const obtenerPersonalService = () => obtenerPersonalRepository()
@@ -23,3 +24,10 @@ export const editarPersonalService = async (id, { nombre, correo, contrasena }) 
   })
 
 export const cambiarEstadoCuentaService = (id, estado) => cambiarEstadoUsuarioRepository(id, estado)
+
+// RF-59: devuelve la contraseña asignada para que el administrador se la comunique a la persona
+export const restablecerContrasenaService = async (id) => {
+  const contrasena = await obtenerContrasenaRestablecidaRepository()
+  const usuario = await restablecerContrasenaRepository(id, await bcrypt.hash(contrasena, 10))
+  return usuario && { usuario, contrasena }
+}

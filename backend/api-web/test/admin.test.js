@@ -258,3 +258,36 @@ test('RF-52: desactivar y reactivar a un cliente, nunca a un administrador', asy
   await pedir('DELETE', '/api/perfil', { token: cliente.token })
   assert.equal(await cambiar(cliente.usuario.id, 'activo'), 404)
 })
+
+test('RF-59: restablecer la contraseña de un cliente o del personal, nunca la de un administrador', async () => {
+  const ingresar = (correo, contrasena) => pedir('POST', '/api/auth/ingresar', { cuerpo: { correo, contrasena } })
+  const restablecer = (id, sesion = token) => pedir('PATCH', `/api/admin/usuarios/${id}/contrasena`, { token: sesion })
+  const cliente = await registrar()
+  const personal = await registrarConRol('personal')
+
+  // Solo el administrador
+  assert.equal((await restablecer(cliente.usuario.id, cliente.token)).estado, 403)
+  assert.equal((await restablecer(cliente.usuario.id, personal.token)).estado, 403)
+
+  for (const cuenta of [cliente, personal]) {
+    const { estado, contrasena, usuario } = await restablecer(cuenta.usuario.id)
+    assert.equal(estado, 200)
+    assert.equal(contrasena, 'Hermos#123')
+    assert.equal(usuario.id, cuenta.usuario.id)
+    assert.equal((await ingresar(cuenta.usuario.correo, CONTRASENA)).estado, 401)
+    assert.equal((await ingresar(cuenta.usuario.correo, 'Hermos#123')).estado, 200)
+  }
+  // Se guarda con hash, no en texto
+  const { rows } = await base.query('SELECT contrasena_hash FROM usuarios WHERE id = $1', [cliente.usuario.id])
+  assert.match(rows[0].contrasena_hash, /^\$2[aby]\$/)
+
+  const otro = await registrarConRol('administrador')
+  assert.equal((await restablecer(otro.usuario.id)).estado, 404)
+  assert.equal((await restablecer(999999)).estado, 404)
+  assert.equal((await restablecer('abc')).estado, 400)
+
+  // Una cuenta eliminada no vuelve a tener contraseña
+  const eliminado = await registrar()
+  await pedir('DELETE', '/api/perfil', { token: eliminado.token })
+  assert.equal((await restablecer(eliminado.usuario.id)).estado, 404)
+})
