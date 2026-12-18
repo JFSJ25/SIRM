@@ -120,5 +120,13 @@ Fueron 21 pasos, todos bien y sin errores en la consola. Además se abrieron 18 
 
 **Observación:** con `npm start`, Firefox mostró en la consola `error loading dynamically imported module: /@ng/component?...` al entrar a algunas páginas, aunque las páginas funcionaron. Esa ruta es el reemplazo en caliente de componentes (HMR) del servidor de desarrollo de Angular. Con `ng serve --no-hmr` el mismo recorrido terminó sin ningún error, y la web compilada (`npm run build`) no incluye HMR. No afecta la demo.
 
+## Fotos de los platos (17 de diciembre de 2026)
+El menú y el inicio llevan fotos de los platos para llamar la atención del cliente, sin cambiar rutas, APIs ni base.
+- **Origen:** 26 fotos de bancos libres (Wikimedia Commons y Flickr) con licencia CC BY, CC BY-SA, CC0 o de dominio público, escogidas para que se parezcan a los platos de la carta real (hamburguesa con tocino, costilla babyback con papas y ensalada, picaña, tomahawk, T-bone, fetuccini con camarón, cappuccino, etc.). Están en `public/fotos/` en WebP de 800 × 600 (1,3 MB en total); solo las dos del inicio van a 1200 × 900. Autor, licencia y enlace de cada una, en `pages/public/menu-photos.ts`.
+- **Menú:** cada sección abre con sus platos en foto, con el precio en una etiqueta amarilla como en la carta impresa del local (`.dish-photo`, en `styles.css`), y debajo sigue la lista completa. En el teléfono, dos fotos por fila. Al final, "Sobre las fotos" aclara que son de referencia y cita autor y licencia de cada una, como piden CC BY y CC BY-SA.
+- **Inicio:** entre la búsqueda y las zonas, la costilla Hermos y el T-bone con el nombre y el precio que tienen en `menu-data.ts`, y un enlace al menú.
+
+**Cómo se comprobó:** 54 pruebas de la web (`menu-page.spec.ts › opens each section with its dishes in photos…` y `home-page.spec.ts › shows two dishes in photos…`); un script comparó los platos con foto de `menu-data.ts` con los archivos de `public/fotos/` (26 y 26, sin faltantes ni sobrantes); capturas del inicio y del menú a 390 y 1366 px, sin desbordes.
+
 ## Observaciones
 1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.

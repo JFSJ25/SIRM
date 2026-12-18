@@ -71,6 +71,14 @@ Corregido después, con un APK nuevo probado en el mismo emulador:
 - **"Elegir otra hora" perdía la búsqueda:** el formulario volvía al día de hoy, a 2 personas y sin zona, y desaparecían la mesa y los horarios. Ahora empieza con lo elegido y vuelve a consultar (`reservation-page.spec.ts › keeps the search and the times when going back…`). En el emulador se conservaron 4 personas, el jueves 17, Terraza, la mesa y los horarios.
 - **Mayúsculas del diálogo de Ionic:** "Volver" y "Cancelar reserva" ahora van sin mayúsculas, como el resto de la app. El diálogo se abrió y se cerró con "Volver", sin cancelar nada.
 
+## Fotos de los platos (17 de diciembre de 2026)
+
+Las mismas 26 fotos de la web (ver `revision_web.md`), copiadas en `public/fotos/` con sus créditos en `pages/menu/menu-photos.ts`, porque la app no importa código de la web:
+- **La carta:** cada sección, aun plegada, muestra la foto de su primer plato. Al abrirla, sus platos con foto van en una tira que se desliza de lado (la siguiente asoma por el borde), con el precio en una etiqueta amarilla, y debajo la lista completa. Al final, "Sobre las fotos" con autor y licencia de cada una.
+- **Reservar:** bajo la búsqueda, una tarjeta con la foto de la costilla y "Mira la carta" lleva a la carta. No agrega pasos a la reserva.
+
+**Cómo se comprobó:** 36 pruebas de la app (`menu-page.spec.ts`, nueva, y `reservation-page.spec.ts › invites to see the menu…`) y capturas a 390 px contra `api-mobile` sobre `sirm_pruebas` (capturas 13 y 14 en [capturas_app](capturas_app)).
+
 ## Prueba en Android (CA-01, CA-12, RNF-21, RNF-23, RNF-35)
 
 APK de depuración (`frontend/mobile/android/app/build/outputs/apk/debug/app-debug.apk`, 5 MB) instalado con `adb install -r` en el emulador. Las dos APIs y la web corrían a la vez en el PC: `api-web` en el 3000, `api-mobile` en el 3001 y la web en el 4200, todas sobre la base `sirm`. Capturas en [capturas_app](capturas_app).
