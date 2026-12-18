@@ -24,7 +24,7 @@ Dirección en la demo: `http://localhost:4200`.
 
 ### Crear una cuenta e ingresar
 1. Pulsa **Ingresar** en la barra superior y luego **Crear cuenta**.
-2. Escribe tu nombre completo, correo, teléfono y contraseña. La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo; debajo del campo verás qué requisitos ya cumple. El ojo del campo muestra u oculta lo que escribiste.
+2. Escribe tu nombre completo, correo, teléfono y contraseña. La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo; debajo del campo verás qué requisitos ya cumple. No se aceptan contraseñas muy comunes ni las que usan el nombre del restaurante o del sistema, como `Hermos2026*`. El ojo del campo muestra u oculta lo que escribiste.
 3. Pulsa **Crear cuenta**. Quedas dentro del sistema.
 
 Para volver a entrar: **Ingresar**, con tu correo y contraseña. Para salir: **Salir**.
@@ -152,12 +152,12 @@ Cualquier cambio vale de inmediato para las reservas nuevas, en la web y en la a
 Igual que al desactivar una mesa, si hay reservas afectadas el sistema las lista y pide confirmar.
 
 ### Personal
-**Nueva cuenta** crea una cuenta de personal con contraseña fuerte. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; el sistema no recupera contraseñas por correo. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, su contraseña pasa a ser `Hermos#123` y el aviso verde la muestra para que se la digas. Si prefiere otra, asígnasela con **Editar cuenta**.
+**Nueva cuenta** crea una cuenta de personal con contraseña fuerte. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; el sistema no recupera contraseñas por correo. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, el sistema le asigna una contraseña temporal al azar y el aviso verde la muestra para que se la digas. Cópiala en ese momento: no se puede volver a ver, aunque sí restablecer otra vez. Si prefiere otra, asígnasela con **Editar cuenta**.
 
 ### Clientes
 Buscar por nombre, teléfono o correo y **Desactivar** o **Reactivar** la cuenta de un cliente. La tabla muestra el correo, que es el dato que distingue a dos clientes con el mismo nombre. Una cuenta desactivada no puede ingresar.
 
-Si un cliente olvidó su contraseña, **Restablecer contraseña** la cambia a `Hermos#123` después de confirmar. Comunícasela por teléfono o en persona y pídele que la cambie en **Mi perfil**. La contraseña que se asigna está en la configuración de la base (`contrasena_restablecida`) y no se edita desde la web.
+Si un cliente olvidó su contraseña, **Restablecer contraseña** le asigna una temporal al azar después de confirmar y la muestra una sola vez en el aviso verde. Comunícasela por teléfono o en persona y pídele que la cambie en **Mi perfil**.
 
 ### Reportes
 Se elige un periodo (**Desde**, **Hasta**):

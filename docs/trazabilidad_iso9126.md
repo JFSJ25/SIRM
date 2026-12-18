@@ -1,6 +1,6 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.10, sección 9. Última actualización: 14 de diciembre de 2026, al cerrar F8 (cierre del proyecto). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
+Alcance 4.14, sección 9. Última actualización: 18 de diciembre de 2026, con la revisión de las contraseñas (F8 se cerró el 14 de diciembre). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
@@ -23,10 +23,10 @@ Las filas que en el bloque anterior estaban marcadas con *(app)* ya se comprobar
 | Característica | Subcaracterística | RNF | Dónde se implementa | Evidencia | Estado |
 |---|---|---|---|---|---|
 | Funcionalidad | Idoneidad | RNF-25 | Todo el sistema | Matriz RF → prueba (abajo): todos los RF de prioridad M tienen al menos una prueba, en las dos plataformas donde el alcance los pide | Cumple |
-| Funcionalidad | Exactitud | RNF-03 | Formularios de `frontend/web` (`required`, rangos; contraseña fuerte con `shared/password-rules.ts` y `shared/password-input`); controladores de `api-web` y de `api-mobile` (`esContrasena` en `utils/validaciones.js` de cada una); `CHECK` y rutinas de la base | `api.test.js › CP-26: correo repetido con otras mayúsculas, y datos con mal formato`; `api.test.js › RNF-03: la contraseña debe ser fuerte al registrarse y al cambiarla`; `password-input.spec.ts` (misma regla en la web y botón para ver u ocultar); `api.test.js › Errores al reservar: 400 por el dato pedido, 409 por el estado actual`; `personal.test.js › Al registrar: datos incompletos, 11 personas (CP-04) y menos de 2 horas`; `reportes.test.js › Reportes con datos que no valen`; `api.test.js › Un cuerpo que no es JSON responde 400`; en la API móvil, `api-mobile/api.test.js › RNF-03: datos con mal formato y contraseñas débiles responden 400` (mismas reglas y mismos mensajes); en la app, `mobile/password-input.spec.ts` y `mobile/profile-page.spec.ts › does not send a weak password` (`shared/password-rules.ts` repite la regla y el mensaje de la API) | Cumple |
+| Funcionalidad | Exactitud | RNF-03 | Formularios de `frontend/web` (`required`, rangos; contraseña fuerte con `shared/password-rules.ts` y `shared/password-input`); controladores de `api-web` y de `api-mobile` (`utils/validaciones.js` y `revisarContrasena` en `utils/contrasenas.js` de cada una); `CHECK` y rutinas de la base | `api.test.js › CP-26: correo repetido con otras mayúsculas, y datos con mal formato`; `api.test.js › RNF-03: la contraseña debe ser fuerte al registrarse y al cambiarla`; `password-input.spec.ts` (misma regla en la web y botón para ver u ocultar); `api.test.js › Errores al reservar: 400 por el dato pedido, 409 por el estado actual`; `personal.test.js › Al registrar: datos incompletos, 11 personas (CP-04) y menos de 2 horas`; `reportes.test.js › Reportes con datos que no valen`; `api.test.js › Un cuerpo que no es JSON responde 400`; en la API móvil, `api-mobile/api.test.js › RNF-03: datos con mal formato y contraseñas débiles responden 400` (mismas reglas y mismos mensajes); en la app, `mobile/password-input.spec.ts` y `mobile/profile-page.spec.ts › does not send a weak password` (`shared/password-rules.ts` repite la regla y el mensaje de la API) | Cumple |
 | Funcionalidad | Exactitud | RNF-07 | Restricción `reservas_mesa_sin_solapamiento`; `fn_crear_reserva_interna` | `crear_reserva.test.js › CP-03`; `concurrencia.test.js › CP-13` (2 y 10 conexiones simultáneas) y `› RN-01: aunque se inserte sin usar las rutinas, la tabla rechaza el solapamiento`; `api-mobile/coexistencia.test.js › CP-13 y CA-02: dos clientes piden la última mesa a la vez, uno por cada API` (las dos APIs corriendo a la vez: una reserva creada, la otra 409) | Cumple |
 | Funcionalidad | Interoperabilidad | RNF-26 | Rutas de la sección 11.1 en `api-web/src/routes` y de la 11.2 en `api-mobile/src/routes`; fechas `AAAA-MM-DD` y horas `HH:MM`; en la app, `core/api.ts` y los servicios de `core/` | `test/api-web.http` y `api-mobile/test/api-mobile.http`; todas las pruebas de las dos APIs usan HTTP/JSON y comparan fechas y horas en ese formato (`api.test.js › Ciclo de la reserva`, `api-mobile/api.test.js › Ciclo completo del cliente`); `mobile/reservations.service.spec.ts` compara cada ruta, método y parámetro de la app con esa misma lista, y el recorrido en el emulador la usó de verdad | Cumple |
-| Funcionalidad | Seguridad | RNF-01 | `auth.service.js` (bcrypt) de `api-web` y de `api-mobile`; `shared/password-input` en la web y en la app | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)` y `api-mobile/api.test.js › Ciclo completo del cliente`: el hash empieza con `$2b$10$` y la API nunca lo devuelve; `password-input.spec.ts` en la web y `mobile/password-input.spec.ts` en la app (contraseña fuerte y botón para ver u ocultar) | Cumple |
+| Funcionalidad | Seguridad | RNF-01 | `utils/contrasenas.js` (bcrypt, 72 bytes) y `utils/contrasenas-bloqueadas.js` de `api-web` y de `api-mobile`; `shared/password-input` en la web y en la app | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)` y `api-mobile/api.test.js › Ciclo completo del cliente`: el hash empieza con `$2b$10$` y la API nunca lo devuelve; `password-input.spec.ts` en la web y `mobile/password-input.spec.ts` en la app (contraseña fuerte y botón para ver u ocultar); `contrasenas.test.js` y `api.test.js › RNF-01` en las dos APIs (72 y 73 bytes, lista de bloqueo, ingreso sin truncar) | Cumple |
 | Funcionalidad | Seguridad | RNF-02 | `api-web/src/repositories/` y `api-mobile/src/repositories/` | Revisión de los 11 repositorios de `api-web` y los 3 de `api-mobile`: todo valor va como `$1, $2…`; lo único que se inserta en el texto es la lista fija de columnas `COLUMNAS_TURNO` de `horarios.repository.js`. La app no escribe SQL: solo llama a `api-mobile` | Cumple |
 | Funcionalidad | Seguridad | RNF-04 | `middlewares/autenticar.js` y `autorizar.js` de las dos APIs (en `api-mobile` todas las rutas autenticadas exigen el rol cliente); propiedad en las rutinas (`RN-16`) | `api.test.js › CP-15` (2 pruebas); `admin.test.js › CP-16: solo entra el administrador` y `› RF-59` (personal y cliente reciben 403 al restablecer); `reportes.test.js › CP-16`; `personal.test.js › Solo entran personal y administrador`; `correos.test.js › El token del recordatorio no inicia sesión…`; `api-mobile/api.test.js › CP-17: una cuenta de personal o de administrador no ingresa en la app (RF-04)` (el ingreso da 403 y su token no sirve en ninguna ruta) y `› CP-15: un cliente no ve ni cambia lo de otro, y /api/admin no existe`; en la app, `mobile/sign-in-page.spec.ts › shows the message of the API when the account is not a customer` y el guard `core/auth/customer.guard.ts` | Cumple |
 | Funcionalidad | Seguridad | RNF-05 | `auth.service.js`: `expiresIn: '8h'` en `api-web` y `'7d'` en `api-mobile`; en la app, el token vive en `localStorage` y el interceptor cierra la sesión ante un 401 | `api.test.js › RNF-05: un token de sesión vencido responde 401`; `api-mobile/api.test.js › RNF-05: el token dura 7 días y uno vencido responde 401`; `mobile/auth.service.spec.ts › creates an account and keeps the session in the device` y `› closes the session and goes to sign in when the API rejects the token`. En el emulador, la sesión siguió abierta después de que Android cerrara la app (`revision_app.md`, observación 2) | Cumple |
@@ -100,18 +100,34 @@ Una sola prueba con personas, con el guion de [guion_pruebas_usuarios.md](guion_
 - [x] La app solo llama a `api-mobile` (sección 11.2): no conoce el puerto 3000 ni ninguna ruta de personal o administración.
 - [x] La app no importa código de `frontend/web`: copió los modelos y la lógica del flujo de reserva y los adaptó a componentes Ionic.
 
+## Referencia a ISO/IEC 27001:2022 (contraseñas)
+
+Controles del Anexo A que se tomaron como referencia para las contraseñas. Es una referencia académica: no significa que el proyecto esté certificado ni que cubra el resto de la norma.
+
+| Control | Qué se aplica | Implementación | Evidencia |
+|---|---|---|---|
+| **5.17** Información de autenticación | Contraseñas fuertes; se rechazan las comunes y las que usan la organización (`hermos`, `restobar`), el sistema (`sirm`) o los dominios (`sirm.test`, `ec.sirm.app`) con cualquier año | `utils/contrasenas-bloqueadas.js` y `revisarContrasena`, en las dos APIs: registro, cambio y cuentas del personal | `contrasenas.test.js › Lista de bloqueo…` (3); `api.test.js › RNF-01`; `admin.test.js` (personal) |
+| **5.17** Información de autenticación | Al restablecer, una contraseña temporal al azar y distinta para cada persona | `generarContrasenaTemporal` (`crypto.randomInt`); migración 020 | `contrasenas.test.js › RF-59`; `admin.test.js › RF-59` |
+| **8.5** Autenticación segura | El ingreso compara la contraseña completa: más de 72 bytes se rechaza. El mismo mensaje si falla el correo o la contraseña | `compararContrasena`; `auth.controller.js` | `contrasenas.test.js › 72 bytes: al comparar no se trunca`; `api.test.js › RNF-01` y `› Registro, ingreso y sesión` |
+| **8.24** Uso de criptografía | Hash bcrypt con sal y costo 10; máximo de 72 bytes UTF-8 (72 pasa, 73 se rechaza). Sin pre-hash, porque no se admiten contraseñas más largas | `cifrarContrasena`, `revisarContrasena` | `contrasenas.test.js › 72 bytes…` (3); CA-11 |
+
+**Límites conocidos**
+- No se obliga a cambiar la contraseña temporal al ingresar (RF-59): el administrador pide a la persona que la cambie.
+- La lista de bloqueo es corta y propia; no se consulta un servicio de contraseñas filtradas.
+- Las cuentas de `datos_prueba.sql` usan `Sirm2026*`, que está bloqueada para cuentas nuevas. Son ficticias y solo existen en la base local.
+
 ## Matriz RF → prueba (RNF-25)
 
 Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se citan con el prefijo `api-mobile/` y las de la app, con `mobile/`. Donde dice "emulador", la comprobación está en [revision_app.md](revision_app.md).
 
 | RF | Prior. | Plat. | Prueba o paso que lo verifica | Estado |
 |---|---|---|---|---|
-| RF-01 | M | W+M | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)`; `auth.service.spec.ts › creates an account…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03` (contraseña fuerte); `mobile/password-input.spec.ts`; emulador: pantalla "Crear cuenta" | Cumple |
+| RF-01 | M | W+M | `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)`; `auth.service.spec.ts › creates an account…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03` (contraseña fuerte); `mobile/password-input.spec.ts`; emulador: pantalla "Crear cuenta"; `contrasenas.test.js` y `api.test.js › RNF-01` en las dos APIs (72 y 73 bytes, lista de bloqueo, ingreso sin truncar) | Cumple |
 | RF-02 | M | W+M | `api.test.js › CP-26: correo repetido con otras mayúsculas…`; `api-mobile/api.test.js › RNF-03` (CP-26 en la API móvil); `mobile/sign-in-page.spec.ts` (la app muestra el mensaje de la API) | Cumple |
 | RF-03 | M | W+M | `api.test.js › Registro, ingreso y sesión…`; `auth.service.spec.ts › adds the bearer token… and clears it on logout`; `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/auth.service.spec.ts` (3); `mobile/sign-in-page.spec.ts`; emulador | Cumple |
 | RF-04 | M | W+M | `api.test.js › CP-15` (2); `admin.test.js › CP-16`; `personal.test.js › Solo entran personal y administrador`; `sign-in-page.spec.ts › does not return a user to a page outside their role…`; `api-mobile/api.test.js › CP-17` y `› CP-15`; `mobile/sign-in-page.spec.ts › shows the message of the API when the account is not a customer`; `core/auth/customer.guard.ts` | Cumple |
 | RF-05 | S | W+M | `api.test.js › Perfil y contraseña (RF-05, RF-06)`; `api-mobile/api.test.js › Ciclo completo del cliente`; `mobile/profile-page.spec.ts › shows the account and saves the new name and phone` | Cumple |
-| RF-06 | C | W+M | `api.test.js › Perfil y contraseña (RF-05, RF-06)`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03`; `mobile/profile-page.spec.ts › does not send a weak password` | Cumple |
+| RF-06 | C | W+M | `api.test.js › Perfil y contraseña (RF-05, RF-06)`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/api.test.js › RNF-03`; `mobile/profile-page.spec.ts › does not send a weak password`; `contrasenas.test.js` y `api.test.js › RNF-01` en las dos APIs (72 y 73 bytes, lista de bloqueo, ingreso sin truncar) | Cumple |
 | RF-07 | C | W+M | `eliminar_cuenta.test.js` (3 casos); `api.test.js › Eliminar la cuenta (RF-07)`; `api-mobile/api.test.js › RF-07: con una reserva próxima la cuenta no se elimina`; `mobile/profile-page.spec.ts` (3: aceptado, rechazado y con reservas próximas) | Cumple |
 | RF-08 | M | W+M | `api.test.js › Disponibilidad (RF-08, RF-11 a RF-13)`; `reservation-page.spec.ts › starts with the search of the home page…`; `api-mobile/api.test.js › Ciclo completo del cliente`; `api-mobile/coexistencia.test.js › CA-12 y RNF-23` (misma disponibilidad en las dos APIs); `mobile/reservation-page.spec.ts`; `mobile/reservations.service.spec.ts`; emulador | Cumple |
 | RF-09 | M | W+M | `disponibilidad.test.js` (CP-02, CP-05 a CP-09, RN-04, RN-06, RN-17); `admin.test.js › RF-46/RF-47/RF-48 y CA-08`; `mobile/reservation-page.spec.ts` (la app solo muestra lo que devuelve la base); emulador: 12:00–15:30 y 18:00–20:30 | Cumple |
@@ -164,7 +180,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 | RF-56 | C | W | `reportes.test.js › RF-55 y RF-56` | Cumple |
 | RF-57 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `reportes.test.js › RF-57, RF-58 y CP-25`; `correos.test.js › CP-24`. Las dos APIs llaman a las mismas rutinas, que auditan; La app llama a las mismas rutinas, que auditan | Cumple |
 | RF-58 | S | W | `reportes.test.js › RF-57, RF-58 y CP-25`; `admin-audit-page.spec.ts › … (RF-58)` | Cumple |
-| RF-59 | S | W | `admin.test.js › RF-59` (cliente y personal entran con la contraseña restablecida, guardada con hash; el administrador, una cuenta eliminada o un rol que no es administrador no pueden); `admin-customers-page.spec.ts › … (RF-59)` (2) y `admin-staff-page.spec.ts › … (RF-59)`; `esquema.test.js` cuenta la clave nueva de `configuracion` | Cumple |
+| RF-59 | S | W | `admin.test.js › RF-59` (cliente y personal entran con su contraseña temporal, distinta para cada uno y guardada con hash; el administrador, una cuenta eliminada o un rol que no es administrador no pueden); `admin-customers-page.spec.ts › … (RF-59)` (2) y `admin-staff-page.spec.ts › … (RF-59)`; `contrasenas.test.js › RF-59` (la temporal cumple la regla y no se repite) | Cumple |
 
 ## Brechas
 
@@ -208,7 +224,11 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 | Prueba con personas y encuesta | RNF-12, 13, 29, 37–40 | Cuando el equipo la haga |
 | El horario del texto de inicio es fijo (`revision_web.md`, observación 1) | RNF-17 | Fuera del alcance: requiere una ruta pública nueva |
 
-## Resultado de las pruebas al cierre del bloque
+## Resultado de las pruebas
+
+**Revisión de las contraseñas (18 de diciembre de 2026):** `schemas` 55, `api-web` 62, `api-mobile` 26, `frontend/web` 73 y `frontend/mobile` 42; todas pasan.
+
+**Al cierre de F8:**
 
 | Carpeta | Comando | Resultado |
 |---|---|---|

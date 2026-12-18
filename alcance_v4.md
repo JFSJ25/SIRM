@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.13 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.14 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -42,7 +42,7 @@ Las reservas por llamada y WhatsApp, anotadas en libreta u hoja de cálculo, pro
 | C-03 | **Tamaño máximo de grupo** | El personal registraba de 11 a 20 uniendo mesas | Máximo 10 personas en cualquier canal; nunca se unen mesas |
 | C-04 | **Mesas por reserva** | Tabla `ReservaMesa` | Columna `mesa_id` en `reservas` (una reserva = una mesa) |
 | C-05 | **Notificaciones** | Correo + push | Correo + centro de notificaciones dentro de la app (web y móvil). Sin push |
-| C-06 | **Recuperación de contraseña** | Incluida | Eliminada por correo; el administrador restablece la contraseña de una cuenta (RF-59) |
+| C-06 | **Recuperación de contraseña** | Incluida | Eliminada por correo; el administrador restablece la contraseña de una cuenta a una temporal (RF-59) |
 | C-07 | **Inasistencia automática** | El sistema marcaba "No asistió" | La marca el personal al vencer la tolerancia |
 | C-08 | **Estado libre/ocupada de la mesa** | Marcado manual | Eliminado; la ocupación se deduce de las reservas |
 | C-09 | **Volumen de prueba** | 90 reservas/día, 30 usuarios concurrentes | ~100 reservas semilla, 10 usuarios concurrentes simulados |
@@ -96,7 +96,7 @@ Un único restaurante, un solo local. Todos los valores son **configurables** (t
 | Alerta de inasistencias | 3 en 90 días | `configuracion` |
 | Correos simulados | Hasta 3 intentos, uno cada 5 min | `configuracion` |
 | Zona horaria | America/Guayaquil | `configuracion` *(nueva clave)* |
-| Contraseña al restablecer una cuenta | `Hermos#123` (RF-59) | `configuracion` |
+| Contraseña al restablecer una cuenta | Temporal al azar de 12 caracteres, distinta cada vez (RF-59) | La genera `api-web` |
 | Volumen de prueba | ~100 reservas semilla; 10 usuarios concurrentes simulados | Script semilla |
 | Idioma | Español. Sin pagos ni moneda | — |
 
@@ -208,7 +208,7 @@ SIRM/
 
 | ID | Requisito | Prior. | Plataforma |
 |---|---|---|---|
-| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. La contraseña es fuerte: de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo. | M | Web y Móvil |
+| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. La contraseña es fuerte: de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo. El máximo se cuenta en bytes UTF-8 (72, el límite de bcrypt). Se rechazan las contraseñas comunes y las formadas con el nombre del restaurante, del sistema o de sus dominios, con cualquier año. | M | Web y Móvil |
 | RF-02 | El sistema rechaza un correo ya registrado (sin distinguir mayúsculas). | M | Web y Móvil |
 | RF-03 | El usuario inicia y cierra sesión. | M | Web y Móvil |
 | RF-04 | El acceso a pantallas y operaciones se restringe por rol; la API móvil solo acepta clientes. | M | Web y Móvil |
@@ -291,7 +291,7 @@ SIRM/
 | RF-50 | Bloquear una mesa o todo el restaurante por un rango de fechas (y opcionalmente horas), con motivo. | S |
 | RF-51 | Crear, editar y desactivar cuentas del personal. | S |
 | RF-52 | Desactivar y reactivar la cuenta de un cliente. | C |
-| RF-59 | Restablecer la contraseña de un cliente o del personal a la contraseña de `configuracion` (`Hermos#123`), para quien la olvidó. Nunca la de un administrador ni la de una cuenta eliminada. | S |
+| RF-59 | Restablecer la contraseña de un cliente o del personal a una temporal al azar, distinta cada vez, para quien la olvidó. El administrador la ve una sola vez y se la comunica. Nunca la de un administrador ni la de una cuenta eliminada. | S |
 
 ### 6.7 M7. Reportes (solo web)
 
@@ -429,7 +429,7 @@ La calidad se define con el modelo de ISO/IEC 9126-1: 6 características y sus 2
 | RNF-03 | Funcionalidad | Exactitud | Validación en el cliente (formularios) y en el servidor (API y BD). | Pruebas de API con datos inválidos (400) | M |
 | RNF-07 | Funcionalidad | Exactitud | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | CP-03, CP-13 | M |
 | RNF-26 | Funcionalidad | Interoperabilidad | Las apps solo se comunican con su API por HTTP/JSON según el contrato de la sección 11; fechas en formato ISO 8601 (`AAAA-MM-DD`, `HH:MM`). | `test/api-web.http` y pruebas de API | M |
-| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). Las nuevas son fuertes (RF-01); la web y la API validan la misma regla, también al crear o editar al personal (RF-51). Las pantallas permiten ver u ocultar lo escrito. | CA-11: consulta a `usuarios`; pruebas de API con contraseñas débiles (400) | M |
+| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). Las nuevas son fuertes (RF-01); la web y la API validan la misma regla, también al crear o editar al personal (RF-51). La lista de bloqueo la revisan solo las APIs. Nunca se truncan: más de 72 bytes se rechaza al crearlas y al ingresar. Referencia: ISO/IEC 27001:2022, Anexo A, controles 5.17, 8.5 y 8.24. Las pantallas permiten ver u ocultar lo escrito. | CA-11: consulta a `usuarios`; pruebas de API con contraseñas débiles (400); `contrasenas.test.js` (72 y 73 bytes, lista de bloqueo) | M |
 | RNF-02 | Funcionalidad | Seguridad | Solo consultas parametrizadas (`$1, $2…`); nunca concatenar SQL. | Revisión de `repositories/` | M |
 | RNF-04 | Funcionalidad | Seguridad | Cada endpoint verifica rol y propiedad del recurso; ocultar botones no basta. | CP-15, CP-16, CP-17 | M |
 | RNF-05 | Funcionalidad | Seguridad | Los tokens JWT expiran (8 h en web, 7 días en móvil). | Prueba con token vencido (401) | S |
@@ -592,11 +592,11 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 
 **Cuentas del personal:** al editar, `contrasena` es opcional; permite al administrador asignar una nueva, porque no hay recuperación de contraseña (C-06). `/api/admin/usuarios/:id/estado` nunca cambia la cuenta de un administrador.
 
-**Restablecer la contraseña (RF-59):** `/api/admin/usuarios/:id/contrasena` guarda con bcrypt la contraseña de `contrasena_restablecida` y la devuelve en `{ mensaje, usuario, contrasena }` para que el administrador se la comunique a la persona. Sirve para clientes y personal; con una cuenta de administrador o eliminada responde 404. No obliga a cambiarla al ingresar: el cliente puede cambiarla en su perfil (RF-06) y al personal se la cambia el administrador (RF-51).
+**Restablecer la contraseña (RF-59):** `/api/admin/usuarios/:id/contrasena` genera una contraseña temporal al azar, la guarda con bcrypt y la devuelve en `{ mensaje, usuario, contrasena }` para que el administrador se la comunique a la persona. Sirve para clientes y personal; con una cuenta de administrador o eliminada responde 404. No obliga a cambiarla al ingresar: el cliente puede cambiarla en su perfil (RF-06) y al personal se la cambia el administrador (RF-51).
 
 **Recordatorio:** `/api/recordatorios/responder` recibe `{ token, accion }`, con `accion` `confirmar` o `cancelar`. Un enlace vencido o no válido responde 400; una reserva ya cancelada o fuera de plazo, 409; una ya confirmada, 200 con un aviso.
 
-**Configuración:** cada parámetro tiene su rango permitido en la tabla `configuracion`. `zona_horaria` y `contrasena_restablecida` no se editan desde la web.
+**Configuración:** cada parámetro tiene su rango permitido en la tabla `configuracion`. `zona_horaria` no se edita desde la web.
 
 ### 11.2 `api-mobile` (puerto 3001) — solo clientes
 
@@ -838,3 +838,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.11 | 14-dic-2026 | F8: integración continua en `.github/workflows/pruebas.yml` con PostgreSQL 18 y las pruebas de la base y de las dos APIs (5); documentos de cierre en `docs/` (5, 15.2, E-11, E-12): mediciones de 9.1, respaldo, manual de usuario y guion de la demo. Sin cambios en los requisitos ni en la base | *(equipo)* |
 | 4.12 | 14-dic-2026 | Páginas estáticas de contenido, sin backend ni requisitos nuevos: en la web `/menu`, `/acerca`, `/eventos`, `/contacto`, `/politicas` y `/faq`, enlazadas desde el encabezado y el pie; en la app, La carta, El restaurante y Eventos. El horario publicado y las reglas que se muestran son los de `horarios_atencion` y `configuracion`, no los del local real | *(equipo)* |
 | 4.13 | 17-dic-2026 | El administrador restablece la contraseña de un cliente o del personal a `Hermos#123`, guardada en `configuracion` (C-06, 3, RF-59, 11.1; migración 019). Botón en Clientes y Personal de la web; la app móvil no cambia | *(equipo)* |
+| 4.14 | 18-dic-2026 | Contraseñas según ISO/IEC 27001:2022 (5.17, 8.5 y 8.24): máximo de 72 bytes también al ingresar, lista de bloqueo en las dos APIs y restablecimiento con una temporal al azar en lugar de `Hermos#123` (C-06, 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 11.1; migración 020) | *(equipo)* |
