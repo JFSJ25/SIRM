@@ -19,9 +19,13 @@ export class SiteHeader {
     const user = this.auth.user();
     if (!user) return null;
     const name = user.nombre.trim().split(/\s+/)[0];
-    if (user.rol === 'cliente') return { name, link: '/perfil', goal: 'ir a mi perfil' };
+    // En la barra ancha el saludo dispone de unos 79 px de texto. Si el nombre no cabe
+    // junto a "Hola, " (que se lleva 38 px), se deja solo el nombre: vale más verlo
+    // entero que leer "Hola, Ma…"
+    const long = name.length > 4;
+    if (user.rol === 'cliente') return { name, long, link: '/perfil', goal: 'ir a mi perfil' };
     const link = user.rol === 'administrador' ? '/admin' : '/personal';
-    return { name, link, goal: 'ir al panel' };
+    return { name, long, link, goal: 'ir al panel' };
   });
 
   protected toggleMenu(): void {

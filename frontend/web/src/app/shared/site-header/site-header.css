@@ -121,6 +121,14 @@
 .account.wide .name {
   max-width: 7rem;
 }
+/* Un nombre largo se queda con todo el ancho del saludo: sin "Hola," se ven unas seis
+   letras más del nombre, que es lo que de verdad identifica la sesión */
+.account.wide.long .hello {
+  display: none;
+}
+.account.wide.long .name {
+  max-width: 9rem;
+}
 .account.compact {
   display: none;
 }

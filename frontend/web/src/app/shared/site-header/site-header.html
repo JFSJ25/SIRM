@@ -69,6 +69,7 @@
 <ng-template #greeting let-account let-place="place">
   <a
     class="account {{ place }}"
+    [class.long]="account.long"
     [routerLink]="account.link"
     routerLinkActive="active"
     (click)="closeMenu()"

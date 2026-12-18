@@ -34,6 +34,20 @@ describe('SiteHeader', () => {
     expect(links).not.toContain('Mi perfil');
   });
 
+  it('drops the "Hola," of a long name in the wide bar, where there is no room', () => {
+    // "Ana" cabe junto a "Hola,"; "Maximilianooo" no, y el nombre pesa más que el saludo
+    const short = open({ nombre: 'Ana Pérez', rol: 'cliente' });
+    expect(short.querySelector('a.account.wide')?.classList.contains('long')).toBe(false);
+
+    TestBed.resetTestingModule();
+    const long = open({ nombre: 'Maximilianooo Pérez', rol: 'cliente' });
+    expect(long.querySelector('a.account.wide')?.classList.contains('long')).toBe(true);
+    // El menú plegado tiene sitio y conserva el saludo entero
+    expect(long.querySelector('a.account.compact .name')?.textContent?.trim()).toBe(
+      'Hola, Maximilianooo',
+    );
+  });
+
   it('leads the staff to their panel and greets nobody without a session', () => {
     const staff = open({ nombre: 'Luis Mora', rol: 'personal' });
     expect(staff.querySelector('a.account')?.getAttribute('href')).toBe('/personal');
