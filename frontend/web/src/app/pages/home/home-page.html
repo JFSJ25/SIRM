@@ -1,3 +1,5 @@
+<app-dish-carousel />
+
 <section class="hero">
   <form class="hero-form" (submit)="showTimes($event)">
     <h1>Mesa para {{ peopleName() }}</h1>
@@ -37,26 +39,6 @@
     }
   </form>
   <app-table-mark class="hero-table lively" [people]="people()" [round]="zone() !== 'Interior'" />
-</section>
-
-<section class="dishes-band" aria-labelledby="platos-titulo">
-  <div class="dishes-text">
-    <h2 id="platos-titulo">Costillas con salsa de la casa y cortes a la parrilla</h2>
-    <p>
-      La costilla babyback es la especialidad de Hermos. Mira el menú antes de venir y llega con el
-      plato decidido.
-    </p>
-    <a class="btn btn-outline-primary btn-lg" routerLink="/menu">Ver el menú</a>
-  </div>
-  @for (dish of highlights; track dish.name) {
-    <figure class="dish-photo">
-      <img [src]="'fotos/' + dish.photo + '.webp'" [alt]="dish.alt" width="1200" height="900" />
-      <figcaption>
-        <span class="tag">{{ dish.price }}</span>
-        {{ dish.name }}
-      </figcaption>
-    </figure>
-  }
 </section>
 
 <section class="zones" aria-label="Zonas del restaurante">

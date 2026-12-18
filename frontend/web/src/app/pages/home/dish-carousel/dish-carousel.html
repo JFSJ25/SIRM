@@ -1,0 +1,56 @@
+<section class="showcase" aria-roledescription="carrusel" aria-label="Platos de la casa">
+  <div class="track" #track (scroll)="onScroll()">
+    @for (slide of slides; track slide.photo; let i = $index) {
+      <figure
+        class="slide"
+        role="group"
+        aria-roledescription="foto"
+        [attr.aria-label]="i + 1 + ' de ' + slides.length"
+      >
+        <img
+          [src]="'fotos/inicio-' + slide.photo + '.webp'"
+          [alt]="slide.alt"
+          width="1600"
+          height="700"
+          [attr.loading]="i === 0 ? null : 'lazy'"
+        />
+        <figcaption>
+          <span class="name">{{ slide.name }}</span>
+          <span class="price">{{ slide.price }}</span>
+        </figcaption>
+      </figure>
+    }
+  </div>
+
+  <div class="controls">
+    <button
+      type="button"
+      class="arrow"
+      aria-label="Foto anterior"
+      [disabled]="current() === 0"
+      (click)="go(current() - 1)"
+    >
+      <span class="material-symbol" aria-hidden="true">chevron_left</span>
+    </button>
+    <div class="dots">
+      @for (slide of slides; track slide.photo; let i = $index) {
+        <button
+          type="button"
+          [attr.aria-label]="'Ver ' + slide.name"
+          [attr.aria-current]="current() === i ? 'true' : null"
+          (click)="go(i)"
+        ></button>
+      }
+    </div>
+    <button
+      type="button"
+      class="arrow"
+      aria-label="Foto siguiente"
+      [disabled]="current() === slides.length - 1"
+      (click)="go(current() + 1)"
+    >
+      <span class="material-symbol" aria-hidden="true">chevron_right</span>
+    </button>
+    <a class="btn btn-lg menu-link" routerLink="/menu">Ver el menú</a>
+  </div>
+</section>

@@ -33,20 +33,6 @@ describe('HomePage', () => {
     expect(navigate).toHaveBeenCalledWith(['/reservar']);
   });
 
-  it('shows two dishes in photos with the name and price they have in the menu', () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
-    const fixture = TestBed.createComponent(HomePage);
-    fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-
-    const photos = page.querySelectorAll<HTMLElement>('.dishes-band .dish-photo');
-    expect(photos).toHaveLength(2);
-    expect(photos[0].querySelector('img')?.getAttribute('src')).toBe('fotos/costilla-hermos.webp');
-    expect(photos[0].textContent).toContain('Costilla Hermos');
-    expect(photos[0].querySelector('.tag')?.textContent?.trim()).toBe('$13.50');
-    expect(page.querySelector('.dishes-band a')?.getAttribute('href')).toBe('/menu');
-  });
-
   it('starts with the last search, even after reloading the page', () => {
     sessionStorage.setItem(
       'sirm.reservation-search',

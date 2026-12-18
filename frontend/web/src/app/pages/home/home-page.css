@@ -3,12 +3,11 @@
   background: var(--color-surface);
 }
 .hero,
-.dishes-band,
 .facts {
   padding-inline: max(clamp(1.125rem, 4vw, 2.5rem), calc((100% - 1200px) / 2));
 }
 .hero {
-  padding-block: clamp(1rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4.5rem);
   display: grid;
   grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
   align-items: center;
@@ -65,34 +64,6 @@ app-search-fields {
 }
 .stepper > span {
   margin-left: 0.5rem;
-}
-
-/* Dos fotos de platos entre la búsqueda y las zonas: la grande es la especialidad */
-.dishes-band {
-  padding-block: clamp(2.5rem, 6vw, 5rem);
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 0.8fr);
-  align-items: end;
-  gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem);
-}
-.dishes-text {
-  align-self: center;
-}
-.dishes-text h2 {
-  margin-bottom: 0.75rem;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1.05;
-}
-.dishes-text p {
-  max-width: 34ch;
-  margin-bottom: 1.5rem;
-  font-size: 1.125rem;
-  color: var(--color-muted);
-}
-.dishes-band .dish-photo img {
-  border-radius: 16px;
 }
 
 .zones {
@@ -161,12 +132,6 @@ app-search-fields {
     width: min(64vw, 320px);
     margin-block: -1.25rem -2rem;
     grid-row: 1;
-  }
-  .dishes-band {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dishes-text {
-    grid-column: 1 / -1;
   }
   .zones,
   .facts dl {
