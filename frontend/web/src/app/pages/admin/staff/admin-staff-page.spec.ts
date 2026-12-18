@@ -35,10 +35,10 @@ describe('AdminStaffPage', () => {
     click('.accept-button');
     http
       .expectOne({ method: 'PATCH', url: '/api/admin/usuarios/3/contrasena' })
-      .flush({ contrasena: 'Hermos#123' });
+      .flush({ contrasena: 'Kp7#xWm4Tz9q' });
     fixture.detectChanges();
     const notice = page.querySelector('[role="status"]')?.textContent;
     expect(notice).toContain('Luis Salas');
-    expect(notice).toContain('Hermos#123');
+    expect(notice).toContain('Kp7#xWm4Tz9q');
   });
 });

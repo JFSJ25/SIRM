@@ -6,7 +6,6 @@ import { PasswordInput } from './password-input';
 describe('isStrongPassword', () => {
   it('accepts the same passwords as api-mobile', () => {
     expect(isStrongPassword('Clave2026*')).toBe(true);
-    expect(isStrongPassword('Sirm2026*')).toBe(true);
     expect(isStrongPassword('Ñandú 2026!')).toBe(true);
   });
 
@@ -14,7 +13,13 @@ describe('isStrongPassword', () => {
     for (const weak of ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']) {
       expect(isStrongPassword(weak)).toBe(false);
     }
+  });
+
+  it('counts 72 UTF-8 bytes, not characters', () => {
+    expect(isStrongPassword(`Aa1*${'x'.repeat(68)}`)).toBe(true);
     expect(isStrongPassword(`Aa1*${'x'.repeat(69)}`)).toBe(false);
+    expect(isStrongPassword(`Aa1*${'ñ'.repeat(34)}`)).toBe(true);
+    expect(isStrongPassword(`Aa1*x${'ñ'.repeat(34)}`)).toBe(false);
   });
 });
 

@@ -12,7 +12,13 @@ describe('isStrongPassword', () => {
     for (const weak of ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']) {
       expect(isStrongPassword(weak)).toBe(false);
     }
+  });
+
+  it('counts 72 UTF-8 bytes, not characters', () => {
+    expect(isStrongPassword(`Aa1*${'x'.repeat(68)}`)).toBe(true);
     expect(isStrongPassword(`Aa1*${'x'.repeat(69)}`)).toBe(false);
+    expect(isStrongPassword(`Aa1*${'ñ'.repeat(34)}`)).toBe(true);
+    expect(isStrongPassword(`Aa1*x${'ñ'.repeat(34)}`)).toBe(false);
   });
 });
 
@@ -44,6 +50,11 @@ describe('PasswordInput', () => {
     expect(field.type).toBe('password');
   });
 
+  // Con maxlength, el navegador recortaría en silencio una contraseña pegada
+  it('does not cut a long password', () => {
+    expect(create(false).field.hasAttribute('maxlength')).toBe(false);
+  });
+
   it('marks the rules the password meets while typing', () => {
     const { fixture, element, field } = create(true);
     field.value = 'clave2026';
@@ -60,7 +71,7 @@ describe('PasswordInput', () => {
         .trim(),
     );
     expect(met).toEqual([
-      'De 8 a 72 caracteres (cumplido)',
+      'De 8 a 72 caracteres (las tildes y la ñ cuentan doble) (cumplido)',
       'Una letra minúscula (cumplido)',
       'Un número (cumplido)',
     ]);

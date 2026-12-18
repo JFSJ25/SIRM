@@ -50,10 +50,10 @@ describe('AdminCustomersPage', () => {
     click('.accept-button');
     http
       .expectOne({ method: 'PATCH', url: '/api/admin/usuarios/7/contrasena' })
-      .flush({ contrasena: 'Hermos#123' });
+      .flush({ contrasena: 'Kp7#xWm4Tz9q' });
     fixture.detectChanges();
     const notice = page.querySelector('[role="status"]')?.textContent;
-    expect(notice).toContain('Hermos#123');
+    expect(notice).toContain('Kp7#xWm4Tz9q');
     expect(notice).toContain('Mi perfil');
   });
 
