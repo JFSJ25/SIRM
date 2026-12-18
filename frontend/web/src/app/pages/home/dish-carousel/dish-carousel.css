@@ -77,11 +77,12 @@
   background: transparent;
   color: #fff;
 }
-.arrow:hover:not(:disabled) {
+.arrow:hover {
   background: rgb(255 255 255 / 12%);
 }
-.arrow:disabled {
-  opacity: 0.35;
+/* La pausa se separa un poco de las flechas: hace otra cosa */
+.pause {
+  margin-right: 0.5rem;
 }
 .arrow .material-symbol {
   font-size: 28px;
