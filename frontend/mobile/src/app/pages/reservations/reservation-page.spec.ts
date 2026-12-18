@@ -92,9 +92,20 @@ describe('ReservationPage', () => {
 
   it('invites to see the menu, with a photo, below the search', () => {
     const teaser = page.querySelector<HTMLAnchorElement>('a.menu-teaser');
-    expect(teaser?.getAttribute('href')).toBe('/carta');
+    expect(teaser?.getAttribute('href')).toBe('/menu');
     expect(teaser?.querySelector('img')?.getAttribute('src')).toBe('fotos/costilla-hermos.webp');
-    expect(teaser?.textContent).toContain('Mira la carta');
+    expect(teaser?.textContent).toContain('Mira el menú');
+  });
+
+  it('links to the menu, the events and where we are from the icons of the top bar', () => {
+    const icons = [...page.querySelectorAll('ion-header ion-button')];
+    // Solo tienen icono: el nombre lo da aria-label, que Ionic pasa a su botón interno
+    const inner = icons.map((icon) => icon.shadowRoot?.querySelector('.button-native'));
+    expect(inner.map((button) => button?.getAttribute('aria-label'))).toEqual([
+      'Ver el menú',
+      'Ver los eventos',
+      'Dónde estamos y cómo contactarnos',
+    ]);
   });
 
   it('greets the customer by the first name, to show the session is open', () => {

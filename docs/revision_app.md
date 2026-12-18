@@ -148,6 +148,12 @@ La app ya permite HTTP sin cifrar (`cleartext` en `capacitor.config.ts`) y `api-
 
 Lo mismo que la web (ver `revision_web.md`), en versión corta: fotos de karaoke, música en vivo, cumpleaños y menú de temporada en Eventos; costillas, terraza e interior en El restaurante, con sus créditos al final. Las franjas amarillas llevan la textura de papel, y el menú de temporada, el mantel de cuadros (`--bg-gold` y `--bg-tablecloth` en `theme/variables.css`). Las tarjetas y los formularios siguen lisos. Comprobado con 40 pruebas (`place-photos.spec.ts`, nueva) y capturas en Chrome a 390 px con la API simulada; falta verlo en un teléfono.
 
+## El restaurante sale del perfil (18 de diciembre de 2026)
+
+"El restaurante" (dónde estamos y cómo contactarnos) pasó de Perfil a la barra superior de Reservar, como un icono de ubicación junto al del menú y al de eventos; Perfil queda solo con la cuenta. "La carta" se llama ahora **Menú**, como en la web, también en la dirección (`/menu`). Los tres iconos tienen nombre para el lector de pantalla (`aria-label`).
+
+**Cómo se comprobó:** 41 pruebas de la app (`reservation-page.spec.ts › links to the menu, the events and where we are…`) y capturas en Chrome a 390 y 320 px.
+
 ## Observaciones
 1. El campo "Personas" es un campo de número: al tocarlo se abre el teclado numérico del teléfono. Los botones − y + evitan tener que escribir.
 2. Durante la prueba, el emulador actualizó solo "Android System WebView" y Android cerró la app. Al volver a abrirla, la sesión seguía iniciada, porque el token se guarda en el dispositivo.

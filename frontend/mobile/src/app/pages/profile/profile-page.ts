@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   AlertController,
   IonButton,
@@ -31,7 +31,6 @@ import { isStrongPassword, weakPasswordMessage } from '../../shared/password-rul
     IonTitle,
     IonToolbar,
     PasswordInput,
-    RouterLink,
   ],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.css',

@@ -50,8 +50,8 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'carta',
-        title: 'La carta | Hermos Restobar',
+        path: 'menu',
+        title: 'Menú | Hermos Restobar',
         loadComponent: () => import('./pages/menu/menu-page').then((page) => page.MenuPage),
       },
       {

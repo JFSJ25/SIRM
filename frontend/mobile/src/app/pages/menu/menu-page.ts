@@ -21,7 +21,7 @@ import { menuPhotos } from './menu-photos';
 const dishesOf = (section: (typeof menuSections)[number]) =>
   section.groups.flatMap((group) => group.dishes);
 
-// La carta, solo informativa. Cada sección se abre y se cierra; se abre una a la vez
+// El menú, solo informativo. Cada sección se abre y se cierra; se abre una a la vez
 // para no dejar una lista interminable en una pantalla de teléfono. Cerrada, cada sección
 // muestra la foto de su primer plato; abierta, sus platos con foto y debajo la lista.
 @Component({

@@ -5,11 +5,14 @@
       Hermos Restobar
     </div>
     <ion-buttons slot="end">
-      <ion-button routerLink="/carta" aria-label="Ver la carta">
+      <ion-button routerLink="/menu" aria-label="Ver el menú">
         <ion-icon slot="icon-only" name="restaurant-outline" aria-hidden="true"></ion-icon>
       </ion-button>
       <ion-button routerLink="/eventos" aria-label="Ver los eventos">
         <ion-icon slot="icon-only" name="musical-notes-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+      <ion-button routerLink="/acerca" aria-label="Dónde estamos y cómo contactarnos">
+        <ion-icon slot="icon-only" name="location-outline" aria-hidden="true"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -26,10 +29,10 @@
         (criteriaChange)="search.save($event)"
         (slotSelected)="chooseSlot($event)"
       />
-      <a class="menu-teaser" routerLink="/carta">
+      <a class="menu-teaser" routerLink="/menu">
         <img src="fotos/costilla-hermos.webp" alt="" width="1200" height="900" />
         <span class="teaser-text">
-          <strong>Mira la carta</strong>
+          <strong>Mira el menú</strong>
           Costillas, cortes VIP y más, con fotos y precios.
         </span>
       </a>

@@ -12,7 +12,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { musicalNotesOutline, restaurantOutline } from 'ionicons/icons';
+import { locationOutline, musicalNotesOutline, restaurantOutline } from 'ionicons/icons';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { Reservation } from '../../core/reservations/reservation.models';
@@ -66,8 +66,8 @@ export class ReservationPage {
   protected readonly formatPeople = formatPeople;
 
   constructor() {
-    // Íconos de los accesos a la carta y a los eventos, en la barra de arriba
-    addIcons({ musicalNotesOutline, restaurantOutline });
+    // Íconos de los accesos al menú, a los eventos y a dónde estamos, en la barra de arriba
+    addIcons({ locationOutline, musicalNotesOutline, restaurantOutline });
   }
 
   protected chooseSlot(slot: SelectedSlot): void {
