@@ -5,6 +5,6 @@
     <p class="time">{{ slot().time }}</p>
     <p>{{ formatDate(slot().date) }}</p>
     <p>{{ formatPeople(slot().partySize) }}</p>
-    <p>{{ slot().zone || 'Sin preferencia de zona' }}</p>
+    <p>{{ slot().zone || anyZone() }}</p>
   </div>
 </section>

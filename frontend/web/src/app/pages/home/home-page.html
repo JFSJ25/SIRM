@@ -2,7 +2,7 @@
 
 <section class="hero">
   <form class="hero-form" (submit)="showTimes($event)">
-    <h1>Mesa para {{ peopleName() }}</h1>
+    <h1>{{ title() }}</h1>
     @if (!user() || user()?.rol === 'cliente') {
       <div class="stepper" role="group" aria-label="Número de personas">
         <button
@@ -41,7 +41,7 @@
   <app-table-mark class="hero-table lively" [people]="people()" [round]="zone() !== 'Interior'" />
 </section>
 
-<section class="zones" aria-label="Zonas del restaurante">
+<section class="zones" aria-label="Ambientes del restaurante">
   <article class="zone interior">
     <app-table-mark [people]="6" />
     <div>

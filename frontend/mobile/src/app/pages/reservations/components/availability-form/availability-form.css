@@ -1,24 +1,27 @@
 /* Personas: el título cambia y la mesa gana un puesto, como en el inicio de la web */
+/* El título va a todo el ancho porque cambia de largo con las personas; reserva dos
+   líneas para que los botones no salten al tocar − o +. Debajo, botones y mesa. */
 .party {
   margin-bottom: 1rem;
   padding: 1rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem 0.5rem;
   border-radius: 16px;
   background: var(--color-gold);
 }
-.party > div {
-  flex: 1;
-}
 .party .page-title {
-  margin-bottom: 0.75rem;
-  font-size: 2.25rem;
-  line-height: 1;
+  grid-column: 1 / -1;
+  min-height: 2.1em;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  font-size: 1.875rem;
+  line-height: 1.05;
 }
 app-table-mark {
-  width: 116px;
-  flex: none;
+  width: 100px;
 }
 .stepper {
   display: flex;

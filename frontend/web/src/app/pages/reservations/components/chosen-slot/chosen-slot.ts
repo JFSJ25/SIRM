@@ -13,6 +13,8 @@ import { SelectedSlot } from '../../reservation.models';
 export class ChosenSlot {
   readonly slot = input.required<SelectedSlot>();
   readonly title = input('Tu mesa');
+  // Lo que se muestra sin zona elegida: el personal pasa "Sin preferencia de zona"
+  readonly anyZone = input('Sin preferencia de ambiente');
   protected readonly formatDate = formatDate;
   protected readonly formatPeople = formatPeople;
 }

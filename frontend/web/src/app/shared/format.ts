@@ -12,6 +12,18 @@ export function formatPeople(count: number): string {
   return count === 1 ? '1 persona' : `${count} personas`;
 }
 
+// Título de la búsqueda, en tono cercano. Desde 5 personas ya no dice el número: el
+// número exacto se ve y se anuncia junto a los botones − y +.
+export function partyTitle(count: number): string {
+  const titles = [
+    'Mesa para ti',
+    'Mesa para ti y tu pareja',
+    'Mesa para ti, tu pareja y tu amigo',
+    'Mesa para ti, tu pareja, tu amigo y tu ex',
+  ];
+  return count >= 5 ? 'Mesa para ti y tu familia' : (titles[count - 1] ?? titles[0]);
+}
+
 export function statusLabel(status: ReservationStatus): string {
   const labels: Record<ReservationStatus, string> = {
     pendiente: 'Pendiente',

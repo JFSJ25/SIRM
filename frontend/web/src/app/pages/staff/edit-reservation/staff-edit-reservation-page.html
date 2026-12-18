@@ -19,13 +19,14 @@
   @if (step() === 'search') {
     <div class="surface">
       <app-availability-form
+        zoneLabel="Zona"
         [initial]="slot()"
         [current]="reservation"
         (slotSelected)="chooseSlot($event)"
       />
     </div>
   } @else if (step() === 'review' && slot()) {
-    <app-chosen-slot title="Quedará así" [slot]="slot()!" />
+    <app-chosen-slot title="Quedará así" anyZone="Sin preferencia de zona" [slot]="slot()!" />
     <div class="d-flex flex-wrap gap-2 mt-4">
       <button
         class="save-button btn btn-primary"

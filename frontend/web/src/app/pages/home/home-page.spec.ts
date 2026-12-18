@@ -20,9 +20,26 @@ describe('HomePage', () => {
       fixture.detectChanges();
     };
 
+    // El título habla en tono cercano; el número exacto se ve junto a los botones
+    expect(page.querySelector('h1')?.textContent).toBe('Mesa para ti, tu pareja, tu amigo y tu ex');
+    click('[aria-label="Una persona menos"]');
+    click('[aria-label="Una persona menos"]');
+    click('[aria-label="Una persona menos"]');
+    expect(page.querySelector('h1')?.textContent).toBe('Mesa para ti');
+    expect(page.querySelector('.stepper [aria-live]')?.textContent).toContain('1 persona');
     click('[aria-label="Una persona más"]');
-    expect(page.querySelector('h1')?.textContent).toContain('Mesa para cinco');
+    expect(page.querySelector('h1')?.textContent).toBe('Mesa para ti y tu pareja');
+    click('[aria-label="Una persona más"]');
+    expect(page.querySelector('h1')?.textContent).toBe('Mesa para ti, tu pareja y tu amigo');
+    click('[aria-label="Una persona más"]');
+    click('[aria-label="Una persona más"]');
+    // Desde 5 el título ya no dice el número; lo dice el texto junto a los botones
+    expect(page.querySelector('h1')?.textContent).toBe('Mesa para ti y tu familia');
+    expect(page.querySelector('.stepper [aria-live]')?.textContent).toContain('5 personas');
     expect(page.querySelectorAll('.hero-table .seat')).toHaveLength(5);
+
+    // Al cliente se le habla de "ambiente"
+    expect(page.querySelector('#zona-titulo')?.textContent).toBe('Elige tu ambiente');
 
     // Se guarda con cada cambio, sin pulsar "Ver horarios": sirve si va a "Ingresar"
     click('#zona-terraza');
@@ -42,7 +59,8 @@ describe('HomePage', () => {
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toContain('Mesa para siete');
+    expect(page.querySelector('h1')?.textContent).toBe('Mesa para ti y tu familia');
+    expect(page.querySelector('.stepper [aria-live]')?.textContent).toContain('7 personas');
     expect((page.querySelector('#zona-interior') as HTMLInputElement).checked).toBe(true);
     // Una fecha que ya pasó se cambia por hoy
     expect((page.querySelector('#fecha') as HTMLInputElement).value).toBe(todayInputValue());

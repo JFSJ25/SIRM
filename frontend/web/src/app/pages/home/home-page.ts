@@ -1,25 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatPeople, todayInputValue } from '../../shared/format';
+import { formatPeople, partyTitle, todayInputValue } from '../../shared/format';
 import { TableMark } from '../../shared/table-mark/table-mark';
 import { DishCarousel } from './dish-carousel/dish-carousel';
 import { SearchFields } from '../reservations/components/search-fields/search-fields';
 import { ReservationSearchService } from '../reservations/reservation-search.service';
 
 // Ninguna mesa pasa de 10 personas (RN-10)
-const numberNames = [
-  'uno',
-  'dos',
-  'tres',
-  'cuatro',
-  'cinco',
-  'seis',
-  'siete',
-  'ocho',
-  'nueve',
-  'diez',
-];
+const maxPeople = 10;
 
 // El inicio ya es el primer paso de la reserva: lo que se elige aquí se guarda en
 // ReservationSearchService y Reservar empieza con eso, aunque antes haya que ingresar
@@ -34,12 +23,12 @@ export class HomePage {
   private readonly search = inject(ReservationSearchService);
   private readonly saved = this.search.criteria();
   protected readonly user = inject(AuthService).user;
-  // En Reservar se pueden escribir más de 10 personas; aquí el título llega hasta diez
-  protected readonly people = signal(Math.min(this.saved?.partySize ?? 4, numberNames.length));
+  // En Reservar se pueden escribir más de 10 personas; aquí los botones llegan hasta 10
+  protected readonly people = signal(Math.min(this.saved?.partySize ?? 4, maxPeople));
   protected readonly date = signal(this.saved?.date ?? todayInputValue());
   protected readonly zone = signal(this.saved?.zone ?? '');
-  protected readonly maxPeople = numberNames.length;
-  protected readonly peopleName = computed(() => numberNames[this.people() - 1]);
+  protected readonly maxPeople = maxPeople;
+  protected readonly title = computed(() => partyTitle(this.people()));
   protected readonly formatPeople = formatPeople;
 
   protected changePeople(difference: number): void {

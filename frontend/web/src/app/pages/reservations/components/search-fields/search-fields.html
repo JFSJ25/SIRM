@@ -60,7 +60,7 @@
 </div>
 
 <div role="radiogroup" aria-labelledby="zona-titulo">
-  <span class="form-label d-block" id="zona-titulo">Zona</span>
+  <span class="form-label d-block" id="zona-titulo">{{ zoneLabel() }}</span>
   <div class="segmented">
     @for (option of zones; track option.id) {
       <input

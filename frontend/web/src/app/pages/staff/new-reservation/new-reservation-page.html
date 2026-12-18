@@ -8,7 +8,11 @@
     </div>
   </header>
   <div class="surface">
-    <app-availability-form [initial]="slot()" (slotSelected)="chooseSlot($event)" />
+    <app-availability-form
+      zoneLabel="Zona"
+      [initial]="slot()"
+      (slotSelected)="chooseSlot($event)"
+    />
   </div>
 } @else if (step() === 'customer' && slot()) {
   <button class="back-button back-link btn btn-link p-0" type="button" (click)="backToSearch()">
@@ -17,7 +21,7 @@
   <h1 class="page-title mb-4">¿Para quién es?</h1>
 
   <div class="customer-step">
-    <app-chosen-slot title="Mesa elegida" [slot]="slot()!" />
+    <app-chosen-slot title="Mesa elegida" anyZone="Sin preferencia de zona" [slot]="slot()!" />
     <div class="surface">
       <div class="segmented mb-4">
         <button type="button" [attr.aria-pressed]="!hasAccount()" (click)="setHasAccount(false)">

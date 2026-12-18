@@ -98,9 +98,15 @@ describe('ReservationPage', () => {
   });
 
   it('names the party in the title and asks for the day chosen with its button', () => {
-    expect(page.querySelector('h1')?.textContent).toContain('Mesa para dos');
+    expect(page.querySelector('h1')?.textContent).toContain('Mesa para ti y tu pareja');
+    // Desde 5 el título ya no dice el número; el número queda en el campo entre − y +
+    changePeople(6);
+    expect(page.querySelector('h1')?.textContent).toContain('Mesa para ti y tu familia');
+    expect(String((page.querySelector('#personas') as HTMLInputElement).value)).toBe('6');
     changePeople(4);
-    expect(page.querySelector('h1')?.textContent).toContain('Mesa para cuatro');
+    expect(page.querySelector('h1')?.textContent).toContain(
+      'Mesa para ti, tu pareja, tu amigo y tu ex',
+    );
     // Un puesto por persona en el dibujo de la mesa
     expect(page.querySelectorAll('app-table-mark .seat')).toHaveLength(4);
 
@@ -126,7 +132,9 @@ describe('ReservationPage', () => {
     expect(answer({ horarios: [{ hora: '19:00' }, { hora: '20:00' }], otra_zona: null })).toBe(
       `${apiUrl}/disponibilidad?fecha=${dateFromToday(0)}&personas=4&zona=Terraza`,
     );
-    expect(page.querySelector('h1')?.textContent).toContain('Mesa para cuatro');
+    expect(page.querySelector('h1')?.textContent).toContain(
+      'Mesa para ti, tu pareja, tu amigo y tu ex',
+    );
     expect(page.querySelectorAll('app-table-mark .seat')).toHaveLength(4);
     expect(times()).toEqual(['19:00', '20:00']);
   });

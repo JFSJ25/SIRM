@@ -47,6 +47,17 @@ describe('NewReservationPage', () => {
     (page.querySelector(selector) as HTMLInputElement).value = value;
   }
 
+  it('speaks of "zona" to the staff, as the rest of the panel does', () => {
+    expect(page.querySelector('app-chosen-slot')?.textContent).toContain('Sin preferencia de zona');
+    // Al volver, la búsqueda consulta otra vez los horarios con lo elegido
+    click('.back-button');
+    http
+      .expectOne((request) => request.url === '/api/disponibilidad')
+      .flush({ horarios: [{ hora: '19:00' }], otra_zona: null });
+    fixture.detectChanges();
+    expect(page.querySelector('#zona-titulo')?.textContent).toBe('Zona');
+  });
+
   it('registers a customer without an account (CP-18) and keeps the data if it fails', () => {
     write('#nombre', 'Rosa Vera');
     write('#telefono', '0981234567');

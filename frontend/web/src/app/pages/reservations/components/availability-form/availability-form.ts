@@ -27,6 +27,8 @@ export class AvailabilityForm implements OnInit {
   // Al modificar: la reserva actual. La API cuenta su mesa como ocupada, así que su
   // hora podría no aparecer; se agrega a las opciones si el día no cambia.
   readonly current = input<Reservation | null>(null);
+  // Título del campo de zona: el personal pasa "Zona" (ver SearchFields)
+  readonly zoneLabel = input('Elige tu ambiente');
   readonly slotSelected = output<SelectedSlot>();
   // Cada vez que cambian las personas, el día o la zona
   readonly criteriaChange = output<ReservationCriteria>();

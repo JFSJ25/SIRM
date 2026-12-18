@@ -20,14 +20,19 @@
   justify-items: start;
   gap: 1.5rem;
 }
-/* Angosto a propósito: el número ocupa siempre su propia línea */
+/* El título cambia de largo con las personas ("Mesa para ti" hasta "…tu amigo y tu ex"):
+   reserva el alto de tres líneas y el texto se apoya abajo, junto a los botones, para
+   que el formulario no salte al tocar − o + */
 h1 {
-  max-width: 5.2em;
+  max-width: 9.5em;
+  min-height: 2.85em;
   margin: 0;
+  display: flex;
+  align-items: flex-end;
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 1.5rem + 7vw, 6.75rem);
+  font-size: clamp(2.5rem, 1.25rem + 4vw, 4.5rem);
   font-weight: 800;
-  line-height: 0.92;
+  line-height: 0.95;
   letter-spacing: -0.02em;
 }
 app-search-fields {

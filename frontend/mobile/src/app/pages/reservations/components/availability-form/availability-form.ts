@@ -21,23 +21,10 @@ import {
   Reservation,
 } from '../../../../core/reservations/reservation.models';
 import { ReservationsService } from '../../../../core/reservations/reservations.service';
-import { dateParts, formatDate, todayInputValue } from '../../../../shared/format';
+import { dateParts, formatDate, partyTitle, todayInputValue } from '../../../../shared/format';
 import { TableMark } from '../../../../shared/table-mark/table-mark';
 import { ReservationCriteria, SelectedSlot } from '../../reservation.models';
 import { TimeSlotList } from '../time-slot-list/time-slot-list';
-
-const numberNames = [
-  'uno',
-  'dos',
-  'tres',
-  'cuatro',
-  'cinco',
-  'seis',
-  'siete',
-  'ocho',
-  'nueve',
-  'diez',
-];
 
 // Busca horarios (personas, día y zona) y avisa cuál eligió el cliente.
 // Lo usan la página de reservar y la de modificar, igual que en la web.
@@ -84,10 +71,8 @@ export class AvailabilityForm implements OnInit {
   protected readonly message = signal('');
   protected readonly times = signal<string[]>([]);
   protected readonly otherZone = signal<AvailabilityResponse['otra_zona']>(null);
-  // "Mesa para cuatro". Si se escriben más de 10, la API avisa el máximo (RF-13)
-  protected readonly peopleName = computed(
-    () => numberNames[this.partySize() - 1] ?? String(this.partySize() || ''),
-  );
+  // "Mesa para ti y tu pareja". Si se escriben más de 10, la API avisa el máximo (RF-13)
+  protected readonly title = computed(() => partyTitle(this.partySize()));
   // Los próximos 7 días como botones; otro día, con el calendario de "Otra fecha"
   protected readonly days = Array.from({ length: 7 }, (_, index) => {
     const value = todayInputValue(index);

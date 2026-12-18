@@ -1,28 +1,26 @@
 <section class="party">
-  <div>
-    <h1 class="page-title">Mesa para {{ peopleName() }}</h1>
-    <div class="stepper">
-      <ion-button
-        shape="round"
-        aria-label="Una persona menos"
-        [disabled]="partySize() <= 1"
-        (click)="changePeople(-1)"
-      >
-        <ion-icon slot="icon-only" name="remove"></ion-icon>
-      </ion-button>
-      <ion-input
-        id="personas"
-        type="number"
-        inputmode="numeric"
-        min="1"
-        aria-label="Personas"
-        [value]="partySize()"
-        (ionChange)="partySize.set(+$any($event.target).value); criteriaChanged()"
-      ></ion-input>
-      <ion-button shape="round" aria-label="Una persona más" (click)="changePeople(1)">
-        <ion-icon slot="icon-only" name="add"></ion-icon>
-      </ion-button>
-    </div>
+  <h1 class="page-title">{{ title() }}</h1>
+  <div class="stepper">
+    <ion-button
+      shape="round"
+      aria-label="Una persona menos"
+      [disabled]="partySize() <= 1"
+      (click)="changePeople(-1)"
+    >
+      <ion-icon slot="icon-only" name="remove"></ion-icon>
+    </ion-button>
+    <ion-input
+      id="personas"
+      type="number"
+      inputmode="numeric"
+      min="1"
+      aria-label="Personas"
+      [value]="partySize()"
+      (ionChange)="partySize.set(+$any($event.target).value); criteriaChanged()"
+    ></ion-input>
+    <ion-button shape="round" aria-label="Una persona más" (click)="changePeople(1)">
+      <ion-icon slot="icon-only" name="add"></ion-icon>
+    </ion-button>
   </div>
   <app-table-mark class="lively" [people]="partySize()" [round]="zone() !== 'Interior'" />
 </section>
@@ -50,7 +48,7 @@
     <ion-datetime-button datetime="fecha" aria-labelledby="otra-fecha"></ion-datetime-button>
   </div>
 
-  <span class="field-label" id="zona-titulo">Zona</span>
+  <span class="field-label" id="zona-titulo">Elige tu ambiente</span>
   <ion-segment
     aria-labelledby="zona-titulo"
     [value]="zone()"

@@ -31,21 +31,21 @@ Para volver a entrar: **Ingresar**, con tu correo y contraseña. Para salir: **S
 
 ### Reservar una mesa
 La reserva se hace en una sola pantalla y puede empezar en la página de inicio sin haber ingresado:
-1. **Personas:** usa − y + (de 1 a 10).
+1. **Personas:** usa − y + (de 1 a 10). El título cambia con el grupo ("Mesa para ti", "Mesa para ti y tu pareja"… y desde 5, "Mesa para ti y tu familia"); el número exacto está junto a los botones.
 2. **Día:** pulsa uno de los próximos días o elige **Otra fecha** en el calendario. Los lunes el restaurante está cerrado.
-3. **Zona:** *Sin preferencia*, *Interior* o *Terraza*.
+3. **Elige tu ambiente:** *Sin preferencia*, *Interior* o *Terraza*.
 4. Pulsa **Ver horarios**. Si no habías ingresado, el sistema te lo pide y después vuelve a tu búsqueda.
 5. Elige una hora. Las horas aparecen cada 30 minutos, separadas en mediodía y noche.
 6. En **Revisa y confirma** puedes escribir una nota (alergias, silla para niño, máximo 200 caracteres). Pulsa **Confirmar reserva**.
 
-La reserva queda **Confirmada** con un código como `RES-20261217-0003`. El restaurante asigna la mesa más pequeña en la que cabe tu grupo. Si en la zona que elegiste no queda lugar, el sistema te avisa si hay horarios en la otra zona; solo cambia de zona si tú lo eliges.
+La reserva queda **Confirmada** con un código como `RES-20261217-0003`. El restaurante asigna la mesa más pequeña en la que cabe tu grupo. Si en el ambiente que elegiste no queda lugar, el sistema te avisa si hay horarios en el otro; solo cambia de ambiente si tú lo eliges.
 
 Para grupos de más de 10 personas hay que llamar al restaurante.
 
 ### Ver, modificar y cancelar
 - **Mis reservas** muestra las **Próximas** y el **Historial**, con su estado.
 - **Ver** abre el detalle.
-- **Modificar** permite cambiar el día, la hora, las personas o la zona. Si el nuevo horario no está disponible, la reserva original queda igual.
+- **Modificar** permite cambiar el día, la hora, las personas o el ambiente. Si el nuevo horario no está disponible, la reserva original queda igual.
 - **Cancelar** pide confirmación y no se puede deshacer.
 - Solo puedes modificar o cancelar **hasta 2 horas antes**. Después, llama al restaurante.
 
@@ -74,7 +74,7 @@ La app de Android hace lo mismo que la web para el cliente, con la misma cuenta.
 
 - **Ingresar** o **Crear cuenta** al abrirla. La sesión dura 7 días aunque cierres la app.
 - Cuatro pestañas abajo:
-  - **Reservar:** en 3 pasos. Primero eliges personas, zona y día (los próximos 7 días son botones; para otro día, **Otra fecha**) y pulsas **Ver horarios**. Luego eliges la hora y, por último, **Confirmar reserva**.
+  - **Reservar:** en 3 pasos. Primero eliges personas, ambiente y día (los próximos 7 días son botones; para otro día, **Otra fecha**) y pulsas **Ver horarios**. Luego eliges la hora y, por último, **Confirmar reserva**.
   - **Mis reservas:** próximas e historial. Al tocar una se abre su detalle, con **Modificar** y **Cancelar**.
   - **Avisos:** las notificaciones; un punto marca las nuevas.
   - **Perfil:** tus datos, cambiar contraseña, cerrar sesión y eliminar la cuenta.

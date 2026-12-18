@@ -13,6 +13,8 @@ export class SearchFields {
   readonly zone = model.required<string>();
   // El inicio muestra las personas en el título, con sus propios botones
   readonly showPeople = input(true);
+  // Al cliente se le habla de "ambiente"; el personal sigue con "Zona", como en su panel
+  readonly zoneLabel = input('Elige tu ambiente');
 
   protected readonly today = todayInputValue();
   // Los próximos 7 días como botones; los demás, con el campo de fecha
