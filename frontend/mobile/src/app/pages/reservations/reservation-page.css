@@ -1,3 +1,10 @@
+/* Saludo con la sesión iniciada, encima de la franja amarilla */
+.hello {
+  margin: 0 0 0.5rem;
+  color: var(--color-mangrove);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
 .chosen-slot {
   margin-bottom: 1rem;
   padding: 1rem;

@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
 })
@@ -12,6 +13,16 @@ export class SiteHeader {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
+  // "Hola, Ana": solo el primer nombre, para que quepa. El cliente va a su perfil; el
+  // personal y el administrador, a su panel
+  protected readonly account = computed(() => {
+    const user = this.auth.user();
+    if (!user) return null;
+    const name = user.nombre.trim().split(/\s+/)[0];
+    if (user.rol === 'cliente') return { name, link: '/perfil', goal: 'ir a mi perfil' };
+    const link = user.rol === 'administrador' ? '/admin' : '/personal';
+    return { name, link, goal: 'ir al panel' };
+  });
 
   protected toggleMenu(): void {
     this.menuOpen.update((isOpen) => !isOpen);

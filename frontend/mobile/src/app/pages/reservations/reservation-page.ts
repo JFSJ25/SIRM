@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -50,6 +50,8 @@ type ReservationStep = 'search' | 'details' | 'confirmation';
 export class ReservationPage {
   private readonly reservations = inject(ReservationsService);
   protected readonly user = inject(AuthService).user;
+  // "Hola, Ana" sobre la búsqueda: muestra que la sesión está iniciada (solo el primer nombre)
+  protected readonly firstName = computed(() => this.user()?.nombre.trim().split(/\s+/)[0] ?? '');
   protected readonly step = signal<ReservationStep>('search');
   // Lo que el cliente ya había buscado en esta sesión; si hay algo, se consulta solo
   protected readonly search = inject(ReservationSearchService);

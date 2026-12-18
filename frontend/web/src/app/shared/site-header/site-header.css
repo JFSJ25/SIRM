@@ -62,6 +62,41 @@
 .nav-cta {
   margin-left: 0.5rem;
 }
+/* Saludo con la sesión iniciada ("Hola, Ana"). Dos copias del mismo enlace: "wide" dentro
+   de la barra ancha y "compact" junto al botón del menú; solo se ve una a la vez */
+.account {
+  min-height: 44px;
+  padding: 0 0.875rem 0 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 10px;
+  color: var(--color-mangrove);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.account:hover {
+  background: rgb(12 59 58 / 10%);
+}
+.account.active .name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+.account .material-symbol {
+  font-size: 26px;
+}
+/* Un nombre largo se corta con "…" en lugar de empujar la barra */
+.account .name {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.account.compact {
+  display: none;
+}
+
 /* Separa las páginas del restaurante de los enlaces de la cuenta */
 .nav-divider {
   width: 1px;
@@ -78,6 +113,13 @@
 @media (max-width: 1340px) {
   .site-header {
     min-height: 64px;
+  }
+  .account.wide {
+    display: none;
+  }
+  .account.compact {
+    margin-left: auto;
+    display: flex;
   }
   .menu-toggle {
     width: 44px;
@@ -121,5 +163,44 @@
     width: auto;
     height: 1px;
     margin: 0.5rem 0;
+  }
+}
+
+/* En el teléfono hay poco espacio: solo el nombre, sin "Hola," */
+@media (max-width: 575px) {
+  .site-header {
+    gap: 0.5rem;
+  }
+  .account.compact {
+    padding-inline: 0.375rem;
+  }
+  .account .hello {
+    display: none;
+  }
+  .account .name {
+    max-width: 6.5rem;
+  }
+}
+
+/* En pantallas angostas el nombre del restaurante se achica, y bajo 360 px queda solo el
+   logo (el nombre sigue ahí para el lector de pantalla): así el saludo y el botón del
+   menú caben sin salirse de la pantalla */
+@media (max-width: 400px) {
+  .brand {
+    font-size: 1.125rem;
+  }
+  .brand img {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 359px) {
+  .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

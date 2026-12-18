@@ -97,6 +97,10 @@ describe('ReservationPage', () => {
     expect(teaser?.textContent).toContain('Mira la carta');
   });
 
+  it('greets the customer by the first name, to show the session is open', () => {
+    expect(page.querySelector('.hello')?.textContent?.trim()).toBe('Hola, Ana');
+  });
+
   it('names the party in the title and asks for the day chosen with its button', () => {
     expect(page.querySelector('h1')?.textContent).toContain('Mesa para ti y tu pareja');
     // Desde 5 el título ya no dice el número; el número queda en el campo entre − y +

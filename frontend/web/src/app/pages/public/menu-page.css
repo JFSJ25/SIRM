@@ -221,3 +221,13 @@
     font-size: 0.9375rem;
   }
 }
+
+/* En pantallas muy angostas un precio largo ("$4.25 pequeña · $6.75 grande") pasa a dos
+   líneas, alineado a la derecha, en lugar de salirse de la pantalla */
+@media (max-width: 400px) {
+  .price {
+    flex-shrink: 1;
+    white-space: normal;
+    text-align: right;
+  }
+}

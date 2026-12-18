@@ -85,6 +85,10 @@ Los mismos títulos que la web ("Mesa para ti" … "Mesa para ti y tu familia", 
 
 **Corregido:** el botón + de la búsqueda (Reservar en la app, `/reservar` en la web, también para el personal) no tenía tope; dependía de que la API rechazara más de 10 personas (RF-13). Se notó cuando el título dejó de mostrar el número. Ahora se desactiva en 10 (RN-10), como ya hacía el del inicio de la web. Escribir un número mayor en el campo sigue llegando a la API, que responde con el máximo (`reservation-page.spec.ts › stops the + button at 10 people…`, en la web y en la app).
 
+## Saludo con la sesión iniciada (17 de diciembre de 2026)
+
+"Hola, Ana" (primer nombre) sobre la franja amarilla de Reservar, la primera pantalla al ingresar. No va en la barra superior porque a 360 px ya lleva el logo y dos íconos. Comprobado con 38 pruebas (`reservation-page.spec.ts › greets the customer…`) y una captura a 360 px.
+
 ## Prueba en Android (CA-01, CA-12, RNF-21, RNF-23, RNF-35)
 
 APK de depuración (`frontend/mobile/android/app/build/outputs/apk/debug/app-debug.apk`, 5 MB) instalado con `adb install -r` en el emulador. Las dos APIs y la web corrían a la vez en el PC: `api-web` en el 3000, `api-mobile` en el 3001 y la web en el 4200, todas sobre la base `sirm`. Capturas en [capturas_app](capturas_app).

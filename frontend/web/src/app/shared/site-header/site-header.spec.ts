@@ -1,0 +1,46 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { AuthUser } from '../../core/auth/auth.models';
+import { SiteHeader } from './site-header';
+
+describe('SiteHeader', () => {
+  function open(user: Partial<AuthUser> | null): HTMLElement {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { user: signal(user), logout: () => undefined } },
+      ],
+    });
+    const fixture = TestBed.createComponent(SiteHeader);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('greets the customer by the first name and leads to the profile', () => {
+    const page = open({ nombre: 'Ana María Pérez', rol: 'cliente' });
+    // Dos copias del saludo (barra ancha y menú plegado); el CSS muestra una sola
+    const greetings = page.querySelectorAll<HTMLAnchorElement>('a.account');
+    expect(greetings).toHaveLength(2);
+    for (const greeting of greetings) {
+      expect(greeting.getAttribute('href')).toBe('/perfil');
+      expect(greeting.querySelector('.name')?.textContent?.trim()).toBe('Hola, Ana');
+      // El lector de pantalla dice también adónde lleva
+      expect(greeting.textContent).toContain('ir a mi perfil');
+    }
+    // El saludo reemplaza a "Mi perfil": no se repite el enlace
+    const links = [...page.querySelectorAll('.main-nav a')].map((a) => a.textContent?.trim());
+    expect(links).not.toContain('Mi perfil');
+  });
+
+  it('leads the staff to their panel and greets nobody without a session', () => {
+    const staff = open({ nombre: 'Luis Mora', rol: 'personal' });
+    expect(staff.querySelector('a.account')?.getAttribute('href')).toBe('/personal');
+    expect(staff.querySelector('a.account')?.textContent).toContain('ir al panel');
+
+    TestBed.resetTestingModule();
+    const visitor = open(null);
+    expect(visitor.querySelector('a.account')).toBeNull();
+  });
+});

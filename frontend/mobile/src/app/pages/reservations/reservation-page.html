@@ -18,6 +18,9 @@
 <ion-content class="ion-padding">
   @switch (step()) {
     @case ('search') {
+      @if (firstName()) {
+        <p class="hello">Hola, {{ firstName() }}</p>
+      }
       <app-availability-form
         [initial]="slot() ?? initial"
         (criteriaChange)="search.save($event)"

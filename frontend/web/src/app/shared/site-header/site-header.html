@@ -1,8 +1,13 @@
 <header class="site-header">
   <a class="brand" routerLink="/" (click)="closeMenu()">
     <img src="brand-mark.svg" alt="" width="40" height="40" />
-    Hermos Restobar
+    <span class="brand-name">Hermos Restobar</span>
   </a>
+  <!-- Saludo con la sesión iniciada. En pantalla ancha va dentro de la barra, en lugar de
+       "Mi perfil"; con el menú plegado queda a la vista junto al botón del menú -->
+  @if (account(); as account) {
+    <ng-container *ngTemplateOutlet="greeting; context: { $implicit: account, place: 'compact' }" />
+  }
   <button
     class="menu-toggle"
     type="button"
@@ -41,9 +46,13 @@
         <a routerLink="/notificaciones" routerLinkActive="active" (click)="closeMenu()"
           >Notificaciones</a
         >
-        <a routerLink="/perfil" routerLinkActive="active" (click)="closeMenu()">Mi perfil</a>
       } @else {
         <a [routerLink]="user.rol === 'administrador' ? '/admin' : '/personal'">Ir al panel</a>
+      }
+      @if (account(); as account) {
+        <ng-container
+          *ngTemplateOutlet="greeting; context: { $implicit: account, place: 'wide' }"
+        />
       }
       <button class="nav-logout" type="button" (click)="logout()">Salir</button>
     } @else {
@@ -56,3 +65,16 @@
     }
   </nav>
 </header>
+
+<ng-template #greeting let-account let-place="place">
+  <a
+    class="account {{ place }}"
+    [routerLink]="account.link"
+    routerLinkActive="active"
+    (click)="closeMenu()"
+  >
+    <span class="material-symbol" aria-hidden="true">account_circle</span>
+    <span class="name"><span class="hello">Hola, </span>{{ account.name }}</span>
+    <span class="visually-hidden">, {{ account.goal }}</span>
+  </a>
+</ng-template>

@@ -137,5 +137,12 @@ El menú y el inicio llevan fotos de los platos para llamar la atención del cli
 
 **Corregido:** el botón + de la búsqueda (Reservar en la app, `/reservar` en la web, también para el personal) no tenía tope; dependía de que la API rechazara más de 10 personas (RF-13). Se notó cuando el título dejó de mostrar el número. Ahora se desactiva en 10 (RN-10), como ya hacía el del inicio de la web. Escribir un número mayor en el campo sigue llegando a la API, que responde con el máximo (`reservation-page.spec.ts › stops the + button at 10 people…`, en la web y en la app).
 
+## Saludo con la sesión iniciada (17 de diciembre de 2026)
+- **"Hola, Ana"** (solo el primer nombre) en la barra superior, con un ícono de persona. En pantalla ancha reemplaza a "Mi perfil", en el mismo lugar; con el menú plegado (menos de 1340 px) queda a la vista junto al botón del menú, sin abrirlo; en el teléfono (menos de 576 px) dice solo "Ana". Un nombre largo se corta con "…". Lleva al perfil; al personal y al administrador, a su panel.
+- **Accesibilidad:** el nombre accesible es "Hola, Ana, ir a mi perfil", que contiene el texto visible (WCAG 2.5.3). Las dos copias del enlace nunca se ven a la vez, así que el lector de pantalla y el tabulador encuentran una sola.
+- **Corregido de paso:** a 320 px la página se salía de la pantalla. Bajo 400 px el nombre del restaurante se achica y bajo 360 px queda solo el logo (el nombre sigue para el lector de pantalla); en la carta, un precio largo pasa a dos líneas. Medido en Chrome a 320, 360, 375, 390, 414, 820, 1200, 1366 y 1440 px, con y sin sesión: ninguna página se sale.
+
+**Cómo se comprobó:** 65 pruebas de la web (`site-header.spec.ts`, nueva).
+
 ## Observaciones
 1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.
