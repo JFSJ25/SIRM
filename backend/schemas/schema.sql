@@ -40,7 +40,10 @@ CREATE TABLE usuarios (
                      CHECK (rol IN ('cliente', 'personal', 'administrador')),
     estado           varchar(20) NOT NULL DEFAULT 'activo'
                      CHECK (estado IN ('activo', 'inactivo')),
-    creado_en        timestamptz NOT NULL DEFAULT now()
+    creado_en        timestamptz NOT NULL DEFAULT now(),
+    -- Límite de contraseñas incorrectas seguidas (RNF-41)
+    intentos_fallidos smallint NOT NULL DEFAULT 0 CHECK (intentos_fallidos >= 0),
+    bloqueado_hasta  timestamptz
 );
 
 -- Correo único sin distinguir mayúsculas (RF-02)
@@ -206,6 +209,8 @@ INSERT INTO configuracion (clave, valor, descripcion, minimo, maximo) VALUES
     ('correo_minutos_entre_intentos', '5', 'Espera antes de reintentar un correo fallido (minutos)', 1, 120),
     ('duracion_reserva_hasta_6_minutos', '90', 'Duración para grupos de hasta 6 personas (minutos)', 30, 240),
     ('duracion_reserva_mas_de_6_minutos', '120', 'Duración para grupos de 7 a 10 personas (minutos)', 30, 240),
+    ('ingreso_maximo_intentos', '10', 'Contraseñas incorrectas seguidas antes de pausar el ingreso de una cuenta', 1, 100),
+    ('ingreso_minutos_espera', '15', 'Duración de la pausa del ingreso (minutos)', 1, 1440),
     ('intervalo_horarios_minutos', '30', 'Intervalo entre los horarios ofrecidos (minutos)', 15, 120),
     ('limite_cambios_cliente_horas', '2', 'Horas antes en que el cliente todavía puede modificar o cancelar', 0, 72),
     ('maximo_caracteres_observaciones', '200', 'Longitud máxima de las observaciones (caracteres)', 1, 200),
@@ -1213,6 +1218,31 @@ BEGIN
 
     -- Guardan el correo en "destinatario"
     DELETE FROM notificaciones WHERE usuario_id = p_usuario_id;
+END;
+$$;
+
+
+-- 021: límite de contraseñas incorrectas seguidas al ingresar (RNF-41)
+
+-- La llaman las dos APIs después de comparar la contraseña, así los fallos en la web y en la app se suman.
+-- Al llegar al máximo pausa el ingreso y empieza a contar de nuevo; un ingreso correcto borra la cuenta.
+CREATE OR REPLACE FUNCTION fn_registrar_ingreso(p_usuario_id bigint, p_correcto boolean) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_maximo integer := fn_config('ingreso_maximo_intentos')::integer;
+    v_espera interval := fn_config('ingreso_minutos_espera')::integer * interval '1 minute';
+BEGIN
+    IF p_correcto THEN
+        UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL
+        WHERE id = p_usuario_id AND (intentos_fallidos > 0 OR bloqueado_hasta IS NOT NULL);
+        RETURN;
+    END IF;
+
+    -- Un solo UPDATE: dos fallos a la vez cuentan como dos
+    UPDATE usuarios
+    SET intentos_fallidos = CASE WHEN intentos_fallidos + 1 >= v_maximo THEN 0 ELSE intentos_fallidos + 1 END,
+        bloqueado_hasta = CASE WHEN intentos_fallidos + 1 >= v_maximo THEN now() + v_espera ELSE bloqueado_hasta END
+    WHERE id = p_usuario_id;
 END;
 $$;
 

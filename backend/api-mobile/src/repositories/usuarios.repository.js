@@ -20,13 +20,20 @@ export const buscarUsuarioPorIdRepository = async (id) => {
   return resultado.rows[0]
 }
 
+// minutos_espera: los que faltan de la pausa por contraseñas incorrectas, o null si puede ingresar (RNF-41)
 export const buscarUsuarioPorCorreoRepository = async (correo) => {
   const resultado = await pool.query(
-    `SELECT id, nombre, correo, telefono, rol, estado, creado_en, contrasena_hash
+    `SELECT id, nombre, correo, telefono, rol, estado, creado_en, contrasena_hash,
+            CASE WHEN bloqueado_hasta > now()
+                 THEN ceil(extract(epoch FROM bloqueado_hasta - now()) / 60)::integer END AS minutos_espera
      FROM usuarios WHERE lower(correo) = lower($1)`,
     [correo]
   )
   return resultado.rows[0]
+}
+
+export const registrarIngresoRepository = async (id, correcto) => {
+  await pool.query('SELECT fn_registrar_ingreso($1, $2)', [id, correcto])
 }
 
 export const buscarHashRepository = async (id) => {

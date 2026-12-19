@@ -102,3 +102,15 @@ test('CA-12 y RNF-23: las reglas rechazadas dan el mismo mensaje y el mismo cód
   const buscar = await enLasDos('GET', `/api/reservas/${ajena.codigo}`)
   assert.equal(buscar.estado, 404)
 })
+
+test('RNF-41: las contraseñas incorrectas en la web y en la app se suman', async () => {
+  const { usuario: { correo } } = await registrar()
+  const ingresar = (api, contrasena) => pedir('POST', '/api/auth/ingresar', { api, cuerpo: { correo, contrasena } })
+  for (let i = 0; i < 5; i += 1) {
+    assert.equal((await ingresar(API_WEB, 'no es esta')).estado, 401)
+    assert.equal((await ingresar(undefined, 'no es esta')).estado, 401)
+  }
+  const [enWeb, enMovil] = [await ingresar(API_WEB, CONTRASENA), await ingresar(undefined, CONTRASENA)]
+  assert.deepEqual([enWeb.estado, enWeb.mensaje], [429, enMovil.mensaje])
+  assert.equal(enMovil.estado, 429)
+})

@@ -129,7 +129,7 @@ test('RF-47 y CA-08: los turnos cambian la disponibilidad', async () => {
 
 test('RF-48 y CA-08: los parámetros cambian la disponibilidad y respetan su rango', async () => {
   const { configuracion } = await admin('GET', 'configuracion')
-  assert.equal(configuracion.length, 15) // zona_horaria no se edita
+  assert.equal(configuracion.length, 17) // zona_horaria no se edita
   const intervalo = configuracion.find((p) => p.clave === 'intervalo_horarios_minutos')
   assert.deepEqual([intervalo.valor, intervalo.minimo, intervalo.maximo], [30, 15, 120])
 

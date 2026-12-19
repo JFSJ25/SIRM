@@ -37,6 +37,11 @@ export const ingresar = async (req, res) => {
     if (!sesion) {
       return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' })
     }
+    if (sesion.minutosEspera) {
+      return res.status(429).json({
+        mensaje: `Demasiadas contraseñas incorrectas. Vuelve a intentarlo en ${sesion.minutosEspera} min`
+      })
+    }
     if (sesion.usuario.estado !== 'activo') {
       return res.status(403).json({ mensaje: 'Tu cuenta está desactivada. Contacta al restaurante' })
     }

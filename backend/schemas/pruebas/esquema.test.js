@@ -12,7 +12,7 @@ const filas = async (consulta, parametros) => (await base.query(consulta, parame
 test('schema.sql crea la base con los datos de la sección 3 del alcance', async () => {
   const mesas = await filas('SELECT capacidad, count(*)::int AS total FROM mesas GROUP BY 1 ORDER BY 1')
   assert.deepEqual(mesas.map((m) => [m.capacidad, m.total]), [[2, 6], [4, 8], [6, 3], [10, 1]])
-  assert.equal((await filas('SELECT clave FROM configuracion')).length, 16)
+  assert.equal((await filas('SELECT clave FROM configuracion')).length, 18)
   // El siguiente id no choca con los datos base
   await enTransaccion(() => base, (bd) =>
     bd.query('INSERT INTO mesas (numero, capacidad, zona_id) VALUES (19, 4, 1)'))()

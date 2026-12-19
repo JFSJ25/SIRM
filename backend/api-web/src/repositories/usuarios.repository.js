@@ -20,13 +20,20 @@ export const buscarUsuarioPorIdRepository = async (id) => {
   return resultado.rows[0]
 }
 
+// minutos_espera: los que faltan de la pausa por contraseñas incorrectas, o null si puede ingresar (RNF-41)
 export const buscarUsuarioPorCorreoRepository = async (correo) => {
   const resultado = await pool.query(
-    `SELECT id, nombre, correo, telefono, rol, estado, creado_en, contrasena_hash
+    `SELECT id, nombre, correo, telefono, rol, estado, creado_en, contrasena_hash,
+            CASE WHEN bloqueado_hasta > now()
+                 THEN ceil(extract(epoch FROM bloqueado_hasta - now()) / 60)::integer END AS minutos_espera
      FROM usuarios WHERE lower(correo) = lower($1)`,
     [correo]
   )
   return resultado.rows[0]
+}
+
+export const registrarIngresoRepository = async (id, correcto) => {
+  await pool.query('SELECT fn_registrar_ingreso($1, $2)', [id, correcto])
 }
 
 export const buscarHashRepository = async (id) => {
@@ -58,10 +65,12 @@ export const obtenerPersonalRepository = async () => {
   return resultado.rows
 }
 
-// Con contrasenaHash null conserva la contraseña actual
+// Con contrasenaHash null conserva la contraseña actual; una nueva quita la pausa del ingreso (RNF-41)
 export const editarPersonalRepository = async (id, { nombre, correo, contrasenaHash }) => {
   const resultado = await pool.query(
-    `UPDATE usuarios SET nombre = $2, correo = $3, contrasena_hash = coalesce($4, contrasena_hash)
+    `UPDATE usuarios SET nombre = $2, correo = $3, contrasena_hash = coalesce($4, contrasena_hash),
+       intentos_fallidos = CASE WHEN $4::text IS NULL THEN intentos_fallidos ELSE 0 END,
+       bloqueado_hasta = CASE WHEN $4::text IS NULL THEN bloqueado_hasta END
      WHERE id = $1 AND rol = 'personal'
      RETURNING id, nombre, correo, estado`,
     [id, nombre, correo, contrasenaHash]
@@ -80,10 +89,11 @@ export const cambiarEstadoUsuarioRepository = async (id, estado) => {
   return resultado.rows[0]
 }
 
-// Las mismas cuentas que cambiarEstadoUsuarioRepository: clientes y personal que no se eliminaron
+// Las mismas cuentas que cambiarEstadoUsuarioRepository: clientes y personal que no se eliminaron.
+// También quita la pausa del ingreso (RNF-41)
 export const restablecerContrasenaRepository = async (id, contrasenaHash) => {
   const resultado = await pool.query(
-    `UPDATE usuarios SET contrasena_hash = $2
+    `UPDATE usuarios SET contrasena_hash = $2, intentos_fallidos = 0, bloqueado_hasta = NULL
      WHERE id = $1 AND rol <> 'administrador' AND contrasena_hash <> 'eliminada'
      RETURNING id, nombre, rol`,
     [id, contrasenaHash]
