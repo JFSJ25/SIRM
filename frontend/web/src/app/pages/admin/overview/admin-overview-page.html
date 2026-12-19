@@ -10,6 +10,17 @@
   <p class="alert alert-danger" role="alert">{{ error() }}</p>
 }
 
+@if (relocations() > 0) {
+  <p class="relocation-alert alert alert-warning">
+    {{
+      relocations() === 1
+        ? '1 reserva está en una mesa que no se va a usar.'
+        : relocations() + ' reservas están en mesas que no se van a usar.'
+    }}
+    <a class="alert-link" routerLink="/personal">Resolver en Reservas</a>
+  </p>
+}
+
 @if (summary(); as summary) {
   <dl class="figures">
     <div>

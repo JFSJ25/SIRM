@@ -12,6 +12,9 @@
         @if (noShowAlert()) {
           <span class="badge status-no-show">Varias inasistencias</span>
         }
+        @if (needsTable()) {
+          <span class="badge status-no-show">Mesa fuera de servicio</span>
+        }
       </h4>
       <p>
         {{ formatPeople(reservation().personas) }} en la mesa {{ reservation().mesa }},

@@ -11,6 +11,7 @@ import {
   Customer,
   DaySummary,
   NoShowAlert,
+  RelocationAlert,
   ReservationFilters,
   StaffReservation,
   StaffReservationRequest,
@@ -43,6 +44,12 @@ export class StaffService {
     return this.http
       .get<{ alertas: NoShowAlert[] }>('/api/personal/alertas-inasistencia')
       .pipe(map((response) => response.alertas));
+  }
+
+  getRelocationAlerts(): Observable<RelocationAlert[]> {
+    return this.http
+      .get<{ reservas: RelocationAlert[] }>('/api/personal/reservas-por-reubicar')
+      .pipe(map((response) => response.reservas));
   }
 
   getTableGrid(date: string): Observable<TableSlot[]> {

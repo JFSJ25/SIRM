@@ -48,12 +48,13 @@ describe('StaffReservationsPage', () => {
 
   afterEach(() => http.verify());
 
-  // Responde las tres consultas de la página y devuelve los filtros enviados
-  function load(reservations: object[], alerts: object[] = []): string {
+  // Responde las consultas de la página y devuelve los filtros enviados
+  function load(reservations: object[], alerts: object[] = [], relocations: object[] = []): string {
     const list = http.expectOne((request) => request.url === '/api/personal/reservas');
     list.flush({ reservas: reservations });
     http.expectOne('/api/personal/resumen-dia').flush({ resumen: summary });
     http.expectOne('/api/personal/alertas-inasistencia').flush({ alertas: alerts });
+    http.expectOne('/api/personal/reservas-por-reubicar').flush({ reservas: relocations });
     fixture.detectChanges();
     return list.request.params.toString();
   }
@@ -98,6 +99,43 @@ describe('StaffReservationsPage', () => {
     const cards = page.querySelectorAll('.reservation-card');
     expect(cards[0].textContent).toContain('Varias inasistencias');
     expect(cards[1].textContent).not.toContain('Varias inasistencias');
+  });
+
+  it('warns about reservations on tables out of service until they are solved (RF-60)', () => {
+    const relocation = { ...reservation, motivo: 'Mesa desactivada', hay_mesa: true };
+    const noTable = {
+      ...relocation,
+      codigo: 'RES-2',
+      motivo: 'Bloqueo: Limpieza',
+      hay_mesa: false,
+    };
+    load([reservation, { ...reservation, codigo: 'RES-3' }], [], [relocation, noTable]);
+    const items = page.querySelectorAll('.relocation-alerts li');
+    expect(items[0].textContent).toContain('Hay otra mesa libre');
+    expect(items[1].textContent).toContain('Sin otra mesa libre');
+    const cards = page.querySelectorAll('.reservation-card');
+    expect(cards[0].textContent).toContain('Mesa fuera de servicio');
+    expect(cards[1].textContent).not.toContain('Mesa fuera de servicio');
+
+    // Atender deja solo esa reserva, aunque hubiera otro filtro
+    const zone = page.querySelector('#filtro-zona') as HTMLSelectElement;
+    zone.value = 'Terraza';
+    zone.dispatchEvent(new Event('change'));
+    load([], [], [relocation]);
+    click('.attend-button');
+    const sent = load([reservation], [], [relocation]);
+    expect(sent).toContain(`fecha=2026-12-15&estado=todas&zona=todas&cliente=${code}`);
+    expect(zone.value).toBe('todas');
+
+    click('.table-button');
+    http
+      .expectOne(`/api/personal/reservas/${code}/mesas-disponibles`)
+      .flush({ mesas: [{ id: '9', numero: 2, capacidad: 2, zona: 'Interior' }] });
+    fixture.detectChanges();
+    click('.table-form [type="submit"]');
+    http.expectOne(`/api/personal/reservas/${code}/mesa`).flush({});
+    load([{ ...reservation, mesa: 2 }]);
+    expect(page.querySelector('.relocation-alerts')).toBeNull();
   });
 
   it('offers the actions of each status and shows why the API rejects one (CP-19)', () => {

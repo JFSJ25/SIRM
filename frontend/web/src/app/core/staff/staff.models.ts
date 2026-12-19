@@ -47,6 +47,20 @@ export interface NoShowAlert {
   ultima_inasistencia: string;
 }
 
+// Reserva cuya mesa quedó fuera de servicio (RF-60)
+export interface RelocationAlert {
+  codigo: string;
+  nombre_contacto: string;
+  telefono_contacto: string;
+  fecha: string;
+  hora: string;
+  personas: number;
+  mesa: number;
+  zona: string;
+  motivo: string;
+  hay_mesa: boolean; // hay otra mesa libre a la misma hora
+}
+
 export interface Customer {
   id: string;
   nombre: string;

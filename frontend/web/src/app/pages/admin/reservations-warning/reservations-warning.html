@@ -2,7 +2,7 @@
   <h2 class="section-title mb-2">{{ title() }}</h2>
   <p>
     {{ warning().mensaje }}. Si continúas, cámbialas de mesa, modifícalas o cancélalas desde
-    Reservas.
+    Reservas: ahí seguirá el aviso hasta que las resuelvas.
   </p>
   <ul>
     @for (reservation of warning().reservas; track reservation.codigo) {

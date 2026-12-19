@@ -6,7 +6,7 @@ import { DaySummary, StaffReservation } from '../../../core/staff/staff.models';
 import { StaffService } from '../../../core/staff/staff.service';
 import { formatDate, statusColors, statusLabel, todayInputValue } from '../../../shared/format';
 
-// Resumen y agenda de hoy (RF-40), con los mismos datos que ve el personal
+// Resumen y agenda de hoy (RF-40, RF-60), con los mismos datos que ve el personal
 @Component({
   selector: 'app-admin-overview-page',
   imports: [RouterLink],
@@ -16,6 +16,7 @@ export class AdminOverviewPage {
   protected readonly today = todayInputValue();
   protected readonly summary = signal<DaySummary | null>(null);
   protected readonly reservations = signal<StaffReservation[]>([]);
+  protected readonly relocations = signal(0); // reservas en mesas fuera de servicio
   protected readonly error = signal('');
   protected readonly formatDate = formatDate;
   protected readonly statusColors = statusColors;
@@ -26,10 +27,12 @@ export class AdminOverviewPage {
     forkJoin({
       summary: staff.getDaySummary(),
       reservations: staff.getReservations({ fecha: this.today, estado: 'activas' }),
+      relocations: staff.getRelocationAlerts(),
     }).subscribe({
-      next: ({ summary, reservations }) => {
+      next: ({ summary, reservations, relocations }) => {
         this.summary.set(summary);
         this.reservations.set(reservations);
+        this.relocations.set(relocations.length);
       },
       error: (error: unknown) => this.error.set(apiErrorMessage(error)),
     });

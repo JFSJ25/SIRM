@@ -1,6 +1,24 @@
 summary {
   font-weight: 600;
 }
+.relocation-alerts ul {
+  max-height: 320px;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.relocation-alerts li {
+  padding: 0.625rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.relocation-alerts li > div {
+  flex: 1 1 260px;
+}
 .filters {
   margin-bottom: 1.5rem;
   padding: 1rem 1.25rem 1.25rem;
@@ -16,6 +34,9 @@ summary {
 }
 .filters > .customer-filter {
   flex: 2 1 240px;
+}
+.list-head h2:focus {
+  outline: none;
 }
 .list-head {
   margin-bottom: 0.75rem;

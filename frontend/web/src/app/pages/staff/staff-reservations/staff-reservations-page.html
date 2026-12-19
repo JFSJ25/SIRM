@@ -26,6 +26,46 @@
   </dl>
 }
 
+@if (relocations().length > 0) {
+  <section class="relocation-alerts alert alert-warning" aria-labelledby="por-reubicar">
+    <h2 class="section-title mb-1" id="por-reubicar">
+      {{
+        relocations().length === 1
+          ? '1 reserva necesita atención'
+          : relocations().length + ' reservas necesitan atención'
+      }}
+    </h2>
+    <p class="mb-0">Su mesa no se va a usar. Cámbialas de mesa, modifícalas o cancélalas.</p>
+    <ul>
+      @for (alert of relocations(); track alert.codigo) {
+        <li>
+          <div>
+            <strong>{{ alert.nombre_contacto }}</strong>, tel. {{ alert.telefono_contacto }}:
+            {{ formatDate(alert.fecha) }} a las {{ alert.hora }},
+            {{ formatPeople(alert.personas) }}, mesa {{ alert.mesa }}.
+            <span class="d-block text-break">
+              {{ alert.motivo }}.
+              {{
+                alert.hay_mesa
+                  ? 'Hay otra mesa libre a esa hora.'
+                  : 'Sin otra mesa libre: modifícala o cancélala.'
+              }}
+            </span>
+          </div>
+          <button
+            class="attend-button btn btn-sm btn-primary"
+            type="button"
+            [attr.aria-label]="'Atender la reserva de ' + alert.nombre_contacto"
+            (click)="attend(alert)"
+          >
+            Atender
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
 @if (alerts().length > 0) {
   <details class="no-show-alerts alert alert-warning">
     <summary>
@@ -83,7 +123,12 @@
   </div>
   <div>
     <label class="form-label" for="filtro-estado">Estado</label>
-    <select class="form-select" id="filtro-estado" (change)="updateFilter('estado', $event)">
+    <select
+      class="form-select"
+      id="filtro-estado"
+      [value]="filters().estado"
+      (change)="updateFilter('estado', $event)"
+    >
       <option value="todas">Todos</option>
       <option value="activas">Activas</option>
       <option value="pendiente">Pendiente</option>
@@ -95,7 +140,12 @@
   </div>
   <div>
     <label class="form-label" for="filtro-zona">Zona</label>
-    <select class="form-select" id="filtro-zona" (change)="updateFilter('zona', $event)">
+    <select
+      class="form-select"
+      id="filtro-zona"
+      [value]="filters().zona"
+      (change)="updateFilter('zona', $event)"
+    >
       <option value="todas">Todas</option>
       <option value="Interior">Interior</option>
       <option value="Terraza">Terraza</option>
@@ -123,7 +173,7 @@
 
 <div class="list-head">
   <div>
-    <h2 class="section-title mb-0">
+    <h2 #listTitle class="section-title mb-0" tabindex="-1">
       {{ filters().fecha ? formatDate(filters().fecha) : 'Todas las fechas' }}
     </h2>
     @if (reservations().length > 0) {
@@ -160,6 +210,7 @@
         <app-staff-reservation-card
           [reservation]="reservation"
           [noShowAlert]="hasAlert(reservation)"
+          [needsTable]="needsTable(reservation)"
           (changed)="reservationChanged($event)"
         />
       }

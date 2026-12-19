@@ -38,6 +38,8 @@ export class StaffReservationCard {
   readonly reservation = input.required<StaffReservation>();
   // El cliente acumula inasistencias (RF-38)
   readonly noShowAlert = input(false);
+  // Su mesa quedó fuera de servicio (RF-60)
+  readonly needsTable = input(false);
   // Avisa a la página que debe recargar, con el mensaje para mostrar
   readonly changed = output<string>();
 
