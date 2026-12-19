@@ -221,16 +221,16 @@ test('RF-51: crear, editar y desactivar al personal', async () => {
   const repetido = await admin('POST', 'personal', { ...datos, correo: 'LUIS@sirm.test' })
   assert.deepEqual([repetido.estado, repetido.mensaje], [409, 'Ya existe una cuenta con ese correo'])
   assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'corta' })).estado, 400)
-  assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'sinmayuscula1*' })).estado, 400)
-  assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'Hermos2026*' })).estado, 400)
-  assert.equal((await admin('PUT', `personal/${usuario.id}`, { ...datos, contrasena: 'Sirm2026*' })).estado, 400)
+  assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'Luis Sala 2026 ////////' })).estado, 400)
+  assert.equal((await admin('POST', 'personal', { ...datos, contrasena: 'Hermos2026/*/*/*/*' })).estado, 400)
+  assert.equal((await admin('PUT', `personal/${usuario.id}`, { ...datos, contrasena: 'Sirm2026/*/*/*/*' })).estado, 400)
 
   // Sin contraseña conserva la anterior; con contraseña, la cambia
   await admin('PUT', `personal/${usuario.id}`, { nombre: 'Luis Salas', correo: datos.correo })
   assert.equal((await ingresar(datos.correo, CONTRASENA)).usuario.nombre, 'Luis Salas')
-  await admin('PUT', `personal/${usuario.id}`, { ...datos, contrasena: 'Nueva2026*' })
+  await admin('PUT', `personal/${usuario.id}`, { ...datos, contrasena: 'otra frase bien larga' })
   assert.equal((await ingresar(datos.correo, CONTRASENA)).estado, 401)
-  assert.equal((await ingresar(datos.correo, 'Nueva2026*')).estado, 200)
+  assert.equal((await ingresar(datos.correo, 'otra frase bien larga')).estado, 200)
 
   // Desactivada pierde el acceso de inmediato, aunque su token no haya vencido
   const entrar = async () => (await pedir('GET', '/api/personal/reservas', { token: sesion.token })).estado

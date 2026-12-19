@@ -44,16 +44,16 @@ test('CP-26: correo repetido con otras mayúsculas, y datos con mal formato', as
 
 test('RNF-03: la contraseña debe ser fuerte al registrarse y al cambiarla', async () => {
   const datos = { nombre: 'Ana', correo: 'fuerte@sirm.test', telefono: '0991234567' }
-  // Falta, en orden: símbolo, mayúscula, minúscula, número; la última es muy corta
+  // Menos de 15 caracteres, aunque mezclen mayúsculas, números y símbolos
   const debiles = ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']
   for (const contrasena of debiles) {
     const respuesta = await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
-    assert.deepEqual([respuesta.estado, respuesta.mensaje], [400, 'La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo'])
+    assert.deepEqual([respuesta.estado, respuesta.mensaje], [400, 'La contraseña debe tener al menos 15 caracteres. Prueba con una frase de varias palabras'])
   }
   const { token } = await registrar()
   const cambio = await pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: CONTRASENA, contrasena_nueva: 'clave2026*' } })
   assert.equal(cambio.estado, 400)
-  assert.equal((await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena: 'Ñandú 2026!' } })).estado, 201)
+  assert.equal((await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena: 'Ñandú patea tuercas' } })).estado, 201)
 })
 
 test('Perfil y contraseña (RF-05, RF-06)', async () => {
@@ -63,11 +63,11 @@ test('Perfil y contraseña (RF-05, RF-06)', async () => {
   assert.equal((await pedir('GET', '/api/perfil', { token })).usuario.nombre, 'Ana Pérez')
 
   const cambiar = (actual, nueva) => pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: actual, contrasena_nueva: nueva } })
-  assert.equal((await cambiar('incorrecta', 'Nueva2026*')).estado, 400)
-  assert.equal((await cambiar(CONTRASENA, 'Nueva2026*')).estado, 200)
+  assert.equal((await cambiar('incorrecta', 'otra frase bien larga')).estado, 400)
+  assert.equal((await cambiar(CONTRASENA, 'otra frase bien larga')).estado, 200)
   const ingresar = async (contrasena) => (await pedir('POST', '/api/auth/ingresar', { cuerpo: { correo: usuario.correo, contrasena } })).estado
   assert.equal(await ingresar(CONTRASENA), 401)
-  assert.equal(await ingresar('Nueva2026*'), 200)
+  assert.equal(await ingresar('otra frase bien larga'), 200)
 })
 
 test('Disponibilidad (RF-08, RF-11 a RF-13)', async () => {
@@ -225,12 +225,14 @@ test('Un cuerpo que no es JSON responde 400', async () => {
   assert.equal((await respuesta.json()).mensaje, 'La solicitud no tiene un formato válido')
 })
 
-test('RNF-01: el registro y el cambio rechazan contraseñas bloqueadas o de más de 72 bytes, y el ingreso no trunca', async () => {
-  const larga = `Aa1*${'x'.repeat(68)}`
+test('RNF-01: el registro y el cambio rechazan contraseñas predecibles o de más de 72 bytes, y el ingreso no trunca', async () => {
+  const larga = 'el gato negro duerme junto a la ventana mientras llueve sobre el tejado viejo'.slice(0, 72)
   const datos = { nombre: 'Ana', correo: 'larga@sirm.test', telefono: '0991234567' }
   const registro = (contrasena) => pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
-  assert.match((await registro('Sirm2026*')).mensaje, /muy común/)
+  assert.match((await registro('Sirm2026/*/*/*/*///*/*')).mensaje, /fácil de adivinar/)
   assert.match((await registro(`${larga}x`)).mensaje, /demasiado larga/)
+  // Su propio correo tampoco sirve
+  assert.match((await registro('larga 1990 !!!!!!!!!!')).mensaje, /fácil de adivinar/)
   const { estado, token } = await registro(larga)
   assert.equal(estado, 201)
 
@@ -239,9 +241,9 @@ test('RNF-01: el registro y el cambio rechazan contraseñas bloqueadas o de más
   assert.equal(await ingresar(`${larga}otra`), 401)
 
   const cambiar = (actual, nueva) => pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: actual, contrasena_nueva: nueva } })
-  const bloqueada = await cambiar(larga, 'Hermos2026*')
+  const bloqueada = await cambiar(larga, 'Larga2026/*/*/*/*/*')
   assert.equal(bloqueada.estado, 400)
-  assert.match(bloqueada.mensaje, /muy común/)
-  assert.equal((await cambiar(`${larga}otra`, 'Nueva2026*')).estado, 400)
+  assert.match(bloqueada.mensaje, /fácil de adivinar/)
+  assert.equal((await cambiar(`${larga}otra`, 'otra frase bien larga')).estado, 400)
   assert.equal(await ingresar(larga), 200)
 })

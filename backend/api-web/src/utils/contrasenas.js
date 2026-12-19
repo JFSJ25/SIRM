@@ -1,50 +1,51 @@
 // Todo lo que se hace con una contraseña: revisarla, guardarla con hash y compararla.
-// Referencia: ISO/IEC 27001:2022, controles 5.17, 8.5 y 8.24 (docs/trazabilidad_iso9126.md).
+// Referencias: ISO/IEC 27001 y 27002:2022 (5.17, 8.5 y 8.24) y NIST SP 800-63B-4, sección 3.1.1.2.
+// La evidencia está en docs/trazabilidad_iso9126.md.
 import { randomInt } from 'node:crypto'
 import bcrypt from 'bcrypt'
-import { esBloqueada } from './contrasenas-bloqueadas.js'
+import { esPredecible } from './contrasenas-bloqueadas.js'
 
+// NIST: 15 caracteres cuando la contraseña es el único factor, sin obligar a mezclar tipos de caracteres
+const MINIMO_CARACTERES = 15
 // bcrypt solo usa los primeros 72 bytes e ignora el resto. Se cuentan bytes y no caracteres:
 // en UTF-8 una ñ o una tilde ocupa 2 y un emoji, 4.
 const MAXIMO_BYTES = 72
-const superaMaximo = (valor) => Buffer.byteLength(valor, 'utf8') > MAXIMO_BYTES
 
-export const MENSAJE_CONTRASENA =
-  'La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo'
+export const MENSAJE_CORTA =
+  'La contraseña debe tener al menos 15 caracteres. Prueba con una frase de varias palabras'
 export const MENSAJE_LARGA =
   'La contraseña es demasiado larga: el máximo es 72 caracteres, y las tildes, la ñ y los emojis cuentan como más de uno'
-export const MENSAJE_BLOQUEADA =
-  'Esa contraseña es muy común o usa el nombre del restaurante o del sistema. Elige otra más difícil de adivinar'
+export const MENSAJE_PREDECIBLE =
+  'Esa contraseña es fácil de adivinar: es muy conocida, o le faltan caracteres sin contar tus datos, el nombre del restaurante, los años, las secuencias y las repeticiones. Prueba con una frase de varias palabras'
 
-const esFuerte = (valor) =>
-  valor.length >= 8 &&
-  /\p{Lu}/u.test(valor) &&
-  /\p{Ll}/u.test(valor) &&
-  /\d/.test(valor) &&
-  /[^\p{L}\d\s]/u.test(valor)
+// Una misma letra con tilde puede llegar escrita de dos formas según el teclado; NFC las deja iguales
+const normalizar = (valor) => valor.normalize('NFC')
+const superaMaximo = (valor) => Buffer.byteLength(normalizar(valor), 'utf8') > MAXIMO_BYTES
 
-// Para una contraseña nueva: devuelve el mensaje del problema, o null si es válida
-export const revisarContrasena = (valor) => {
-  if (typeof valor !== 'string') return MENSAJE_CONTRASENA
+// Para una contraseña nueva: devuelve el mensaje del problema, o null si es válida.
+// persona lleva nombre, correo y telefono, para que no los use como contraseña
+export const revisarContrasena = (valor, persona = {}) => {
+  if (typeof valor !== 'string') return MENSAJE_CORTA
   if (superaMaximo(valor)) return MENSAJE_LARGA
-  if (!esFuerte(valor)) return MENSAJE_CONTRASENA
-  if (esBloqueada(valor)) return MENSAJE_BLOQUEADA
+  if ([...normalizar(valor)].length < MINIMO_CARACTERES) return MENSAJE_CORTA
+  if (esPredecible(valor, persona, MINIMO_CARACTERES)) return MENSAJE_PREDECIBLE
   return null
 }
 
-export const cifrarContrasena = (valor) => bcrypt.hash(valor, 10)
+export const cifrarContrasena = (valor) => bcrypt.hash(normalizar(valor), 10)
 
 // Sin revisar el máximo, una contraseña de 72 bytes seguida de cualquier texto también coincidiría
-export const compararContrasena = async (valor, hash) => !superaMaximo(valor) && bcrypt.compare(valor, hash)
+export const compararContrasena = async (valor, hash) =>
+  !superaMaximo(valor) && bcrypt.compare(normalizar(valor), hash)
 
 // Sin los caracteres que se confunden al dictarlos: 0 y O; 1, l e I
 const CARACTERES = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789*#+-?'
 
-// RF-59: 12 caracteres al azar; repite hasta que salga una que cumpla la regla
+// RF-59: 16 caracteres al azar; repite hasta que salga una que cumpla la regla
 export const generarContrasenaTemporal = () => {
   let contrasena
   do {
-    contrasena = Array.from({ length: 12 }, () => CARACTERES[randomInt(CARACTERES.length)]).join('')
+    contrasena = Array.from({ length: 16 }, () => CARACTERES[randomInt(CARACTERES.length)]).join('')
   } while (revisarContrasena(contrasena))
   return contrasena
 }

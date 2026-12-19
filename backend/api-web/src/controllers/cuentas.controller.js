@@ -21,7 +21,7 @@ export const registrarPersonal = async (req, res) => {
     if (!esTexto(nombre) || !esCorreo(correo)) {
       return res.status(400).json({ mensaje: 'Escribe el nombre y un correo válido' })
     }
-    const problema = revisarContrasena(contrasena)
+    const problema = revisarContrasena(contrasena, { nombre, correo })
     if (problema) {
       return res.status(400).json({ mensaje: problema })
     }
@@ -39,7 +39,7 @@ export const editarPersonal = async (req, res) => {
     if (!esTexto(nombre) || !esCorreo(correo)) {
       return res.status(400).json({ mensaje: 'Escribe el nombre y un correo válido' })
     }
-    const problema = contrasena ? revisarContrasena(contrasena) : null
+    const problema = contrasena ? revisarContrasena(contrasena, { nombre, correo }) : null
     if (problema) {
       return res.status(400).json({ mensaje: problema })
     }

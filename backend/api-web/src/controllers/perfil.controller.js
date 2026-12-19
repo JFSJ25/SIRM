@@ -30,7 +30,7 @@ export const cambiarContrasena = async (req, res) => {
     if (!esTexto(actual)) {
       return res.status(400).json({ mensaje: 'Escribe tu contraseña actual' })
     }
-    const problema = revisarContrasena(nueva)
+    const problema = revisarContrasena(nueva, req.usuario)
     if (problema) {
       return res.status(400).json({ mensaje: problema })
     }

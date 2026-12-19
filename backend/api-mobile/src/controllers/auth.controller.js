@@ -15,7 +15,7 @@ export const registrarCliente = async (req, res) => {
     if (!esTelefono(telefono)) {
       return res.status(400).json({ mensaje: 'Escribe un teléfono válido' })
     }
-    const problema = revisarContrasena(contrasena)
+    const problema = revisarContrasena(contrasena, { nombre, correo, telefono })
     if (problema) {
       return res.status(400).json({ mensaje: problema })
     }

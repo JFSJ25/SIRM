@@ -17,7 +17,7 @@ GET http://localhost:3001/
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Cliente Móvil", "correo": "movil@sirm.test", "telefono": "0991234567", "contrasena": "Mesa-Azul-27*" }
+{ "nombre": "Cliente Móvil", "correo": "movil@sirm.test", "telefono": "0991234567", "contrasena": "mesa azul junto al rio" }
 
 ### RNF-03: contraseña débil (400)
 POST {{api}}/auth/registro
@@ -29,14 +29,14 @@ Content-Type: application/json
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Otra persona", "correo": "MOVIL@sirm.test", "telefono": "0991234567", "contrasena": "Mesa-Azul-27*" }
+{ "nombre": "Otra persona", "correo": "MOVIL@sirm.test", "telefono": "0991234567", "contrasena": "mesa azul junto al rio" }
 
 ### Ingresar (RF-03)
 # @name ingresar
 POST {{api}}/auth/ingresar
 Content-Type: application/json
 
-{ "correo": "movil@sirm.test", "contrasena": "Mesa-Azul-27*" }
+{ "correo": "movil@sirm.test", "contrasena": "mesa azul junto al rio" }
 
 ### CP-17: una cuenta de personal no entra en la app (403)
 POST {{api}}/auth/ingresar
@@ -70,7 +70,7 @@ PUT {{api}}/perfil/contrasena
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "contrasena_actual": "Mesa-Azul-27*", "contrasena_nueva": "Nueva2026*" }
+{ "contrasena_actual": "mesa azul junto al rio", "contrasena_nueva": "otra frase bien larga" }
 
 ### Disponibilidad sin preferencia de zona (RF-08 a RF-10)
 GET {{api}}/disponibilidad?fecha={{fecha}}&personas=4

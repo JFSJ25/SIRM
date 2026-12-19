@@ -39,7 +39,7 @@ export const pedir = async (metodo, ruta, { token, cuerpo } = {}) => {
   return { estado: respuesta.status, ...await respuesta.json() }
 }
 
-export const CONTRASENA = 'Mesa-Azul-27*'
+export const CONTRASENA = 'mesa azul junto al rio'
 let contador = 0
 export const registrar = async () => {
   contador += 1

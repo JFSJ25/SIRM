@@ -75,16 +75,16 @@ test('Ciclo completo del cliente: cuenta, reserva, notificaciones y perfil (CA-0
   const editado = await pedir('PUT', '/api/perfil', { token, cuerpo: { nombre: 'Ana Pérez', telefono: '+593 99 123 4567' } })
   assert.equal(editado.estado, 200)
   assert.equal((await pedir('GET', '/api/perfil', { token })).usuario.nombre, 'Ana Pérez')
-  const cambio = await pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: CONTRASENA, contrasena_nueva: 'Nueva2026*' } })
+  const cambio = await pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: CONTRASENA, contrasena_nueva: 'otra frase bien larga' } })
   assert.equal(cambio.estado, 200)
   const ingresar = async (contrasena) => (await pedir('POST', '/api/auth/ingresar', { cuerpo: { correo: usuario.correo, contrasena } })).estado
   assert.equal(await ingresar(CONTRASENA), 401)
-  assert.equal(await ingresar('Nueva2026*'), 200)
+  assert.equal(await ingresar('otra frase bien larga'), 200)
 
   // Eliminar la cuenta (RF-07): ya no quedan reservas próximas
   assert.equal((await pedir('DELETE', '/api/perfil', { token })).estado, 200)
   assert.equal((await pedir('GET', '/api/auth/yo', { token })).estado, 401)
-  assert.equal(await ingresar('Nueva2026*'), 401)
+  assert.equal(await ingresar('otra frase bien larga'), 401)
 })
 
 test('RF-07: con una reserva próxima la cuenta no se elimina', async () => {
@@ -101,7 +101,7 @@ test('RNF-03: datos con mal formato y contraseñas débiles responden 400', asyn
   for (const contrasena of ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']) {
     const respuesta = await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
     assert.deepEqual([respuesta.estado, respuesta.mensaje],
-      [400, 'La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo'])
+      [400, 'La contraseña debe tener al menos 15 caracteres. Prueba con una frase de varias palabras'])
   }
   for (const malo of [{ nombre: ' ' }, { correo: 'sin-arroba' }, { telefono: 'abc' }, { contrasena: 'corta' }]) {
     assert.equal((await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, ...malo } })).estado, 400)
@@ -199,12 +199,14 @@ test('Un cuerpo que no es JSON responde 400', async () => {
   assert.equal((await respuesta.json()).mensaje, 'La solicitud no tiene un formato válido')
 })
 
-test('RNF-01: el registro y el cambio rechazan contraseñas bloqueadas o de más de 72 bytes, y el ingreso no trunca', async () => {
-  const larga = `Aa1*${'x'.repeat(68)}`
+test('RNF-01: el registro y el cambio rechazan contraseñas predecibles o de más de 72 bytes, y el ingreso no trunca', async () => {
+  const larga = 'el gato negro duerme junto a la ventana mientras llueve sobre el tejado viejo'.slice(0, 72)
   const datos = { nombre: 'Ana', correo: 'larga@sirm.test', telefono: '0991234567' }
   const registro = (contrasena) => pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
-  assert.match((await registro('Sirm2026*')).mensaje, /muy común/)
+  assert.match((await registro('Sirm2026/*/*/*/*///*/*')).mensaje, /fácil de adivinar/)
   assert.match((await registro(`${larga}x`)).mensaje, /demasiado larga/)
+  // Su propio correo tampoco sirve
+  assert.match((await registro('larga 1990 !!!!!!!!!!')).mensaje, /fácil de adivinar/)
   const { estado, token } = await registro(larga)
   assert.equal(estado, 201)
 
@@ -213,9 +215,9 @@ test('RNF-01: el registro y el cambio rechazan contraseñas bloqueadas o de más
   assert.equal(await ingresar(`${larga}otra`), 401)
 
   const cambiar = (actual, nueva) => pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: actual, contrasena_nueva: nueva } })
-  const bloqueada = await cambiar(larga, 'Hermos2026*')
+  const bloqueada = await cambiar(larga, 'Larga2026/*/*/*/*/*')
   assert.equal(bloqueada.estado, 400)
-  assert.match(bloqueada.mensaje, /muy común/)
-  assert.equal((await cambiar(`${larga}otra`, 'Nueva2026*')).estado, 400)
+  assert.match(bloqueada.mensaje, /fácil de adivinar/)
+  assert.equal((await cambiar(`${larga}otra`, 'otra frase bien larga')).estado, 400)
   assert.equal(await ingresar(larga), 200)
 })
