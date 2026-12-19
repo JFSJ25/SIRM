@@ -1,8 +1,8 @@
-// Reglas de la administración: mesas, parámetros y reservas afectadas (RF-42, RF-45, RF-48)
+// Reglas de la administración: mesas, parámetros y reservas afectadas (RF-42, RF-45, RF-48, RF-60)
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import {
-  crearBase, crearUsuario, enTransaccion, JUEVES, rechaza, reservar, reservarPersonal, TERRAZA, VIERNES
+  cancelar, crearBase, crearUsuario, enTransaccion, fijarHora, JUEVES, rechaza, reservar, reservarPersonal, TERRAZA, VIERNES
 } from './apoyo.js'
 
 let base
@@ -71,4 +71,63 @@ caso('RF-54: la ocupación incluye la última franja y no cuenta las vacías', a
   const { rows } = await bd.query('SELECT * FROM fn_reporte_ocupacion($1, $1)', [JUEVES])
   assert.equal(rows.at(-1).franja, '22:00')
   assert.ok(rows.every((f) => f.mesas_ocupadas === 0)) // todavía no hay reservas
+})
+
+const porReubicar = async (bd) => (await bd.query('SELECT * FROM fn_reservas_por_reubicar()')).rows
+
+caso('RF-60 y RN-26: la reserva de una mesa desactivada se avisa hasta resolverla', async (bd) => {
+  const personal = await crearUsuario(bd, 'personal')
+  const { codigo, mesa } = await reservarPersonal(bd, personal, JUEVES, '13:00', 2)
+  const { id } = await buscarMesa(bd, mesa)
+  const activar = (activa) => bd.query('UPDATE mesas SET activa = $2 WHERE id = $1', [id, activa])
+  assert.deepEqual(await porReubicar(bd), [])
+
+  await activar(false)
+  const [aviso] = await porReubicar(bd)
+  assert.deepEqual([aviso.codigo, aviso.mesa, aviso.motivo, aviso.hay_mesa], [codigo, mesa, 'Mesa desactivada', true])
+  await activar(true)
+  assert.deepEqual(await porReubicar(bd), [])
+
+  await activar(false)
+  const { id: otra } = await buscarMesa(bd, 10)
+  await bd.query('SELECT sp_reasignar_mesa($1, $2, $3)', [personal, codigo, otra])
+  assert.deepEqual(await porReubicar(bd), [])
+})
+
+caso('RN-26: no se avisan las canceladas ni las que ya terminaron', async (bd) => {
+  const personal = await crearUsuario(bd, 'personal')
+  const { codigo } = await reservarPersonal(bd, personal, JUEVES, '13:00', 2) // hasta las 14:30
+  await reservarPersonal(bd, personal, JUEVES, '19:00', 2)
+  await bd.query('UPDATE mesas SET activa = false')
+  assert.deepEqual((await porReubicar(bd)).map((r) => [r.hora, r.hay_mesa]), [['13:00', false], ['19:00', false]])
+
+  await fijarHora(bd, `${JUEVES} 14:29`)
+  assert.equal((await porReubicar(bd)).length, 2)
+  await fijarHora(bd, `${JUEVES} 14:30`)
+  assert.deepEqual((await porReubicar(bd)).map((r) => r.hora), ['19:00'])
+  await fijarHora(bd, `${JUEVES} 10:00`)
+  await cancelar(bd, personal, codigo, 'Sin mesa')
+  assert.deepEqual((await porReubicar(bd)).map((r) => r.hora), ['19:00'])
+})
+
+caso('RN-26: un bloqueo afecta solo a las reservas de su horario, y una fecha cerrada a todas', async (bd) => {
+  const personal = await crearUsuario(bd, 'personal')
+  const { mesa } = await reservarPersonal(bd, personal, JUEVES, '13:00', 8) // mesa 18, de 13:00 a 15:00
+  const { id } = await buscarMesa(bd, mesa)
+  const bloquear = (mesaId, inicio, fin) => bd.query(
+    `INSERT INTO bloqueos (mesa_id, fecha_inicio, fecha_fin, hora_inicio, hora_fin, motivo)
+     VALUES ($1, $2, $2, $3, $4, 'Limpieza')`, [mesaId, JUEVES, inicio, fin])
+  const avisos = async () => (await porReubicar(bd)).map((r) => [r.motivo, r.hay_mesa])
+
+  await bloquear(id, '15:00', '16:00') // empieza justo cuando la reserva termina
+  assert.deepEqual(await avisos(), [])
+  await bloquear(id, '14:00', '16:00')
+  assert.deepEqual(await avisos(), [['Bloqueo: Limpieza', false]]) // es la única mesa para 8
+  await bd.query('DELETE FROM bloqueos')
+  await bloquear(null, null, null)
+  assert.deepEqual(await avisos(), [['Bloqueo: Limpieza', false]])
+
+  await reservarPersonal(bd, personal, VIERNES, '13:00', 2)
+  await bd.query("INSERT INTO fechas_cerradas (fecha, motivo) VALUES ($1, 'Feriado')", [VIERNES])
+  assert.deepEqual((await avisos())[1], ['Fecha cerrada: Feriado', false])
 })
