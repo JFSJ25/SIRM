@@ -1,6 +1,6 @@
 # Respaldo y restauración de la base (RNF-10)
 
-La base `sirm` es local. El respaldo es un archivo con formato *Custom* de PostgreSQL. Ese archivo guarda tablas, datos, índices, restricciones, rutinas, vistas y permisos. Los respaldos se guardan en `respaldos/`, una carpeta que Git ignora porque contiene datos.
+La base `sirm` es local. El respaldo es un archivo con formato *Custom* de PostgreSQL. Ese archivo guarda tablas, datos, índices, restricciones, rutinas, triggers, vistas y permisos. Los respaldos se guardan en `respaldos/`, una carpeta que Git ignora porque contiene datos.
 
 ## Hacer un respaldo
 
