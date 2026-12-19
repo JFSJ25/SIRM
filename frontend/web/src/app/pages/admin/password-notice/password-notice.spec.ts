@@ -31,7 +31,7 @@ describe('PasswordNotice (RF-59)', () => {
 
   it('copies only the password', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
-    expect(await copyWith(writeText)).toContain('copiada');
+    expect(await copyWith(writeText)).toBe('Copiada');
     expect(writeText).toHaveBeenCalledWith('Kp7#xWm4Tz9q');
 
     // Con otra contraseña, el mensaje de la anterior ya no vale
