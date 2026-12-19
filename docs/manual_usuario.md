@@ -24,10 +24,10 @@ Dirección en la demo: `http://localhost:4200`.
 
 ### Crear una cuenta e ingresar
 1. Pulsa **Ingresar** en la barra superior y luego **Crear cuenta**.
-2. Escribe tu nombre completo, correo, teléfono y contraseña. La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo; debajo del campo verás qué requisitos ya cumple. No se aceptan contraseñas muy comunes ni las que usan el nombre del restaurante o del sistema, como `Hermos2026*`. El ojo del campo muestra u oculta lo que escribiste.
+2. Escribe tu nombre completo, correo, teléfono y contraseña. La contraseña debe tener de 15 a 72 caracteres. Lo más fácil es una frase de varias palabras que solo tú conozcas, con espacios si quieres; no hace falta mezclar mayúsculas, números ni símbolos. No se aceptan las fáciles de adivinar, como `Hermos2026/*/*/*/*` o tu nombre con un año: tus datos, el nombre del restaurante, los años, las secuencias (`12345`) y las repeticiones no cuentan para llegar a 15. El ojo del campo muestra u oculta lo que escribiste.
 3. Pulsa **Crear cuenta**. Quedas dentro del sistema.
 
-Para volver a entrar: **Ingresar**, con tu correo y contraseña. Para salir: **Salir**.
+Para volver a entrar: **Ingresar**, con tu correo y contraseña. Después de 10 contraseñas incorrectas seguidas hay que esperar 15 minutos, en la web y en la app. Para salir: **Salir**.
 
 ### Reservar una mesa
 La reserva se hace en una sola pantalla y puede empezar en la página de inicio sin haber ingresado:
@@ -141,7 +141,7 @@ Las cifras del día y la agenda, con acceso directo a **Atender reservas**.
 ### Horarios y reglas
 - **Horario de atención:** apertura y cierre por día; un día se puede marcar cerrado.
 - **Turnos de ingreso:** desde qué hora, hasta qué hora y para cuántas personas se aceptan reservas (por ejemplo, la cena de grupos de 7 a 10 termina a las 20:00).
-- **Reglas de reserva:** intervalo entre horarios, duración según el grupo, anticipación mínima y máxima, plazo para que el cliente modifique o cancele, tolerancia de llegada, máximo de personas y de reservas activas, recordatorio, alerta de inasistencias y reintentos de correo. Cada regla muestra su rango permitido.
+- **Reglas de reserva:** intervalo entre horarios, duración según el grupo, anticipación mínima y máxima, plazo para que el cliente modifique o cancele, tolerancia de llegada, máximo de personas y de reservas activas, recordatorio, alerta de inasistencias, reintentos de correo y límite de contraseñas incorrectas al ingresar. Cada regla muestra su rango permitido.
 
 Cualquier cambio vale de inmediato para las reservas nuevas, en la web y en la app.
 
@@ -152,12 +152,12 @@ Cualquier cambio vale de inmediato para las reservas nuevas, en la web y en la a
 Igual que al desactivar una mesa, si hay reservas afectadas el sistema las lista y pide confirmar.
 
 ### Personal
-**Nueva cuenta** crea una cuenta de personal con contraseña fuerte. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; el sistema no recupera contraseñas por correo. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, el sistema le asigna una contraseña temporal al azar y el aviso verde la muestra para que se la digas. Cópiala en ese momento: no se puede volver a ver, aunque sí restablecer otra vez. Si prefiere otra, asígnasela con **Editar cuenta**.
+**Nueva cuenta** crea una cuenta de personal con una contraseña que cumpla la misma regla que la de los clientes. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; el sistema no recupera contraseñas por correo. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, el sistema le asigna una contraseña temporal al azar y el aviso verde la muestra para que se la digas. Cópiala en ese momento: no se puede volver a ver, aunque sí restablecer otra vez. Si prefiere otra, asígnasela con **Editar cuenta**.
 
 ### Clientes
 Buscar por nombre, teléfono o correo y **Desactivar** o **Reactivar** la cuenta de un cliente. La tabla muestra el correo, que es el dato que distingue a dos clientes con el mismo nombre. Una cuenta desactivada no puede ingresar.
 
-Si un cliente olvidó su contraseña, **Restablecer contraseña** le asigna una temporal al azar después de confirmar y la muestra una sola vez en el aviso verde. Comunícasela por teléfono o en persona y pídele que la cambie en **Mi perfil**.
+Si un cliente olvidó su contraseña o su ingreso está en pausa por varios intentos incorrectos, **Restablecer contraseña** le asigna una temporal al azar después de confirmar y la muestra una sola vez en el aviso verde. Comunícasela por teléfono o en persona y pídele que la cambie en **Mi perfil**.
 
 ### Reportes
 Se elige un periodo (**Desde**, **Hasta**):

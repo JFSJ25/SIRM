@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.14 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.15 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -96,7 +96,8 @@ Un único restaurante, un solo local. Todos los valores son **configurables** (t
 | Alerta de inasistencias | 3 en 90 días | `configuracion` |
 | Correos simulados | Hasta 3 intentos, uno cada 5 min | `configuracion` |
 | Zona horaria | America/Guayaquil | `configuracion` *(nueva clave)* |
-| Contraseña al restablecer una cuenta | Temporal al azar de 12 caracteres, distinta cada vez (RF-59) | La genera `api-web` |
+| Contraseña al restablecer una cuenta | Temporal al azar de 16 caracteres, distinta cada vez (RF-59) | La genera `api-web` |
+| Límite de contraseñas incorrectas | 10 seguidas pausan el ingreso 15 min (RNF-41) | `configuracion` |
 | Volumen de prueba | ~100 reservas semilla; 10 usuarios concurrentes simulados | Script semilla |
 | Idioma | Español. Sin pagos ni moneda | — |
 
@@ -208,7 +209,7 @@ SIRM/
 
 | ID | Requisito | Prior. | Plataforma |
 |---|---|---|---|
-| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. La contraseña es fuerte: de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo. El máximo se cuenta en bytes UTF-8 (72, el límite de bcrypt). Se rechazan las contraseñas comunes y las formadas con el nombre del restaurante, del sistema o de sus dominios, con cualquier año. | M | Web y Móvil |
+| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. La contraseña tiene de 15 a 72 caracteres, sin obligar a mezclar mayúsculas, números o símbolos; el máximo se cuenta en bytes UTF-8 (72, el límite de bcrypt). Se rechazan las muy conocidas y las predecibles: sin contar el nombre del restaurante, del sistema o sus dominios, los datos de la persona, los años, las secuencias y las repeticiones, deben quedar al menos 15 caracteres. | M | Web y Móvil |
 | RF-02 | El sistema rechaza un correo ya registrado (sin distinguir mayúsculas). | M | Web y Móvil |
 | RF-03 | El usuario inicia y cierra sesión. | M | Web y Móvil |
 | RF-04 | El acceso a pantallas y operaciones se restringe por rol; la API móvil solo acepta clientes. | M | Web y Móvil |
@@ -429,10 +430,11 @@ La calidad se define con el modelo de ISO/IEC 9126-1: 6 características y sus 2
 | RNF-03 | Funcionalidad | Exactitud | Validación en el cliente (formularios) y en el servidor (API y BD). | Pruebas de API con datos inválidos (400) | M |
 | RNF-07 | Funcionalidad | Exactitud | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | CP-03, CP-13 | M |
 | RNF-26 | Funcionalidad | Interoperabilidad | Las apps solo se comunican con su API por HTTP/JSON según el contrato de la sección 11; fechas en formato ISO 8601 (`AAAA-MM-DD`, `HH:MM`). | `test/api-web.http` y pruebas de API | M |
-| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). Las nuevas son fuertes (RF-01); la web y la API validan la misma regla, también al crear o editar al personal (RF-51). La lista de bloqueo la revisan solo las APIs. Nunca se truncan: más de 72 bytes se rechaza al crearlas y al ingresar. Referencia: ISO/IEC 27001:2022, Anexo A, controles 5.17, 8.5 y 8.24. Las pantallas permiten ver u ocultar lo escrito. | CA-11: consulta a `usuarios`; pruebas de API con contraseñas débiles (400); `contrasenas.test.js` (72 y 73 bytes, lista de bloqueo) | M |
+| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). Las nuevas son largas y no predecibles (RF-01); la web y la API validan la misma regla, también al crear o editar al personal (RF-51). Los patrones predecibles los revisan solo las APIs. Nunca se truncan: más de 72 bytes se rechaza al crearlas y al ingresar. Referencia: ISO/IEC 27001 y 27002:2022, controles 5.17, 8.5 y 8.24, y NIST SP 800-63B-4, sección 3.1.1.2. Las pantallas permiten ver u ocultar lo escrito. | CA-11: consulta a `usuarios`; pruebas de API con contraseñas débiles (400); `contrasenas.test.js` (15 caracteres, 72 y 73 bytes, patrones y datos personales) | M |
 | RNF-02 | Funcionalidad | Seguridad | Solo consultas parametrizadas (`$1, $2…`); nunca concatenar SQL. | Revisión de `repositories/` | M |
 | RNF-04 | Funcionalidad | Seguridad | Cada endpoint verifica rol y propiedad del recurso; ocultar botones no basta. | CP-15, CP-16, CP-17 | M |
 | RNF-05 | Funcionalidad | Seguridad | Los tokens JWT expiran (8 h en web, 7 días en móvil). | Prueba con token vencido (401) | S |
+| RNF-41 | Funcionalidad | Seguridad | Tras 10 contraseñas incorrectas seguidas, el ingreso de esa cuenta se pausa 15 min, también con la correcta. Los fallos en la web y en la app se suman. El máximo y la espera están en `configuracion`. Restablecer o asignar otra contraseña quita la pausa. Referencia: NIST SP 800-63B-4, sección 3.2.2. | `ingreso.test.js` y `coexistencia.test.js` | S |
 | RNF-06 | Funcionalidad | Seguridad | Cada rol ve solo lo que le corresponde. Las respuestas 500 no exponen detalles internos. | Prueba de error 500 genérico; revisión de respuestas | M |
 | RNF-27 | Funcionalidad | Cumplimiento | Datos personales según los principios de la LOPDP: solo los necesarios, acceso por rol, anonimización al eliminar la cuenta (RF-07), sin datos reales. | Lista de chequeo en la matriz | M |
 | RNF-08 | Fiabilidad | Madurez | Crear y modificar reservas es atómico (una rutina = una transacción) y la BD tiene la restricción de exclusión. Todas las pruebas automáticas pasan. | `npm test` en `schemas`, `api-web` y `api-mobile` | M |
@@ -529,6 +531,7 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `fn_cuadricula_mesas(fecha)` | Función | Cada mesa y franja del día: libre, bloqueada o reservada (RF-41) |
 | `fn_reporte_*` | Funciones | Reservas por día/semana, ocupación por franja, cancelaciones e inasistencias |
 | `fn_encolar_recordatorios()` | Función | Crea los recordatorios pendientes, uno por cada fecha y hora de la reserva (la llama la tarea de `api-web`) |
+| `fn_registrar_ingreso(…)` | Función | Cuenta las contraseñas incorrectas seguidas y pausa el ingreso al llegar al máximo; un ingreso correcto lo borra (RNF-41) |
 | `v_reservas_detalle`, `v_resumen_diario`, `v_auditoria_detalle` | Vistas | Detalle de reservas, resumen del día y auditoría legible |
 
 > Las funciones que modifican datos se implementan como `FUNCTION ... RETURNS json` para poder devolver la reserva creada. Cada llamada desde la API es una transacción.
@@ -593,6 +596,8 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 **Cuentas del personal:** al editar, `contrasena` es opcional; permite al administrador asignar una nueva, porque no hay recuperación de contraseña (C-06). `/api/admin/usuarios/:id/estado` nunca cambia la cuenta de un administrador.
 
 **Restablecer la contraseña (RF-59):** `/api/admin/usuarios/:id/contrasena` genera una contraseña temporal al azar, la guarda con bcrypt y la devuelve en `{ mensaje, usuario, contrasena }` para que el administrador se la comunique a la persona. Sirve para clientes y personal; con una cuenta de administrador o eliminada responde 404. No obliga a cambiarla al ingresar: el cliente puede cambiarla en su perfil (RF-06) y al personal se la cambia el administrador (RF-51).
+
+**Límite de intentos (RNF-41):** en las dos APIs, `/api/auth/ingresar` responde 429 con los minutos que faltan mientras dura la pausa.
 
 **Recordatorio:** `/api/recordatorios/responder` recibe `{ token, accion }`, con `accion` `confirmar` o `cancelar`. Un enlace vencido o no válido responde 400; una reserva ya cancelada o fuera de plazo, 409; una ya confirmada, 200 con un aviso.
 
@@ -839,3 +844,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.12 | 14-dic-2026 | Páginas estáticas de contenido, sin backend ni requisitos nuevos: en la web `/menu`, `/acerca`, `/eventos`, `/contacto`, `/politicas` y `/faq`, enlazadas desde el encabezado y el pie; en la app, La carta, El restaurante y Eventos. El horario publicado y las reglas que se muestran son los de `horarios_atencion` y `configuracion`, no los del local real | *(equipo)* |
 | 4.13 | 17-dic-2026 | El administrador restablece la contraseña de un cliente o del personal a `Hermos#123`, guardada en `configuracion` (C-06, 3, RF-59, 11.1; migración 019). Botón en Clientes y Personal de la web; la app móvil no cambia | *(equipo)* |
 | 4.14 | 18-dic-2026 | Contraseñas según ISO/IEC 27001:2022 (5.17, 8.5 y 8.24): máximo de 72 bytes también al ingresar, lista de bloqueo en las dos APIs y restablecimiento con una temporal al azar en lugar de `Hermos#123` (C-06, 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 11.1; migración 020) | *(equipo)* |
+| 4.15 | 18-dic-2026 | Contraseñas según ISO/IEC 27002:2022 (5.17) y NIST SP 800-63B-4: de 15 a 72 caracteres sin mezcla obligatoria, rechazo de patrones predecibles y datos personales, y pausa del ingreso tras 10 incorrectas (RNF-41, nuevo). Cambian 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 10.3 y 11; migración 021 | *(equipo)* |

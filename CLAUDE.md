@@ -4,7 +4,7 @@ Caso ficticio "Hermos Restobar", un solo restaurante. No se despliega a producci
 Idioma de código, comentarios, mensajes al usuario y commits: **español**. Excepción: en `frontend/` los nombres de archivos, clases y variables van en **inglés**, como el código recuperado; las URL, los textos y los comentarios, en español.
 
 ## Fuente de verdad
-- `alcance_v4.md` (en la raíz, versión 4.14) es la única versión vigente del alcance. Léelo completo antes de planificar.
+- `alcance_v4.md` (en la raíz, versión 4.15) es la única versión vigente del alcance. Léelo completo antes de planificar.
 - No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
 
 ## Simplicidad primero
@@ -59,9 +59,10 @@ SIRM/
   3. Actualizar `backend/schemas/schema.sql` para que en una base vacía produzca exactamente la base actual (extensiones, tablas, índices, restricciones, vistas, funciones, configuración base, permisos para `sirm_app`).
   4. Migración y `schema.sql` en el mismo commit. Nunca se cambia la base sin migración, y ninguna API tiene migraciones propias.
 
-## Contraseñas (ISO/IEC 27001:2022, controles 5.17, 8.5 y 8.24)
-- Todo pasa por `src/utils/contrasenas.js` de cada API (`revisarContrasena`, `cifrarContrasena`, `compararContrasena`); no llamar a `bcrypt` en otro archivo. Máximo 72 bytes UTF-8 al crear y al ingresar, sin truncar ni pre-hash. Los campos no llevan `maxlength`, porque recorta en silencio lo que se pega.
-- La lista de bloqueo está en `contrasenas-bloqueadas.js`, igual en las dos APIs: un cambio va en ambas. Rige al crear o cambiar, no al ingresar, así que las cuentas de prueba siguen con `Sirm2026*`.
+## Contraseñas (ISO/IEC 27002:2022, 5.17; NIST SP 800-63B-4)
+- Todo pasa por `src/utils/contrasenas.js` de cada API (`revisarContrasena`, `cifrarContrasena`, `compararContrasena`); no llamar a `bcrypt` en otro archivo. De 15 caracteres a 72 bytes UTF-8, al crear y al ingresar, sin truncar ni pre-hash. No se exige mezclar mayúsculas, números o símbolos: NIST lo prohíbe. Los campos no llevan `maxlength`, porque recorta en silencio lo que se pega.
+- `contrasenas-bloqueadas.js` (igual en las dos APIs: un cambio va en ambas) quita las partes predecibles (restaurante, sistema, datos de la persona, años, secuencias, repeticiones) y lo que queda debe seguir teniendo 15 caracteres. Rige al crear o cambiar, no al ingresar, así que las cuentas de prueba siguen con `Sirm2026*`.
+- El límite de intentos (RNF-41) está en la base: `fn_registrar_ingreso` y los parámetros `ingreso_*`. Las dos APIs responden 429 durante la pausa. Para quitarla a mano: `UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE correo = '...'`.
 
 ## Estilo del backend (obligatorio en `api-web` y `api-mobile`)
 JavaScript con módulos ES (`"type": "module"`), sin TypeScript, sin ORM. Dependencias: `express` 5, `pg`, `dotenv`; agregar solo cuando haga falta `bcrypt`, `jsonwebtoken`, `cors`, y en `api-web` `node-cron`.
