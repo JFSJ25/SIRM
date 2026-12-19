@@ -55,7 +55,7 @@ export const actualizarHashRepository = async (id, contrasenaHash) => {
 }
 
 export const eliminarCuentaRepository = async (id) => {
-  await pool.query('SELECT sp_eliminar_cuenta($1)', [id])
+  await pool.query('CALL sp_eliminar_cuenta($1)', [id])
 }
 
 export const obtenerPersonalRepository = async () => {

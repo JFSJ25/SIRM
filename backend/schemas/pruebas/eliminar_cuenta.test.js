@@ -10,7 +10,7 @@ before(async () => { base = await crearBase() })
 after(() => base.end())
 const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base, prueba))
 
-const eliminar = (bd, usuario) => bd.query('SELECT sp_eliminar_cuenta($1)', [usuario])
+const eliminar = (bd, usuario) => bd.query('CALL sp_eliminar_cuenta($1)', [usuario])
 const filaUsuario = async (bd, id) => (await bd.query('SELECT * FROM usuarios WHERE id = $1', [id])).rows[0]
 
 caso('RF-07: con una reserva próxima no se puede eliminar', async (bd) => {

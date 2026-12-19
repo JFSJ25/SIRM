@@ -226,7 +226,7 @@ SELECT setval(pg_get_serial_sequence('turnos_ingreso', 'id'), max(id)) FROM turn
 
 
 -- ---------------------------------------------------------------------
--- VISTAS, FUNCIONES Y TRIGGERS
+-- VISTAS, FUNCIONES, PROCEDIMIENTOS Y TRIGGERS
 -- Las reglas lanzan P0001 con un mensaje para el usuario y el código (RN-xx) en DETAIL.
 -- ---------------------------------------------------------------------
 
@@ -1194,7 +1194,7 @@ $$;
 
 -- Anonimiza la cuenta sin borrar la fila: las reservas y la auditoría se conservan sin identificar a nadie.
 -- El correo original queda libre para registrarse otra vez.
-CREATE OR REPLACE FUNCTION sp_eliminar_cuenta(p_usuario_id bigint) RETURNS void
+CREATE OR REPLACE PROCEDURE sp_eliminar_cuenta(p_usuario_id bigint)
 LANGUAGE plpgsql AS $$
 BEGIN
     LOCK TABLE reservas IN SHARE ROW EXCLUSIVE MODE;
@@ -1251,9 +1251,9 @@ $$;
 
 -- RF-42. No deja una reserva próxima en una mesa más chica que el grupo (RN-02).
 -- Cambiar la zona lo impide la llave foránea si algún cliente la eligió para esa mesa (RN-22).
-CREATE OR REPLACE FUNCTION sp_editar_mesa(
+CREATE OR REPLACE PROCEDURE sp_editar_mesa(
     p_mesa_id bigint, p_numero integer, p_capacidad integer, p_zona_id bigint
-) RETURNS void
+)
 LANGUAGE plpgsql AS $$
 DECLARE
     v_personas integer;
@@ -1317,6 +1317,54 @@ LANGUAGE sql STABLE AS $$
       AND m.activa
     ORDER BY m.numero, f.inicio;
 $$;
+
+
+-- 022: triggers que protegen los datos aunque el cambio se haga a mano en pgAdmin
+
+-- configuracion.actualizado_en se mantiene sola
+CREATE OR REPLACE FUNCTION fn_marcar_configuracion() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.actualizado_en := now();
+    RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER configuracion_marcar_actualizacion
+    BEFORE UPDATE ON configuracion
+    FOR EACH ROW EXECUTE FUNCTION fn_marcar_configuracion();
+
+-- RN-21: la auditoría solo admite registros nuevos
+CREATE OR REPLACE FUNCTION fn_proteger_auditoria() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'La auditoría no se puede modificar ni eliminar.' USING DETAIL = 'RN-21';
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER auditoria_solo_insercion
+    BEFORE UPDATE OR DELETE ON auditoria
+    FOR EACH ROW EXECUTE FUNCTION fn_proteger_auditoria();
+
+-- RN-02: última defensa, como reservas_mesa_sin_solapamiento para RN-01.
+-- Un CHECK no puede consultar otra tabla; por eso es un trigger.
+CREATE OR REPLACE FUNCTION fn_validar_capacidad_mesa() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_capacidad integer;
+BEGIN
+    SELECT m.capacidad INTO v_capacidad FROM mesas m WHERE m.id = NEW.mesa_id;
+    IF NEW.numero_personas > v_capacidad THEN
+        RAISE EXCEPTION 'La mesa es para % personas y la reserva es de %.', v_capacidad, NEW.numero_personas
+            USING DETAIL = 'RN-02';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER reservas_validar_capacidad
+    BEFORE INSERT OR UPDATE OF mesa_id, numero_personas ON reservas
+    FOR EACH ROW EXECUTE FUNCTION fn_validar_capacidad_mesa();
 
 
 -- ---------------------------------------------------------------------

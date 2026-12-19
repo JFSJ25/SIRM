@@ -1,6 +1,6 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.16, sección 9. Última actualización: 19 de diciembre de 2026, con la revisión de las contraseñas (F8 se cerró el 14 de diciembre). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
+Alcance 4.17, sección 9. Última actualización: 19 de diciembre de 2026, con la revisión de las contraseñas (F8 se cerró el 14 de diciembre). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
@@ -203,7 +203,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 | RF-45 | S | W | `administracion.test.js › RF-45`; `admin.test.js › CP-21`, `› RF-49`; `admin-closures-page.spec.ts › warns before closing a date… (RF-45)` | Cumple |
 | RF-46 | M | W | `admin.test.js › RF-46 y CA-08`; `admin-settings-page.spec.ts › … (RF-46)` | Cumple |
 | RF-47 | S | W | `admin.test.js › RF-47 y CA-08`; `admin-settings-page.spec.ts › … (RF-47)` | Cumple |
-| RF-48 | S | W | `admin.test.js › RF-48 y CA-08`; `administracion.test.js › RF-48`; `admin-settings-page.spec.ts › … (RF-48)` | Cumple |
+| RF-48 | S | W | `admin.test.js › RF-48 y CA-08`; `administracion.test.js › RF-48`; `triggers.test.js › La fecha de actualización de un parámetro cambia sola`; `admin-settings-page.spec.ts › … (RF-48)` | Cumple |
 | RF-49 | S | W | `admin.test.js › RF-49` | Cumple |
 | RF-50 | S | W | `admin.test.js › CP-22`; `admin-closures-page.spec.ts › blocks the whole restaurant… (CP-22)` | Cumple |
 | RF-51 | S | W | `admin.test.js › RF-51` | Cumple |
@@ -212,7 +212,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 | RF-54 | S | W | `reportes.test.js › RF-54`; `administracion.test.js › RF-54` | Cumple |
 | RF-55 | S | W | `reportes.test.js › RF-55 y RF-56` | Cumple |
 | RF-56 | C | W | `reportes.test.js › RF-55 y RF-56` | Cumple |
-| RF-57 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `reportes.test.js › RF-57, RF-58 y CP-25`; `correos.test.js › CP-24`. Las dos APIs llaman a las mismas rutinas, que auditan; La app llama a las mismas rutinas, que auditan | Cumple |
+| RF-57 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `triggers.test.js › RN-21: la auditoría no se modifica ni se elimina`; `reportes.test.js › RF-57, RF-58 y CP-25`; `correos.test.js › CP-24`. Las dos APIs llaman a las mismas rutinas, que auditan; La app llama a las mismas rutinas, que auditan | Cumple |
 | RF-58 | S | W | `reportes.test.js › RF-57, RF-58 y CP-25`; `admin-audit-page.spec.ts › … (RF-58)` | Cumple |
 | RF-59 | S | W | `admin.test.js › RF-59` (cliente y personal entran con su contraseña temporal, distinta para cada uno y guardada con hash; el administrador, una cuenta eliminada o un rol que no es administrador no pueden); `admin-customers-page.spec.ts › … (RF-59)` (2) y `admin-staff-page.spec.ts › … (RF-59)`; `contrasenas.test.js › RF-59` (la temporal cumple la regla y no se repite) | Cumple |
 

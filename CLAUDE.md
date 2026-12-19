@@ -4,7 +4,7 @@ Caso ficticio "Hermos Restobar", un solo restaurante. No se despliega a producci
 Idioma de código, comentarios, mensajes al usuario y commits: **español**. Excepción: en `frontend/` los nombres de archivos, clases y variables van en **inglés**, como el código recuperado; las URL, los textos y los comentarios, en español.
 
 ## Fuente de verdad
-- `alcance_v4.md` (en la raíz, versión 4.16) es la única versión vigente del alcance. Léelo completo antes de planificar.
+- `alcance_v4.md` (en la raíz, versión 4.17) es la única versión vigente del alcance. Léelo completo antes de planificar.
 - No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
 
 ## Simplicidad primero
@@ -50,6 +50,7 @@ SIRM/
 ## Base de datos (PostgreSQL, base `sirm`, ya creada)
 - **Las reglas de negocio viven en la base** (funciones y procedimientos, sección 10.3 del alcance). Las APIs no duplican reglas en JavaScript; así web y móvil dan el mismo resultado.
 - Defensa final contra dobles reservas: restricción de exclusión `reservas_mesa_sin_solapamiento` (requiere `btree_gist`).
+- `sp_editar_mesa` y `sp_eliminar_cuenta` son procedimientos (`CALL`); las demás `sp_` son funciones (`SELECT`) porque devuelven la reserva. Los triggers cuidan `actualizada_en`/`actualizado_en`, la capacidad de la mesa (RN-02) y que `auditoria` solo admita registros nuevos: `UPDATE` y `DELETE` fallan.
 - Una reserva = una mesa. Máximo 10 personas. Nunca se unen mesas.
 - Parámetros siempre desde `configuracion`, `horarios_atencion` y `turnos_ingreso`; nunca constantes en el código.
 - Las rutinas lanzan `RAISE EXCEPTION` con mensaje en español apto para el usuario y el código de la regla en `DETAIL` (ej. `RN-11`).

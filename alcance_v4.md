@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.16 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.17 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -317,7 +317,7 @@ SIRM/
 | ID | Regla | Se aplica en |
 |---|---|---|
 | RN-01 | Una mesa no tiene dos reservas activas con intervalos solapados, aun con solicitudes simultáneas desde cualquiera de las dos APIs. | Restricción `reservas_mesa_sin_solapamiento` + rutinas |
-| RN-02 | La capacidad de la mesa asignada es ≥ número de personas. | `fn_crear_reserva_interna` |
+| RN-02 | La capacidad de la mesa asignada es ≥ número de personas. | `fn_crear_reserva_interna`; trigger `reservas_validar_capacidad` |
 | RN-03 | Solo se reserva dentro del horario de atención y del turno que corresponde al tamaño del grupo. | `fn_horarios_disponibles` |
 | RN-04 | La reserva termina dentro del horario: inicio + duración ≤ cierre. | `fn_horarios_disponibles` |
 | RN-05 | Anticipación mínima 2 h y máxima 30 días, para todos los roles. Modificar sin cambiar fecha ni hora no exige anticipación. | Rutinas de creación y modificación |
@@ -336,7 +336,7 @@ SIRM/
 | RN-18 | La llegada se registra el mismo día de la reserva. | `sp_actualizar_estado_reserva` |
 | RN-19 | Código único legible `RES-AAAAMMDD-NNNN`. | `fn_generar_codigo_reserva` |
 | RN-20 | Al modificar se revalida la disponibilidad; si falla, la original queda intacta (transacción). | `sp_modificar_reserva` |
-| RN-21 | Toda acción sobre una reserva se audita. | Todas las rutinas que cambian reservas |
+| RN-21 | Toda acción sobre una reserva se audita. La auditoría no se modifica ni se elimina. | Todas las rutinas que cambian reservas; trigger `auditoria_solo_insercion` |
 | RN-22 | Si se elige zona, solo se asignan mesas de esa zona. | FK `(mesa_id, zona_preferida_id)` + rutinas |
 | RN-23 | Observaciones de máximo 200 caracteres. | Columna `varchar(200)` |
 | RN-24 | Las reservas de clientes sin cuenta usan nombre y teléfono y no reciben correo ni notificación in-app. | Rutinas de notificación |
@@ -522,19 +522,22 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `sp_cancelar_reserva(…)` | Procedimiento/función | Cancela; plazo para clientes, motivo obligatorio para personal |
 | `sp_actualizar_estado_reserva(…)` | Procedimiento/función | Confirmar, completar, no asistió y correcciones (RN-13, RN-18) |
 | `sp_reasignar_mesa(…)` | Procedimiento/función | Cambia la mesa validando capacidad, zona y horario |
-| `sp_eliminar_cuenta(usuario_id)` | Procedimiento/función | Exige no tener reservas próximas, anonimiza la cuenta y conserva el historial (RF-07) |
+| `sp_eliminar_cuenta(usuario_id)` | Procedimiento | Exige no tener reservas próximas, anonimiza la cuenta y conserva el historial (RF-07) |
 | `fn_listar_reservas(filtros)` | Función | Listado para personal y administrador |
 | `fn_reservas_usuario(usuario_id)` | Función | Próximas e historial del cliente |
 | `fn_alertas_inasistencia()` | Función | Clientes con 3 inasistencias en 90 días |
 | `fn_reservas_futuras_mesa(mesa_id, desde, hasta, hora_inicio, hora_fin)` | Función | Para advertir al desactivar, bloquear o cerrar una fecha; el rango es opcional |
-| `sp_editar_mesa(…)` | Procedimiento/función | Edita una mesa; no reduce la capacidad si una reserva próxima ya no cabe (RF-42) |
+| `sp_editar_mesa(…)` | Procedimiento | Edita una mesa; no reduce la capacidad si una reserva próxima ya no cabe (RF-42) |
 | `fn_cuadricula_mesas(fecha)` | Función | Cada mesa y franja del día: libre, bloqueada o reservada (RF-41) |
 | `fn_reporte_*` | Funciones | Reservas por día/semana, ocupación por franja, cancelaciones e inasistencias |
 | `fn_encolar_recordatorios()` | Función | Crea los recordatorios pendientes, uno por cada fecha y hora de la reserva (la llama la tarea de `api-web`) |
 | `fn_registrar_ingreso(…)` | Función | Cuenta las contraseñas incorrectas seguidas y pausa el ingreso al llegar al máximo; un ingreso correcto lo borra (RNF-41) |
 | `v_reservas_detalle`, `v_resumen_diario`, `v_auditoria_detalle` | Vistas | Detalle de reservas, resumen del día y auditoría legible |
+| `reservas_marcar_actualizacion`, `configuracion_marcar_actualizacion` | Triggers | Mantienen la fecha de actualización de la fila (BD-03) |
+| `auditoria_solo_insercion` | Trigger | Impide modificar o eliminar la auditoría (RN-21) |
+| `reservas_validar_capacidad` | Trigger | Última defensa de la capacidad de la mesa, también para cambios hechos a mano (RN-02) |
 
-> Las funciones que modifican datos se implementan como `FUNCTION ... RETURNS json` para poder devolver la reserva creada. Cada llamada desde la API es una transacción.
+> Las funciones que modifican datos se implementan como `FUNCTION ... RETURNS json` para poder devolver la reserva creada. `sp_eliminar_cuenta` y `sp_editar_mesa` no devuelven nada, así que son `PROCEDURE` y se llaman con `CALL`. Cada llamada desde la API es una transacción.
 >
 > Cuando la reserva no existe o es de otro cliente, `DETAIL` es `NO_ENCONTRADA` y la API responde 404. Las funciones auxiliares (duración, validación de fecha y hora, mesas libres, auditoría, notificaciones) están documentadas en `schema.sql`.
 
@@ -846,3 +849,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.14 | 18-dic-2026 | Contraseñas según ISO/IEC 27001:2022 (5.17, 8.5 y 8.24): máximo de 72 bytes también al ingresar, lista de bloqueo en las dos APIs y restablecimiento con una temporal al azar en lugar de `Hermos#123` (C-06, 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 11.1; migración 020) | *(equipo)* |
 | 4.15 | 18-dic-2026 | Contraseñas según ISO/IEC 27002:2022 (5.17) y NIST SP 800-63B-4: de 15 a 72 caracteres sin mezcla obligatoria, rechazo de patrones predecibles y datos personales, y pausa del ingreso tras 10 incorrectas (RNF-41, nuevo). Cambian 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 10.3 y 11; migración 021 | *(equipo)* |
 | 4.16 | 19-dic-2026 | El mínimo de la contraseña baja de 15 a 12 caracteres, por comodidad al escribirla en el teléfono; es una desviación justificada de NIST SP 800-63B-4. Se mantienen el rechazo de patrones y el límite de intentos (RF-01, RF-06, RF-51, RNF-01). Sin cambios en la base | *(equipo)* |
+| 4.17 | 19-dic-2026 | `sp_eliminar_cuenta` y `sp_editar_mesa` pasan a procedimientos (`CALL`) y tres triggers nuevos: fecha de actualización de `configuracion`, auditoría solo de inserción (RN-21) y capacidad de la mesa (RN-02). Sin cambios en las APIs para el usuario (7, 10.3); migración 022 | *(equipo)* |

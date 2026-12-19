@@ -16,7 +16,7 @@ export const obtenerConfiguracionRepository = async () => {
 export const editarConfiguracionRepository = async (parametros) => {
   await pool.query(
     `UPDATE configuracion c
-     SET valor = p.value, actualizado_en = now()
+     SET valor = p.value
      FROM jsonb_each($1::jsonb) p
      WHERE c.clave = p.key AND c.minimo IS NOT NULL`,
     [JSON.stringify(parametros)]

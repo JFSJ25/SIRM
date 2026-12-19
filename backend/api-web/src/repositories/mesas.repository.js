@@ -24,7 +24,7 @@ export const crearMesaRepository = async ({ numero, capacidad, zonaId }) => {
 }
 
 export const editarMesaRepository = async (id, { numero, capacidad, zonaId }) => {
-  await pool.query('SELECT sp_editar_mesa($1, $2, $3, $4)', [id, numero, capacidad, zonaId])
+  await pool.query('CALL sp_editar_mesa($1, $2, $3, $4)', [id, numero, capacidad, zonaId])
 }
 
 export const cambiarEstadoMesaRepository = async (id, activa) => {

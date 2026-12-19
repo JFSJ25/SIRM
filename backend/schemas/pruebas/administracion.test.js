@@ -11,7 +11,7 @@ after(() => base.end())
 const caso = (nombre, prueba) => test(nombre, enTransaccion(() => base, prueba))
 
 const editarMesa = (bd, id, numero, capacidad, zona) =>
-  bd.query('SELECT sp_editar_mesa($1, $2, $3, $4)', [id, numero, capacidad, zona])
+  bd.query('CALL sp_editar_mesa($1, $2, $3, $4)', [id, numero, capacidad, zona])
 const buscarMesa = async (bd, numero) => (await bd.query('SELECT * FROM mesas WHERE numero = $1', [numero])).rows[0]
 
 caso('RF-42: no reduce la capacidad si una reserva próxima ya no cabe', async (bd) => {
