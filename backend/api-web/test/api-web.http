@@ -302,7 +302,7 @@ Content-Type: application/json
 
 { "estado": "inactivo" }
 
-### Restablecer su contraseña: asigna una temporal al azar y la devuelve (también sirve para clientes)
+### Restablecer su contraseña: asigna una temporal al azar, la envía por correo simulado y la devuelve (también sirve para clientes)
 PATCH {{api}}/admin/usuarios/{{cuenta.response.body.usuario.id}}/contrasena
 Authorization: Bearer {{admin.response.body.token}}
 

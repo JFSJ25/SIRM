@@ -1,5 +1,7 @@
 // Administración: CA-08, CP-16, CP-21 y CP-22
 import assert from 'node:assert/strict'
+import { mkdir, readFile } from 'node:fs/promises'
+import path from 'node:path'
 import { test } from 'node:test'
 import { base, CONTRASENA, JUEVES, pedir, registrar, registrarConRol, reservar, VIERNES } from './apoyo.js'
 
@@ -280,6 +282,8 @@ test('RF-52: desactivar y reactivar a un cliente, nunca a un administrador', asy
   assert.equal(await cambiar(cliente.usuario.id, 'activo'), 404)
 })
 
+const archivoCorreo = (id) => path.join(process.env.CARPETA_CORREOS, `correo-contrasena-${id}.html`)
+
 test('RF-59: restablecer la contraseña de un cliente o del personal, nunca la de un administrador', async () => {
   const ingresar = (correo, contrasena) => pedir('POST', '/api/auth/ingresar', { cuerpo: { correo, contrasena } })
   const restablecer = (id, sesion = token) => pedir('PATCH', `/api/admin/usuarios/${id}/contrasena`, { token: sesion })
@@ -292,12 +296,20 @@ test('RF-59: restablecer la contraseña de un cliente o del personal, nunca la d
 
   const temporales = []
   for (const cuenta of [cliente, personal]) {
-    const { estado, contrasena, usuario } = await restablecer(cuenta.usuario.id)
-    assert.equal(estado, 200)
+    const { estado, contrasena, usuario, correo_enviado: enviado } = await restablecer(cuenta.usuario.id)
+    assert.deepEqual([estado, enviado], [200, true])
     temporales.push(contrasena)
     assert.equal(usuario.id, cuenta.usuario.id)
     assert.equal((await ingresar(cuenta.usuario.correo, CONTRASENA)).estado, 401)
     assert.equal((await ingresar(cuenta.usuario.correo, contrasena)).estado, 200)
+  }
+  // A cada una le llega la suya por correo, y no queda escrita en la base
+  for (const [i, { usuario }] of [cliente, personal].entries()) {
+    const html = await readFile(archivoCorreo(usuario.id), 'utf8')
+    for (const texto of [usuario.correo, temporales[i]]) assert.ok(html.includes(texto))
+    assert.equal(html.includes('Mi perfil'), usuario.id === cliente.usuario.id) // el personal no tiene perfil
+    const guardadas = await base.query('SELECT 1 FROM notificaciones WHERE contenido LIKE $1', [`%${temporales[i]}%`])
+    assert.equal(guardadas.rowCount, 0)
   }
   // Cada persona recibe una distinta
   assert.notEqual(temporales[0], temporales[1])
@@ -314,4 +326,15 @@ test('RF-59: restablecer la contraseña de un cliente o del personal, nunca la d
   const eliminado = await registrar()
   await pedir('DELETE', '/api/perfil', { token: eliminado.token })
   assert.equal((await restablecer(eliminado.usuario.id)).estado, 404)
+})
+
+test('RF-59: si el correo no se puede escribir, la contraseña cambia igual y la API lo avisa', async () => {
+  const { usuario } = await registrar()
+  await mkdir(archivoCorreo(usuario.id)) // una carpeta con ese nombre impide escribir el archivo
+  const respuesta = await pedir('PATCH', `/api/admin/usuarios/${usuario.id}/contrasena`, { token })
+  assert.deepEqual([respuesta.estado, respuesta.correo_enviado], [200, false])
+  const ingreso = await pedir('POST', '/api/auth/ingresar', {
+    cuerpo: { correo: usuario.correo, contrasena: respuesta.contrasena }
+  })
+  assert.equal(ingreso.estado, 200)
 })

@@ -6,7 +6,8 @@ import {
 } from '../repositories/correos.repository.js'
 import { crearTokenRecordatorio } from './recordatorios.service.js'
 
-const CARPETA = path.join(import.meta.dirname, '../../correos-simulados')
+// Las pruebas usan otra carpeta, para no mezclar sus correos con los de la demo
+const CARPETA = process.env.CARPETA_CORREOS ?? path.join(import.meta.dirname, '../../correos-simulados')
 const PAGINA_RECORDATORIO = 'http://localhost:4200/recordatorio'
 
 // El correo lo escribe el usuario al registrarse: así no puede meter etiquetas en el HTML
@@ -31,6 +32,32 @@ const crearHtml = (correo) => `<!DOCTYPE html>
 </html>
 `
 
+const escribirCorreo = async (carpeta, archivo, correo) => {
+  await mkdir(carpeta, { recursive: true })
+  await writeFile(path.join(carpeta, archivo), crearHtml(correo))
+  console.log(`Correo simulado ${archivo} para ${correo.destinatario}: ${correo.asunto}`)
+}
+
+// RF-59: se escribe al momento y no pasa por la tabla notificaciones, porque la contraseña quedaría
+// legible en la base. Otro restablecimiento reemplaza el archivo anterior. Devuelve si se pudo escribir:
+// si falla, la contraseña ya cambió y el administrador todavía la ve en pantalla.
+export const enviarContrasenaService = async ({ id, nombre, correo, rol }, contrasena) => {
+  const consejo = rol === 'cliente'
+    ? 'Cámbiala en Mi perfil después de ingresar.'
+    : 'Si prefieres otra, pídesela al administrador.'
+  try {
+    await escribirCorreo(CARPETA, `correo-contrasena-${id}.html`, {
+      destinatario: correo,
+      asunto: 'Tu contraseña temporal',
+      contenido: `Hola, ${nombre}. El restaurante restableció tu contraseña. ${consejo} Tu contraseña temporal es: ${contrasena}`
+    })
+    return true
+  } catch (error) {
+    console.error(`No se pudo generar el correo de la contraseña: ${error.message}`)
+    return false
+  }
+}
+
 // Simula el envío: escribe un archivo por correo. El nombre lleva el id de la notificación,
 // así que repetir un envío interrumpido reescribe el mismo archivo.
 export const procesarCorreosService = async (carpeta = CARPETA) => {
@@ -39,14 +66,12 @@ export const procesarCorreosService = async (carpeta = CARPETA) => {
   for (const correo of await obtenerCorreosPorEnviarRepository()) {
     const archivo = `correo-${correo.id}.html`
     try {
-      await mkdir(carpeta, { recursive: true })
-      await writeFile(path.join(carpeta, archivo), crearHtml(correo))
+      await escribirCorreo(carpeta, archivo, correo)
     } catch (error) {
       console.error(`No se pudo generar ${archivo}: ${error.message}`)
       await marcarCorreoFallidoRepository(correo.id)
       continue
     }
     await marcarCorreoEnviadoRepository(correo.id)
-    console.log(`Correo simulado ${archivo} para ${correo.destinatario}: ${correo.asunto}`)
   }
 }

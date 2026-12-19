@@ -1,6 +1,10 @@
 // Apoyo para las pruebas de la API: se ejecutan por HTTP contra la base sirm_pruebas (nunca sirm).
 // Cada archivo de pruebas recrea la base, por eso se ejecutan de uno en uno (npm test).
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { after } from 'node:test'
 import { crearBase } from '../../schemas/pruebas/apoyo.js'
 
 export { AHORA, JUEVES, LUNES, MIERCOLES, VIERNES } from '../../schemas/pruebas/apoyo.js'
@@ -15,6 +19,9 @@ delete process.env.DB_PASSWORD
 process.env.DB_DATABASE = process.env.DB_DATABASE_PRUEBAS
 process.env.PORT = '3100'
 process.env.JWT_SECRETO = 'clave-solo-para-pruebas'
+// Los correos que escribe la API van a una carpeta temporal, no a la de la demo
+process.env.CARPETA_CORREOS = await mkdtemp(path.join(tmpdir(), 'correos-api-'))
+after(() => rm(process.env.CARPETA_CORREOS, { recursive: true, force: true }))
 
 // Si una prueba importa algo de src con "import ... from", la conexión se crea antes de este punto,
 // con la base del .env (sirm). Se detiene aquí: esas importaciones van con await import(), después de apoyo.js

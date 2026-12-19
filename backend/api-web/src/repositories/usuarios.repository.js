@@ -95,7 +95,7 @@ export const restablecerContrasenaRepository = async (id, contrasenaHash) => {
   const resultado = await pool.query(
     `UPDATE usuarios SET contrasena_hash = $2, intentos_fallidos = 0, bloqueado_hasta = NULL
      WHERE id = $1 AND rol <> 'administrador' AND contrasena_hash <> 'eliminada'
-     RETURNING id, nombre, rol`,
+     RETURNING id, nombre, correo, rol`,
     [id, contrasenaHash]
   )
   return resultado.rows[0]

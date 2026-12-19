@@ -2,6 +2,7 @@ import {
   cambiarEstadoUsuarioRepository, crearUsuarioRepository, editarPersonalRepository, obtenerPersonalRepository,
   restablecerContrasenaRepository
 } from '../repositories/usuarios.repository.js'
+import { enviarContrasenaService } from './correos.service.js'
 import { cifrarContrasena, generarContrasenaTemporal } from '../utils/contrasenas.js'
 
 export const obtenerPersonalService = () => obtenerPersonalRepository()
@@ -25,9 +26,10 @@ export const editarPersonalService = async (id, { nombre, correo, contrasena }) 
 
 export const cambiarEstadoCuentaService = (id, estado) => cambiarEstadoUsuarioRepository(id, estado)
 
-// RF-59: asigna una contraseña temporal al azar y la devuelve para que el administrador se la comunique a la persona
+// RF-59: asigna una contraseña temporal al azar, la envía por correo (simulado) y la devuelve al administrador
 export const restablecerContrasenaService = async (id) => {
   const contrasena = generarContrasenaTemporal()
   const usuario = await restablecerContrasenaRepository(id, await cifrarContrasena(contrasena))
-  return usuario && { usuario, contrasena }
+  if (!usuario) return undefined
+  return { usuario, contrasena, correo_enviado: await enviarContrasenaService(usuario, contrasena) }
 }
