@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.18 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.19 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -42,7 +42,7 @@ Las reservas por llamada y WhatsApp, anotadas en libreta u hoja de cálculo, pro
 | C-03 | **Tamaño máximo de grupo** | El personal registraba de 11 a 20 uniendo mesas | Máximo 10 personas en cualquier canal; nunca se unen mesas |
 | C-04 | **Mesas por reserva** | Tabla `ReservaMesa` | Columna `mesa_id` en `reservas` (una reserva = una mesa) |
 | C-05 | **Notificaciones** | Correo + push | Correo + centro de notificaciones dentro de la app (web y móvil). Sin push |
-| C-06 | **Recuperación de contraseña** | Incluida | Eliminada por correo; el administrador restablece la contraseña de una cuenta a una temporal (RF-59) |
+| C-06 | **Recuperación de contraseña** | Incluida | El usuario no la recupera solo; el administrador restablece la contraseña de una cuenta a una temporal, que llega por correo simulado (RF-59) |
 | C-07 | **Inasistencia automática** | El sistema marcaba "No asistió" | La marca el personal al vencer la tolerancia |
 | C-08 | **Estado libre/ocupada de la mesa** | Marcado manual | Eliminado; la ocupación se deduce de las reservas |
 | C-09 | **Volumen de prueba** | 90 reservas/día, 30 usuarios concurrentes | ~100 reservas semilla, 10 usuarios concurrentes simulados |
@@ -293,7 +293,7 @@ SIRM/
 | RF-50 | Bloquear una mesa o todo el restaurante por un rango de fechas (y opcionalmente horas), con motivo. | S |
 | RF-51 | Crear, editar y desactivar cuentas del personal. | S |
 | RF-52 | Desactivar y reactivar la cuenta de un cliente. | C |
-| RF-59 | Restablecer la contraseña de un cliente o del personal a una temporal al azar, distinta cada vez, para quien la olvidó. El administrador la ve una sola vez y se la comunica. Nunca la de un administrador ni la de una cuenta eliminada. | S |
+| RF-59 | Restablecer la contraseña de un cliente o del personal a una temporal al azar, distinta cada vez, para quien la olvidó. Le llega a la persona por correo simulado; el administrador también la ve una sola vez y puede copiarla. Nunca la de un administrador ni la de una cuenta eliminada. | S |
 
 ### 6.7 M7. Reportes (solo web)
 
@@ -369,7 +369,7 @@ Personal ─► Pendiente ─────┘        └──► Cancelada
 |---|---|---|
 | NA-01 | Pagos, depósitos o anticipos | Requiere pasarelas y seguridad fuera del alcance académico |
 | NA-02 | SMS, WhatsApp, notificaciones push y **envío real de correos** (SMTP, Mailtrap, Ethereal u otro proveedor) | Proveedores externos; los correos se simulan |
-| NA-03 | Recuperación de contraseña por correo | Eliminada en v3 |
+| NA-03 | Recuperación de contraseña por correo a pedido del propio usuario | Eliminada en v3; la restablece el administrador (RF-59) |
 | NA-04 | Verificación del correo al registrarse | Solo se valida formato y unicidad |
 | NA-05 | Inicio de sesión con redes sociales | Integración externa |
 | NA-06 | Reserva hecha por un cliente sin cuenta | El personal sí registra clientes sin cuenta (RF-32) |
@@ -602,7 +602,7 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 
 **Cuentas del personal:** al editar, `contrasena` es opcional; permite al administrador asignar una nueva, porque no hay recuperación de contraseña (C-06). `/api/admin/usuarios/:id/estado` nunca cambia la cuenta de un administrador.
 
-**Restablecer la contraseña (RF-59):** `/api/admin/usuarios/:id/contrasena` genera una contraseña temporal al azar, la guarda con bcrypt y la devuelve en `{ mensaje, usuario, contrasena }` para que el administrador se la comunique a la persona. Sirve para clientes y personal; con una cuenta de administrador o eliminada responde 404. No obliga a cambiarla al ingresar: el cliente puede cambiarla en su perfil (RF-06) y al personal se la cambia el administrador (RF-51).
+**Restablecer la contraseña (RF-59):** `/api/admin/usuarios/:id/contrasena` genera una contraseña temporal al azar, la guarda con bcrypt, la envía por correo simulado y la devuelve en `{ mensaje, usuario, contrasena, correo_enviado }`. El correo se escribe al momento en `correos-simulados/correo-contrasena-<id>.html`, sin pasar por `notificaciones`, para que la contraseña no quede legible en la base. Si no se puede escribir, la contraseña cambia igual, `correo_enviado` es `false` y el administrador se la comunica a la persona. Sirve para clientes y personal; con una cuenta de administrador o eliminada responde 404. No obliga a cambiarla al ingresar: el cliente puede cambiarla en su perfil (RF-06) y al personal se la cambia el administrador (RF-51).
 
 **Límite de intentos (RNF-41):** en las dos APIs, `/api/auth/ingresar` responde 429 con los minutos que faltan mientras dura la pausa.
 
@@ -856,3 +856,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.16 | 19-dic-2026 | El mínimo de la contraseña baja de 15 a 12 caracteres, por comodidad al escribirla en el teléfono; es una desviación justificada de NIST SP 800-63B-4. Se mantienen el rechazo de patrones y el límite de intentos (RF-01, RF-06, RF-51, RNF-01). Sin cambios en la base | *(equipo)* |
 | 4.17 | 19-dic-2026 | `sp_eliminar_cuenta` y `sp_editar_mesa` pasan a procedimientos (`CALL`) y tres triggers nuevos: fecha de actualización de `configuracion`, auditoría solo de inserción (RN-21) y capacidad de la mesa (RN-02). Sin cambios en las APIs para el usuario (7, 10.3); migración 022 | *(equipo)* |
 | 4.18 | 19-dic-2026 | Aviso fijo de las reservas cuya mesa quedó fuera de servicio, hasta que se resuelvan; antes solo se advertía una vez, al hacer el cambio (RF-60, RN-26 y CP-28, nuevos; RF-45, 10.3, 11.1). Migración 023. Solo web | *(equipo)* |
+| 4.19 | 19-dic-2026 | La contraseña temporal llega a la persona por correo simulado, sin guardarse en `notificaciones`, y el administrador puede copiarla con un botón (C-06, RF-59, NA-03, 11.1). Sin cambios en la base ni en la app | *(equipo)* |

@@ -1,6 +1,6 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.18, sección 9. Última actualización: 19 de diciembre de 2026, con la revisión de las contraseñas y las migraciones 022 y 023 (F8 se cerró el 14 de diciembre). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
+Alcance 4.19, sección 9. Última actualización: 19 de diciembre de 2026, con la revisión de las contraseñas y las migraciones 022 y 023 (F8 se cerró el 14 de diciembre). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
@@ -144,6 +144,7 @@ Es una referencia académica: no significa que el proyecto esté certificado ni 
 - ISO/IEC 27001 no fija un número de caracteres.
 
 **Límites conocidos**
+- La contraseña temporal viaja en texto en el correo (RF-59), y sirve hasta que la persona la cambie. Aquí el correo es un archivo local, ignorado por Git; con correo real convendría un enlace de un solo uso. No se guarda en la base.
 - No se obliga a cambiar la contraseña temporal al ingresar (RF-59): el administrador pide a la persona que la cambie.
 - Los nombres de otras personas no están en una lista; se rechazan porque un nombre con un año y un relleno repetido se queda corto. Un nombre largo o un relleno variado pueden llegar a 12 y pasar, como `Guillermina2026****`.
 - La pausa solo existe en cuentas reales, así que deja saber que un correo está registrado. El registro ya lo dice al avisar de un correo repetido.
@@ -214,7 +215,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 | RF-56 | C | W | `reportes.test.js › RF-55 y RF-56` | Cumple |
 | RF-57 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `triggers.test.js › RN-21: la auditoría no se modifica ni se elimina`; `reportes.test.js › RF-57, RF-58 y CP-25`; `correos.test.js › CP-24`. Las dos APIs llaman a las mismas rutinas, que auditan; La app llama a las mismas rutinas, que auditan | Cumple |
 | RF-58 | S | W | `reportes.test.js › RF-57, RF-58 y CP-25`; `admin-audit-page.spec.ts › … (RF-58)` | Cumple |
-| RF-59 | S | W | `admin.test.js › RF-59` (cliente y personal entran con su contraseña temporal, distinta para cada uno y guardada con hash; el administrador, una cuenta eliminada o un rol que no es administrador no pueden); `admin-customers-page.spec.ts › … (RF-59)` (2) y `admin-staff-page.spec.ts › … (RF-59)`; `contrasenas.test.js › RF-59` (la temporal cumple la regla y no se repite) | Cumple |
+| RF-59 | S | W | `admin.test.js › RF-59` (cliente y personal entran con su contraseña temporal, distinta para cada uno y guardada con hash; el administrador, una cuenta eliminada o un rol que no es administrador no pueden; a cada una le llega la suya por correo simulado y no queda en `notificaciones`) y `› RF-59: si el correo no se puede escribir…`; `password-notice.spec.ts` (3: copiar, navegador sin permiso y correo fallido); `admin-customers-page.spec.ts › … (RF-59)` (2) y `admin-staff-page.spec.ts › … (RF-59)`; `contrasenas.test.js › RF-59` (la temporal cumple la regla y no se repite) | Cumple |
 | RF-60 | S | W | `administracion.test.js › RF-60 y RN-26`, `› RN-26` (2 pruebas); `admin.test.js › CP-28`; `staff-reservations-page.spec.ts › warns about reservations on tables out of service… (RF-60)`; `admin-overview-page.spec.ts`; navegador en `revision_web.md` | Cumple |
 
 ## Brechas

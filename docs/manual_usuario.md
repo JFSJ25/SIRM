@@ -153,12 +153,12 @@ Cualquier cambio vale de inmediato para las reservas nuevas, en la web y en la a
 Igual que al desactivar una mesa, si hay reservas afectadas el sistema las lista, pide confirmar y las deja en el aviso de **Reservas** hasta que se atiendan. En una fecha cerrada no sirve cambiar de mesa: hay que modificar la fecha o cancelar.
 
 ### Personal
-**Nueva cuenta** crea una cuenta de personal con una contraseña que cumpla la misma regla que la de los clientes. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; el sistema no recupera contraseñas por correo. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, el sistema le asigna una contraseña temporal al azar y el aviso verde la muestra para que se la digas. Cópiala en ese momento: no se puede volver a ver, aunque sí restablecer otra vez. Si prefiere otra, asígnasela con **Editar cuenta**.
+**Nueva cuenta** crea una cuenta de personal con una contraseña que cumpla la misma regla que la de los clientes. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; nadie puede recuperar su contraseña por su cuenta. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, el sistema le asigna una contraseña temporal al azar y se la envía por correo. La página sube hasta el aviso verde, que también la muestra, con el botón **Copiar contraseña**. Cópiala en ese momento: no se puede volver a ver, aunque sí restablecer otra vez. Si prefiere otra, asígnasela con **Editar cuenta**.
 
 ### Clientes
 Buscar por nombre, teléfono o correo y **Desactivar** o **Reactivar** la cuenta de un cliente. La tabla muestra el correo, que es el dato que distingue a dos clientes con el mismo nombre. Una cuenta desactivada no puede ingresar.
 
-Si un cliente olvidó su contraseña o su ingreso está en pausa por varios intentos incorrectos, **Restablecer contraseña** le asigna una temporal al azar después de confirmar y la muestra una sola vez en el aviso verde. Comunícasela por teléfono o en persona y pídele que la cambie en **Mi perfil**.
+Si un cliente olvidó su contraseña o su ingreso está en pausa por varios intentos incorrectos, **Restablecer contraseña** le asigna una temporal al azar después de confirmar y se la envía por correo. El aviso verde también la muestra, una sola vez, con el botón **Copiar contraseña**. Si el aviso dice que el correo no se pudo enviar, comunícasela por teléfono o en persona. Pídele que la cambie en **Mi perfil**.
 
 ### Reportes
 Se elige un periodo (**Desde**, **Hasta**):
