@@ -22,6 +22,11 @@ export const obtenerAlertasRepository = async () => {
   return resultado.rows
 }
 
+export const obtenerReservasPorReubicarRepository = async () => {
+  const resultado = await pool.query('SELECT * FROM fn_reservas_por_reubicar()')
+  return resultado.rows
+}
+
 // Busca por nombre, teléfono o correo, pero no devuelve el correo: el personal no lo necesita para atender.
 // Las cuentas eliminadas por el cliente (RF-07) no aparecen.
 // El correo solo lo ve el administrador (RNF-06): para el personal llega null

@@ -1,6 +1,7 @@
 import {
   buscarClientesRepository, cambiarEstadoRepository, crearReservaPersonalRepository, obtenerAlertasRepository, obtenerCuadriculaRepository,
-  obtenerMesasDisponiblesRepository, obtenerReservasRepository, obtenerResumenDiaRepository, reasignarMesaRepository
+  obtenerMesasDisponiblesRepository, obtenerReservasPorReubicarRepository, obtenerReservasRepository,
+  obtenerResumenDiaRepository, reasignarMesaRepository
 } from '../repositories/personal.repository.js'
 
 // Un filtro vacío o ausente es null: la base no lo aplica
@@ -17,6 +18,8 @@ export const obtenerResumenDiaService = () => obtenerResumenDiaRepository()
 export const obtenerCuadriculaService = (fecha) => obtenerCuadriculaRepository(fecha)
 
 export const obtenerAlertasService = () => obtenerAlertasRepository()
+
+export const obtenerReservasPorReubicarService = () => obtenerReservasPorReubicarRepository()
 
 export const buscarClientesService = (busqueda, conCorreo) => buscarClientesRepository(busqueda?.trim() ?? '', conCorreo)
 

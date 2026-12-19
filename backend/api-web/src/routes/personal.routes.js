@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import {
   cambiarEstado, editarReservaPersonal, listarAlertas, listarClientes, listarMesasDisponibles,
-  listarReservas, reasignarMesa, registrarReservaPersonal, verCuadricula, verResumenDia
+  listarReservas, listarReservasPorReubicar, reasignarMesa, registrarReservaPersonal, verCuadricula, verResumenDia
 } from '../controllers/personal.controller.js'
 import { autenticar } from '../middlewares/autenticar.js'
 import { autorizar } from '../middlewares/autorizar.js'
@@ -12,6 +12,7 @@ router.use(autenticar, autorizar('personal', 'administrador'))
 router.get('/resumen-dia', verResumenDia)
 router.get('/cuadricula', verCuadricula)
 router.get('/alertas-inasistencia', listarAlertas)
+router.get('/reservas-por-reubicar', listarReservasPorReubicar)
 router.get('/clientes', listarClientes)
 router.get('/reservas', listarReservas)
 router.post('/reservas', registrarReservaPersonal)

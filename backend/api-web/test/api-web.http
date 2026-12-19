@@ -160,6 +160,10 @@ Authorization: Bearer {{personal.response.body.token}}
 GET {{api}}/personal/resumen-dia
 Authorization: Bearer {{personal.response.body.token}}
 
+### CP-28: reservas en mesas fuera de servicio (desactiva antes una mesa con reservas, CP-21)
+GET {{api}}/personal/reservas-por-reubicar
+Authorization: Bearer {{personal.response.body.token}}
+
 ### CP-20: alertas de inasistencia (aparece cliente15)
 GET {{api}}/personal/alertas-inasistencia
 Authorization: Bearer {{personal.response.body.token}}

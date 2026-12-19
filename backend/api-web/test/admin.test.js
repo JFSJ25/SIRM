@@ -67,6 +67,25 @@ test('No cambia la zona de una mesa si una reserva la pidió', async () => {
   assert.match(cambio.mensaje, /Crea otra mesa/)
 })
 
+test('CP-28: la reserva de una mesa desactivada se avisa hasta cambiarla de mesa (RF-60)', async () => {
+  const cliente = await registrar()
+  const { codigo, mesa: numero } = await reservar(cliente.token, { fecha: VIERNES, hora: '15:00', personas: 2 })
+  const { id } = await buscarMesa(numero)
+  const avisos = async () => (await pedir('GET', '/api/personal/reservas-por-reubicar', { token }))
+    .reservas.filter((r) => r.codigo === codigo)
+  assert.deepEqual(await avisos(), [])
+
+  await admin('PATCH', `mesas/${id}/estado`, { activa: false, confirmar: true })
+  const [aviso] = await avisos()
+  assert.deepEqual([aviso.mesa, aviso.motivo, aviso.hay_mesa], [numero, 'Mesa desactivada', true])
+
+  const ruta = `/api/personal/reservas/${codigo}`
+  const { mesas } = await pedir('GET', `${ruta}/mesas-disponibles`, { token })
+  assert.equal((await pedir('PATCH', `${ruta}/mesa`, { token, cuerpo: { mesa_id: mesas[0].id } })).estado, 200)
+  assert.deepEqual(await avisos(), [])
+  await admin('PATCH', `mesas/${id}/estado`, { activa: true })
+})
+
 test('CP-21: desactivar una mesa con reservas advierte, y no se puede eliminar', async () => {
   const cliente = await registrar()
   const { codigo, mesa: numero } = await reservar(cliente.token, { fecha: VIERNES, hora: '19:00', personas: 8 })

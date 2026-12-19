@@ -1,8 +1,8 @@
 import { buscarZonaService } from '../services/disponibilidad.service.js'
 import {
   buscarClientesService, cambiarEstadoService, crearReservaPersonalService, obtenerAlertasService,
-  obtenerCuadriculaService, obtenerMesasDisponiblesService, obtenerReservasService, obtenerResumenDiaService,
-  reasignarMesaService
+  obtenerCuadriculaService, obtenerMesasDisponiblesService, obtenerReservasPorReubicarService, obtenerReservasService,
+  obtenerResumenDiaService, reasignarMesaService
 } from '../services/personal.service.js'
 import { modificarReservaService } from '../services/reservas.service.js'
 import { responderError } from '../utils/errores.js'
@@ -52,6 +52,16 @@ export const listarAlertas = async (req, res) => {
     res.json({ mensaje: 'Alertas obtenidas correctamente', total: alertas.length, alertas })
   } catch (error) {
     responderError(res, error, 'Error al obtener las alertas')
+  }
+}
+
+// Reservas cuya mesa quedó fuera de servicio (RF-60)
+export const listarReservasPorReubicar = async (req, res) => {
+  try {
+    const reservas = await obtenerReservasPorReubicarService()
+    res.json({ mensaje: 'Reservas por reubicar obtenidas correctamente', total: reservas.length, reservas })
+  } catch (error) {
+    responderError(res, error, 'Error al obtener las reservas por reubicar')
   }
 }
 

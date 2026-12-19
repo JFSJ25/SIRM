@@ -22,7 +22,7 @@ const notificaciones = async (codigo) => (await base.query(
 test('Solo entran personal y administrador', async () => {
   const cliente = await registrar()
   const admin = await registrarConRol('administrador')
-  for (const ruta of ['reservas', 'resumen-dia', 'alertas-inasistencia', 'clientes']) {
+  for (const ruta of ['reservas', 'resumen-dia', 'alertas-inasistencia', 'reservas-por-reubicar', 'clientes']) {
     assert.equal((await pedir('GET', `/api/personal/${ruta}`)).estado, 401, ruta)
     assert.equal((await pedir('GET', `/api/personal/${ruta}`, { token: cliente.token })).estado, 403, ruta)
     assert.equal((await pedir('GET', `/api/personal/${ruta}`, { token })).estado, 200, ruta)
