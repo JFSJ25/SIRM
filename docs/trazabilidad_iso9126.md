@@ -1,6 +1,6 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.17, sección 9. Última actualización: 19 de diciembre de 2026, con la revisión de las contraseñas y la migración 022 (F8 se cerró el 14 de diciembre). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
+Alcance 4.18, sección 9. Última actualización: 19 de diciembre de 2026, con la revisión de las contraseñas y las migraciones 022 y 023 (F8 se cerró el 14 de diciembre). Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
@@ -49,7 +49,7 @@ Las filas que en el bloque anterior estaban marcadas con *(app)* ya se comprobar
 | Eficiencia | Cumplimiento | RNF-32 | Índices `reservas_fecha_estado_idx` y `reservas_usuario_fecha_idx` de `schema.sql` | `EXPLAIN ANALYZE` sobre `sirm` (`mediciones.md`): con 100 reservas PostgreSQL lee la tabla completa, que con tan pocas filas es lo correcto; con un historial de tres años (19 270 reservas) `fn_listar_reservas` usa `reservas_fecha_estado_idx` y la búsqueda por cliente usa `reservas_usuario_fecha_idx`. Lo repite `esquema.test.js › RNF-32: las búsquedas por fecha y estado y por cliente usan sus índices` | Cumple |
 | Mantenibilidad | Analizabilidad | RNF-18 | `api-web/src` y `api-mobile/src`: `routes → controllers → services → repositories → database`; reglas en rutinas de la base, nunca repetidas en JavaScript. En la app, `core/` (servicios), `shared/` y `pages/` | Lista de chequeo de convenciones (abajo); `revision_web.md` y `revision_app.md`. La app no decide ninguna regla: muestra lo que responde `api-mobile` | Cumple |
 | Mantenibilidad | Cambiabilidad | RNF-17 | Tablas `configuracion`, `horarios_atencion`, `turnos_ingreso` | `admin.test.js › RF-46 y CA-08`, `› RF-47 y CA-08`, `› RF-48 y CA-08: los parámetros cambian la disponibilidad…`. Observación: el horario del texto de la página de inicio es fijo (`revision_web.md`, observación 1) | Cumple |
-| Mantenibilidad | Cambiabilidad | RNF-24 | Git; `backend/schemas/migraciones/` | Historial de Git (un commit por tarea); 22 migraciones `001` a `022`, cada una con su `schema.sql` | Cumple |
+| Mantenibilidad | Cambiabilidad | RNF-24 | Git; `backend/schemas/migraciones/` | Historial de Git (un commit por tarea); 23 migraciones `001` a `023`, cada una con su `schema.sql` | Cumple |
 | Mantenibilidad | Estabilidad | RNF-33 | — | Resultado de las pruebas al cierre de este bloque (abajo): las cinco suites pasan al cerrar F8 | Cumple |
 | Mantenibilidad | Facilidad de prueba | RNF-19 | `backend/schemas/pruebas`, `backend/api-web/test`, `backend/api-mobile/test`, `frontend/web/src` y `frontend/mobile/src` | `npm test` en las cinco carpetas (abajo) | Cumple |
 | Mantenibilidad | Facilidad de prueba | RNF-20 | `.github/workflows/pruebas.yml`: en cada push crea un PostgreSQL 18 temporal, aplica `schema.sql` con `psql` y corre `npm test` de `schemas`, `api-web` y `api-mobile`. Sin despliegue (NA-32) | Primera ejecución en GitHub el 14/12/2026 (Pruebas #1, push del commit `ce35cc3` a `main`): **Success** en 50 s. El trabajo `pruebas` creó la base con `schema.sql` y corrió las tres suites de backend | Cumple |
@@ -215,6 +215,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 | RF-57 | M | W+M | `crear_reserva.test.js › RF-25, RF-27 y RN-21`; `triggers.test.js › RN-21: la auditoría no se modifica ni se elimina`; `reportes.test.js › RF-57, RF-58 y CP-25`; `correos.test.js › CP-24`. Las dos APIs llaman a las mismas rutinas, que auditan; La app llama a las mismas rutinas, que auditan | Cumple |
 | RF-58 | S | W | `reportes.test.js › RF-57, RF-58 y CP-25`; `admin-audit-page.spec.ts › … (RF-58)` | Cumple |
 | RF-59 | S | W | `admin.test.js › RF-59` (cliente y personal entran con su contraseña temporal, distinta para cada uno y guardada con hash; el administrador, una cuenta eliminada o un rol que no es administrador no pueden); `admin-customers-page.spec.ts › … (RF-59)` (2) y `admin-staff-page.spec.ts › … (RF-59)`; `contrasenas.test.js › RF-59` (la temporal cumple la regla y no se repite) | Cumple |
+| RF-60 | S | W | `administracion.test.js › RF-60 y RN-26`, `› RN-26` (2 pruebas); `admin.test.js › CP-28`; `staff-reservations-page.spec.ts › warns about reservations on tables out of service… (RF-60)`; `admin-overview-page.spec.ts`; navegador en `revision_web.md` | Cumple |
 
 ## Brechas
 
@@ -263,6 +264,8 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 **Revisión de las contraseñas (19 de diciembre de 2026):** `schemas` 56, `api-web` 71, `api-mobile` 34, `frontend/web` 73 y `frontend/mobile` 43; todas pasan. La migración 021 sobre la base anterior y el `schema.sql` nuevo dan las mismas columnas, restricciones, índices, rutinas y parámetros.
 
 **Procedimientos y triggers (19 de diciembre de 2026, migración 022):** `schemas` 59 (3 nuevas, `triggers.test.js`), `api-web` 71 y `api-mobile` 34; todas pasan. `sp_editar_mesa` y `sp_eliminar_cuenta` son procedimientos y hay 4 triggers. La migración 022 sobre la base anterior con los datos de prueba y el `schema.sql` nuevo dan las mismas rutinas y triggers. Las aplicaciones web y móvil no cambian.
+
+**Reservas en mesas fuera de servicio (19 de diciembre de 2026, migración 023):** `schemas` 62, `api-web` 72, `api-mobile` 34 y `frontend/web` 76; todas pasan. La migración 023 sobre la base anterior y el `schema.sql` nuevo dan las mismas rutinas y triggers. La app móvil no cambia.
 
 **Al cierre de F8:**
 

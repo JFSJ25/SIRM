@@ -94,7 +94,8 @@ Ingresa en la web con la cuenta que te creó el administrador. Entras al panel; 
 ### Reservas
 Es la pantalla principal.
 - **Arriba:** el resumen de hoy (reservas activas, personas esperadas, mesas reservadas y reservas por confirmar).
-- **Alerta amarilla:** aparece si algún cliente acumula 3 inasistencias en 90 días. El cliente sigue activo: desactivarlo es decisión del administrador.
+- **Reservas que necesitan atención:** aviso amarillo con las reservas cuya mesa se desactivó o se bloqueó, o cuya fecha se cerró. Dice el motivo, el teléfono del cliente y si hay otra mesa libre a esa hora. **Atender** deja en la lista solo esa reserva para usar **Más** → **Cambiar mesa**, **Modificar** o **Cancelar reserva**. El aviso desaparece solo cuando se resuelve. El cliente con cuenta recibe la notificación del cambio; a quien no tiene cuenta hay que llamarlo.
+- **Alerta amarilla de inasistencias:** aparece si algún cliente acumula 3 inasistencias en 90 días. El cliente sigue activo: desactivarlo es decisión del administrador.
 - **Filtros:** fecha (con las flechas para ir al día anterior o siguiente), estado, zona y cliente (nombre, teléfono o código). **Ver todas las fechas** quita el filtro de fecha.
 - **Cada reserva** muestra la hora, la mesa, el cliente, el teléfono, las notas y el estado, con estos botones:
 
@@ -131,11 +132,11 @@ Cuadrícula del día: una fila por mesa y una columna por franja horaria, con lo
 El administrador tiene todo lo del personal (puede atender reservas) y además la configuración del local. El menú agrega **Resumen de hoy**, **Mesas y zonas**, **Horarios y reglas**, **Cierres y bloqueos**, **Personal**, **Clientes**, **Reportes** y **Auditoría**.
 
 ### Resumen de hoy
-Las cifras del día y la agenda, con acceso directo a **Atender reservas**.
+Las cifras del día y la agenda, con acceso directo a **Atender reservas**. Si hay reservas en mesas que no se van a usar, un aviso dice cuántas y lleva a resolverlas.
 
 ### Mesas y zonas
 - **Nueva mesa:** número, capacidad y zona. **Editar mesa** cambia esos datos. No se puede bajar la capacidad si una reserva próxima ya no cabría.
-- **Desactivar** deja de ofrecer la mesa. Si tiene reservas futuras, el sistema avisa cuántas son y pide confirmar; esas reservas **no** se cancelan solas, hay que atenderlas.
+- **Desactivar** deja de ofrecer la mesa. Si tiene reservas futuras, el sistema avisa cuántas son y pide confirmar; esas reservas **no** se cancelan solas: quedan en el aviso de **Reservas** hasta que se atiendan.
 - **Eliminar mesa** solo funciona si la mesa nunca tuvo reservas; si tuvo, se desactiva.
 
 ### Horarios y reglas
@@ -149,7 +150,7 @@ Cualquier cambio vale de inmediato para las reservas nuevas, en la web y en la a
 - **Fechas cerradas:** feriados o cierres de día completo (**Cerrar fecha**).
 - **Bloqueos:** una mesa o **Todo el restaurante**, entre dos fechas y, si se quiere, entre dos horas, con motivo (**Crear bloqueo**).
 
-Igual que al desactivar una mesa, si hay reservas afectadas el sistema las lista y pide confirmar.
+Igual que al desactivar una mesa, si hay reservas afectadas el sistema las lista, pide confirmar y las deja en el aviso de **Reservas** hasta que se atiendan. En una fecha cerrada no sirve cambiar de mesa: hay que modificar la fecha o cancelar.
 
 ### Personal
 **Nueva cuenta** crea una cuenta de personal con una contraseña que cumpla la misma regla que la de los clientes. **Editar cuenta** cambia sus datos y, si se escribe, le asigna una contraseña nueva; el sistema no recupera contraseñas por correo. También se puede **Desactivar** o **Reactivar** cada cuenta, y **Restablecer contraseña** si alguien la olvidó: después de confirmar, el sistema le asigna una contraseña temporal al azar y el aviso verde la muestra para que se la digas. Cópiala en ese momento: no se puede volver a ver, aunque sí restablecer otra vez. Si prefiere otra, asígnasela con **Editar cuenta**.

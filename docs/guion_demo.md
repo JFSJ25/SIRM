@@ -127,10 +127,10 @@ Ventana Admin, con `admin`. Tener en la ventana Cliente la búsqueda de 2 person
    - En la ventana Cliente, volver a buscar D1 → sin horarios.
    - Quitar la fecha cerrada.
 2. **Horarios y reglas** → **Turnos de ingreso**: cambiar el último ingreso de la cena de 20:30 a 19:30 → en la ventana Cliente ya no aparece 20:00. Devolverlo a 20:30.
-3. **Mesas y zonas** → **Desactivar** una mesa con reservas futuras: aparece el aviso con la cantidad. **Eliminar** una mesa con reservas: se rechaza (solo se desactiva).
+3. **Mesas y zonas** → **Desactivar** una mesa con reservas futuras: aparece el aviso con la cantidad. Continuar e ir a **Reservas**: el aviso amarillo muestra esas reservas (CP-28); **Atender** → **Más** → **Cambiar mesa** y desaparece la resuelta. **Eliminar** una mesa con reservas: se rechaza (solo se desactiva). Al terminar, volver a activarla.
 4. **Horarios y reglas** → **Reglas de reserva**: mostrar que cada regla tiene su rango (por ejemplo, la anticipación mínima).
 
-**Respaldo:** `admin.test.js › RF-46, RF-47 y RF-48 y CA-08`, `› CP-21`, `› CP-22`.
+**Respaldo:** `admin.test.js › RF-46, RF-47 y RF-48 y CA-08`, `› CP-21`, `› CP-22`, `› CP-28`.
 
 ## CA-09: notificaciones in-app y correos simulados
 

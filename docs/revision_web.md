@@ -56,6 +56,7 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 | RF-43 | Activar y desactivar mesas | Cumple | API; navegador |
 | RF-44 | No eliminar una mesa con reservas | Cumple | API (CP-21); navegador |
 | RF-45 | Advertir las reservas afectadas | Cumple | API; navegador, al desactivar y al cerrar una fecha |
+| RF-60 | Aviso de reservas en mesas fuera de servicio | Cumple | API (CP-28); navegador, al desactivar una mesa y cambiar la reserva |
 | RF-46 | Horario por día | Cumple | API; navegador |
 | RF-47 | Turnos | Cumple | API; navegador |
 | RF-48 | Parámetros | Cumple | API; navegador, 15 editables con los dos nuevos |
@@ -153,6 +154,13 @@ El menú y el inicio llevan fotos de los platos para llamar la atención del cli
 - **Texturas** (`public/texturas/`, tres SVG propios de menos de 2 KB): papel en las bandas amarillas, tablas de madera en las verdes y mantel de cuadros en las rosadas, con un degradado suave. Son variables en `styles.css` (`--bg-gold`, `--bg-wood`, `--bg-wood-deep`, `--bg-tablecloth`). Se usan en el inicio, Acerca, Eventos, el ingreso y el registro. La barra superior, los formularios, las tablas, la carta, las políticas y los paneles del personal y del administrador siguen lisos, porque ahí se lee o se trabaja.
 
 **Cómo se comprobó:** 71 pruebas de la web (`place-photos.spec.ts`, nueva: cada foto con su texto y su crédito) y capturas a 390, 1000 y 1440 px, sin desbordes. El contraste del texto se midió en Chrome sobre los píxeles del fondo (inicio, Acerca y Eventos, a 390, 1000 y 1440 px): el peor caso es 4,6 a 1. La medición encontró el título del karaoke sobre la foto a 1000 px (2 a 1), ya corregido.
+
+## Reservas en mesas fuera de servicio (19 de diciembre de 2026)
+- **Antes:** al desactivar, bloquear o cerrar con reservas, la advertencia salía una sola vez (RF-45). Si nadie las atendía, quedaban en una mesa que no se iba a usar.
+- **Ahora (RF-60, RN-26):** un aviso en Reservas las muestra con el motivo y si hay otra mesa libre, hasta que se resuelven; cada una lleva además la etiqueta "Mesa fuera de servicio". En Resumen de hoy, una línea dice cuántas son.
+- **Atender** filtra la lista por esa reserva y baja hasta ella: en la primera versión la lista quedaba fuera de la pantalla y parecía que el botón no hacía nada.
+
+**Cómo se comprobó:** 76 pruebas de la web (`staff-reservations-page.spec.ts › warns about reservations on tables out of service…` y `admin-overview-page.spec.ts`, nueva) y un recorrido en Chrome contra `sirm_pruebas`: desactivar una mesa con 7 reservas, atender una y cambiarla de mesa (el aviso baja a 6). Sin desbordes a 390 px.
 
 ## Observaciones
 1. La página de inicio muestra el horario de atención (12:00 a 22:00, martes a domingo) como texto fijo. Si el administrador lo cambia, la disponibilidad sí cambia, pero ese texto no. Corregirlo requiere una ruta pública nueva, que hoy está fuera del alcance.

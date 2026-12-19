@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.17 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.18 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -276,6 +276,7 @@ SIRM/
 | RF-39 | Listado de reservas con filtros por fecha, estado, zona y cliente. | M |
 | RF-40 | Resumen de ocupación del día (reservas, personas esperadas, mesas reservadas). | S |
 | RF-41 | Vista de mesas por franja horaria (cuadrícula). | C |
+| RF-60 | Mostrar un aviso con las reservas activas cuya mesa quedó fuera de servicio (desactivada o bloqueada) o cuya fecha se cerró, con el motivo y si hay otra mesa libre, hasta que se resuelvan. | S |
 
 ### 6.6 M6. Administración del local (solo web)
 
@@ -341,6 +342,7 @@ SIRM/
 | RN-23 | Observaciones de máximo 200 caracteres. | Columna `varchar(200)` |
 | RN-24 | Las reservas de clientes sin cuenta usan nombre y teléfono y no reciben correo ni notificación in-app. | Rutinas de notificación |
 | RN-25 | Un cliente no tiene dos reservas activas solapadas. | `fn_validar_cliente_reserva` |
+| RN-26 | Una reserva activa sin terminar cuya mesa está inactiva o bloqueada en su horario, o cuya fecha está cerrada, se avisa al personal y al administrador hasta que se cambie de mesa, se modifique o se cancele (o la mesa o la fecha vuelvan a estar disponibles). No se mueve ni se cancela sola. | `fn_reservas_por_reubicar` |
 
 ### 7.1 Estados de una reserva
 
@@ -527,6 +529,7 @@ Las rutinas lanzan errores con `RAISE EXCEPTION` y **mensajes en español listos
 | `fn_reservas_usuario(usuario_id)` | Función | Próximas e historial del cliente |
 | `fn_alertas_inasistencia()` | Función | Clientes con 3 inasistencias en 90 días |
 | `fn_reservas_futuras_mesa(mesa_id, desde, hasta, hora_inicio, hora_fin)` | Función | Para advertir al desactivar, bloquear o cerrar una fecha; el rango es opcional |
+| `fn_reservas_por_reubicar()` | Función | Reservas activas en una mesa fuera de servicio o en una fecha cerrada, con el motivo y si hay otra mesa libre (RF-60, RN-26). Se calcula al consultar; no guarda nada |
 | `sp_editar_mesa(…)` | Procedimiento | Edita una mesa; no reduce la capacidad si una reserva próxima ya no cabe (RF-42) |
 | `fn_cuadricula_mesas(fecha)` | Función | Cada mesa y franja del día: libre, bloqueada o reservada (RF-41) |
 | `fn_reporte_*` | Funciones | Reservas por día/semana, ocupación por franja, cancelaciones e inasistencias |
@@ -573,6 +576,7 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 | PATCH | `/api/personal/reservas/:codigo/estado` | Personal, Admin | RF-33, RF-35, RF-36, cancelación con motivo |
 | PATCH | `/api/personal/reservas/:codigo/mesa` | Personal, Admin | RF-37 |
 | GET | `/api/personal/alertas-inasistencia` | Personal, Admin | RF-38 |
+| GET | `/api/personal/reservas-por-reubicar` | Personal, Admin | RF-60 |
 | GET | `/api/personal/clientes?busqueda` | Personal, Admin | RF-32, RF-52 |
 | GET | `/api/personal/reservas/:codigo/mesas-disponibles` | Personal, Admin | RF-37 |
 | GET | `/api/personal/cuadricula?fecha` | Personal, Admin | RF-41 |
@@ -594,7 +598,7 @@ Convenciones comunes: prefijo `/api`, JSON, autenticación con `Authorization: B
 | GET | `/api/admin/reportes/:tipo/csv` | Admin | RF-56 |
 | GET | `/api/admin/auditoria?reserva&usuario&desde&hasta` | Admin | RF-58 |
 
-**Advertencia de RF-45:** al desactivar una mesa, cerrar una fecha o crear un bloqueo con reservas futuras afectadas, la API no hace el cambio y responde 409 con `{ mensaje, total, reservas }`. La petición se repite con `confirmar: true`. Las reservas afectadas no se cancelan solas.
+**Advertencia de RF-45:** al desactivar una mesa, cerrar una fecha o crear un bloqueo con reservas futuras afectadas, la API no hace el cambio y responde 409 con `{ mensaje, total, reservas }`. La petición se repite con `confirmar: true`. Las reservas afectadas no se cancelan solas: siguen en `/api/personal/reservas-por-reubicar` hasta resolverlas (RF-60, RN-26).
 
 **Cuentas del personal:** al editar, `contrasena` es opcional; permite al administrador asignar una nueva, porque no hay recuperación de contraseña (C-06). `/api/admin/usuarios/:id/estado` nunca cambia la cuenta de un administrador.
 
@@ -750,6 +754,7 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
 | CP-25 | Modificar una reserva. | Auditoría con valor anterior y nuevo |
 | CP-26 | Registro con correo repetido (mayúsculas distintas). | Rechazo con mensaje claro |
 | CP-27 | Disponibilidad con 10 usuarios concurrentes. | ≤ 2 s en el 95 % |
+| CP-28 | Desactivar una mesa con una reserva futura y luego cambiar la reserva de mesa. | Aparece en el aviso con el motivo; al cambiarla, desaparece |
 
 Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backend/schemas/pruebas`). CP-13 usa dos conexiones simultáneas.
 
@@ -850,3 +855,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.15 | 18-dic-2026 | Contraseñas según ISO/IEC 27002:2022 (5.17) y NIST SP 800-63B-4: de 15 a 72 caracteres sin mezcla obligatoria, rechazo de patrones predecibles y datos personales, y pausa del ingreso tras 10 incorrectas (RNF-41, nuevo). Cambian 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 10.3 y 11; migración 021 | *(equipo)* |
 | 4.16 | 19-dic-2026 | El mínimo de la contraseña baja de 15 a 12 caracteres, por comodidad al escribirla en el teléfono; es una desviación justificada de NIST SP 800-63B-4. Se mantienen el rechazo de patrones y el límite de intentos (RF-01, RF-06, RF-51, RNF-01). Sin cambios en la base | *(equipo)* |
 | 4.17 | 19-dic-2026 | `sp_eliminar_cuenta` y `sp_editar_mesa` pasan a procedimientos (`CALL`) y tres triggers nuevos: fecha de actualización de `configuracion`, auditoría solo de inserción (RN-21) y capacidad de la mesa (RN-02). Sin cambios en las APIs para el usuario (7, 10.3); migración 022 | *(equipo)* |
+| 4.18 | 19-dic-2026 | Aviso fijo de las reservas cuya mesa quedó fuera de servicio, hasta que se resuelvan; antes solo se advertía una vez, al hacer el cambio (RF-60, RN-26 y CP-28, nuevos; RF-45, 10.3, 11.1). Migración 023. Solo web | *(equipo)* |
