@@ -1,21 +1,22 @@
-// Contraseña fuerte (RF-01, RF-06). Es la misma regla que valida api-mobile
-// (revisarContrasena en backend/api-mobile/src/utils/contrasenas.js) y la misma que la web.
-// El tope es de 72 bytes porque bcrypt solo usa esos. La lista de contraseñas bloqueadas la revisa
+// Regla de las contraseñas nuevas (RF-01, RF-06), según NIST SP 800-63B-4: largas y sin obligar a
+// mezclar tipos de caracteres. Es la misma que valida api-mobile (revisarContrasena). El tope es de
+// 72 bytes porque bcrypt solo usa esos. Los patrones predecibles y los datos personales los revisa
 // solo la API, que responde con su propio mensaje.
 export const passwordRules: { text: string; test: (value: string) => boolean }[] = [
   {
-    text: 'De 8 a 72 caracteres (las tildes y la ñ cuentan doble)',
-    test: (value) => value.length >= 8 && new TextEncoder().encode(value).length <= 72,
+    text: 'De 15 a 72 caracteres (las tildes y la ñ cuentan doble)',
+    test: (value) => {
+      const text = value.normalize('NFC');
+      return [...text].length >= 15 && new TextEncoder().encode(text).length <= 72;
+    },
   },
-  { text: 'Una letra mayúscula', test: (value) => /\p{Lu}/u.test(value) },
-  { text: 'Una letra minúscula', test: (value) => /\p{Ll}/u.test(value) },
-  { text: 'Un número', test: (value) => /\d/.test(value) },
-  { text: 'Un símbolo, como * . ! o #', test: (value) => /[^\p{L}\d\s]/u.test(value) },
 ];
+
+export const passwordHint =
+  'Usa una frase de varias palabras, con espacios si quieres. Evita tu nombre, el del restaurante, los años y las repeticiones.';
 
 export const isStrongPassword = (value: string): boolean =>
   passwordRules.every((rule) => rule.test(value));
 
-// El mismo mensaje que responde la API (MENSAJE_CONTRASENA)
 export const weakPasswordMessage =
-  'La contraseña debe tener de 8 a 72 caracteres, con mayúscula, minúscula, número y símbolo';
+  'La contraseña debe tener de 15 a 72 caracteres. Prueba con una frase de varias palabras.';

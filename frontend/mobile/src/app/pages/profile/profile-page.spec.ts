@@ -90,15 +90,15 @@ describe('ProfilePage', () => {
     click('.save-password');
 
     http.expectNone(`${apiUrl}/perfil/contrasena`);
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain('mayúscula');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('de 15 a 72 caracteres');
 
-    fill(1, 'Nueva2026*');
-    fill(2, 'Nueva2026*');
+    fill(1, 'otra frase bien larga');
+    fill(2, 'otra frase bien larga');
     click('.save-password');
     const request = http.expectOne(`${apiUrl}/perfil/contrasena`);
     expect(request.request.body).toEqual({
       contrasena_actual: 'Sirm2026*',
-      contrasena_nueva: 'Nueva2026*',
+      contrasena_nueva: 'otra frase bien larga',
     });
     request.flush({ mensaje: 'Contraseña actualizada correctamente' });
   });

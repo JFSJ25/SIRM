@@ -4,22 +4,21 @@ import { isStrongPassword } from '../password-rules';
 import { PasswordInput } from './password-input';
 
 describe('isStrongPassword', () => {
-  it('accepts the same passwords as api-mobile', () => {
-    expect(isStrongPassword('Clave2026*')).toBe(true);
-    expect(isStrongPassword('Ñandú 2026!')).toBe(true);
+  it('accepts long passwords without requiring a mix of characters, like api-mobile', () => {
+    expect(isStrongPassword('mesa azul junto al rio')).toBe(true);
+    expect(isStrongPassword('gato azul comen')).toBe(true); // 15
   });
 
-  it('rejects a password missing any rule', () => {
-    for (const weak of ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']) {
-      expect(isStrongPassword(weak)).toBe(false);
-    }
+  it('rejects a password shorter than 15 characters, even a complex one', () => {
+    expect(isStrongPassword('gato azul come')).toBe(false); // 14
+    expect(isStrongPassword('Clave2026*')).toBe(false);
   });
 
   it('counts 72 UTF-8 bytes, not characters', () => {
-    expect(isStrongPassword(`Aa1*${'x'.repeat(68)}`)).toBe(true);
-    expect(isStrongPassword(`Aa1*${'x'.repeat(69)}`)).toBe(false);
-    expect(isStrongPassword(`Aa1*${'ñ'.repeat(34)}`)).toBe(true);
-    expect(isStrongPassword(`Aa1*x${'ñ'.repeat(34)}`)).toBe(false);
+    expect(isStrongPassword('x'.repeat(72))).toBe(true);
+    expect(isStrongPassword('x'.repeat(73))).toBe(false);
+    expect(isStrongPassword('ñ'.repeat(36))).toBe(true);
+    expect(isStrongPassword(`x${'ñ'.repeat(36)}`)).toBe(false);
   });
 });
 
@@ -51,12 +50,24 @@ describe('PasswordInput', () => {
 
     expect(met()).toBe(0);
 
-    fixture.componentRef.setInput('value', 'clave');
+    fixture.componentRef.setInput('value', 'gato azul come');
     fixture.detectChanges();
-    expect(met()).toBe(1); // solo la minúscula
+    expect(met()).toBe(0); // 14 caracteres
 
-    fixture.componentRef.setInput('value', 'Clave2026*');
+    fixture.componentRef.setInput('value', 'gato azul comen');
     fixture.detectChanges();
-    expect(met()).toBe(5);
+    expect(met()).toBe(1);
+    expect(element.querySelector('.hint')?.textContent).toContain('una frase de varias palabras');
+  });
+
+  it('tells the password manager whether the password is new', () => {
+    const fixture = TestBed.createComponent(PasswordInput);
+    fixture.detectChanges();
+    const field = fixture.nativeElement.querySelector('ion-input') as HTMLIonInputElement;
+    expect(field.autocomplete).toBe('current-password');
+
+    fixture.componentRef.setInput('autocomplete', 'new-password');
+    fixture.detectChanges();
+    expect(field.autocomplete).toBe('new-password');
   });
 });

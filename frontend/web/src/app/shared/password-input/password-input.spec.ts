@@ -3,22 +3,21 @@ import { isStrongPassword } from '../password-rules';
 import { PasswordInput } from './password-input';
 
 describe('isStrongPassword', () => {
-  it('accepts the same passwords as api-web', () => {
-    expect(isStrongPassword('Clave2026*')).toBe(true);
-    expect(isStrongPassword('Ñandú 2026!')).toBe(true);
+  it('accepts long passwords without requiring a mix of characters, like api-web', () => {
+    expect(isStrongPassword('mesa azul junto al rio')).toBe(true);
+    expect(isStrongPassword('gato azul comen')).toBe(true); // 15
   });
 
-  it('rejects a password missing any rule', () => {
-    for (const weak of ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']) {
-      expect(isStrongPassword(weak)).toBe(false);
-    }
+  it('rejects a password shorter than 15 characters, even a complex one', () => {
+    expect(isStrongPassword('gato azul come')).toBe(false); // 14
+    expect(isStrongPassword('Clave2026*')).toBe(false);
   });
 
   it('counts 72 UTF-8 bytes, not characters', () => {
-    expect(isStrongPassword(`Aa1*${'x'.repeat(68)}`)).toBe(true);
-    expect(isStrongPassword(`Aa1*${'x'.repeat(69)}`)).toBe(false);
-    expect(isStrongPassword(`Aa1*${'ñ'.repeat(34)}`)).toBe(true);
-    expect(isStrongPassword(`Aa1*x${'ñ'.repeat(34)}`)).toBe(false);
+    expect(isStrongPassword('x'.repeat(72))).toBe(true);
+    expect(isStrongPassword('x'.repeat(73))).toBe(false);
+    expect(isStrongPassword('ñ'.repeat(36))).toBe(true);
+    expect(isStrongPassword(`x${'ñ'.repeat(36)}`)).toBe(false);
   });
 });
 
@@ -57,7 +56,7 @@ describe('PasswordInput', () => {
 
   it('marks the rules the password meets while typing', () => {
     const { fixture, element, field } = create(true);
-    field.value = 'clave2026';
+    field.value = 'mesa azul junto al rio';
     field.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
@@ -70,11 +69,8 @@ describe('PasswordInput', () => {
         .replace(/\s+/g, ' ')
         .trim(),
     );
-    expect(met).toEqual([
-      'De 8 a 72 caracteres (las tildes y la ñ cuentan doble) (cumplido)',
-      'Una letra minúscula (cumplido)',
-      'Un número (cumplido)',
-    ]);
+    expect(met).toEqual(['De 15 a 72 caracteres (las tildes y la ñ cuentan doble) (cumplido)']);
+    expect(element.querySelector('.hint')?.textContent).toContain('una frase de varias palabras');
     expect(field.getAttribute('aria-describedby')).toBe('contrasena-reglas');
   });
 });

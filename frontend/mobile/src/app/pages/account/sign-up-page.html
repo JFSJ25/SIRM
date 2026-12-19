@@ -37,8 +37,12 @@
       (ionInput)="phone = $any($event.target).value"
     ></ion-input>
 
-    <app-password-input [(value)]="password" [showRules]="true" />
-    <app-password-input [(value)]="confirmation" label="Repite la contraseña" />
+    <app-password-input [(value)]="password" autocomplete="new-password" [showRules]="true" />
+    <app-password-input
+      [(value)]="confirmation"
+      label="Repite la contraseña"
+      autocomplete="new-password"
+    />
 
     @if (error()) {
       <ion-text color="danger"

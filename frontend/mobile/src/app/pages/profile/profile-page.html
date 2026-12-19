@@ -50,8 +50,17 @@
     <section class="surface">
       <h2 class="section-title">Cambiar la contraseña</h2>
       <app-password-input [(value)]="currentPassword" label="Contraseña actual" />
-      <app-password-input [(value)]="newPassword" label="Contraseña nueva" [showRules]="true" />
-      <app-password-input [(value)]="confirmation" label="Repite la nueva" />
+      <app-password-input
+        [(value)]="newPassword"
+        label="Contraseña nueva"
+        autocomplete="new-password"
+        [showRules]="true"
+      />
+      <app-password-input
+        [(value)]="confirmation"
+        label="Repite la nueva"
+        autocomplete="new-password"
+      />
       <ion-button
         class="save-password"
         expand="block"

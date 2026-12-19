@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, input, signal, viewChild } from '@angular/core';
-import { passwordRules } from '../password-rules';
+import { passwordHint, passwordRules } from '../password-rules';
 
 // Campo de contraseña con el botón para verla u ocultarla. Con showRules muestra los requisitos
 // de una contraseña fuerte y los marca a medida que se escriben. El <input> queda dentro del
@@ -21,6 +21,7 @@ export class PasswordInput {
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
   protected readonly visible = signal(false);
   protected readonly value = signal('');
+  protected readonly hint = passwordHint;
   protected readonly rules = computed(() =>
     passwordRules.map((rule) => ({ text: rule.text, met: rule.test(this.value()) })),
   );
