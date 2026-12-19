@@ -5,14 +5,15 @@ import { randomInt } from 'node:crypto'
 import bcrypt from 'bcrypt'
 import { esPredecible } from './contrasenas-bloqueadas.js'
 
-// NIST: 15 caracteres cuando la contraseña es el único factor, sin obligar a mezclar tipos de caracteres
-const MINIMO_CARACTERES = 15
+// Decisión del equipo: 12 caracteres, por comodidad en el teléfono. NIST pide 15 cuando la contraseña es
+// el único factor; la desviación está justificada en la matriz. Sin obligar a mezclar tipos de caracteres
+const MINIMO_CARACTERES = 12
 // bcrypt solo usa los primeros 72 bytes e ignora el resto. Se cuentan bytes y no caracteres:
 // en UTF-8 una ñ o una tilde ocupa 2 y un emoji, 4.
 const MAXIMO_BYTES = 72
 
 export const MENSAJE_CORTA =
-  'La contraseña debe tener al menos 15 caracteres. Prueba con una frase de varias palabras'
+  'La contraseña debe tener al menos 12 caracteres. Prueba con una frase de varias palabras'
 export const MENSAJE_LARGA =
   'La contraseña es demasiado larga: el máximo es 72 caracteres, y las tildes, la ñ y los emojis cuentan como más de uno'
 export const MENSAJE_PREDECIBLE =

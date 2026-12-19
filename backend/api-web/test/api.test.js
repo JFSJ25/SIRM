@@ -44,11 +44,11 @@ test('CP-26: correo repetido con otras mayúsculas, y datos con mal formato', as
 
 test('RNF-03: la contraseña debe ser fuerte al registrarse y al cambiarla', async () => {
   const datos = { nombre: 'Ana', correo: 'fuerte@sirm.test', telefono: '0991234567' }
-  // Menos de 15 caracteres, aunque mezclen mayúsculas, números y símbolos
+  // Menos de 12 caracteres, aunque mezclen mayúsculas, números y símbolos
   const debiles = ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']
   for (const contrasena of debiles) {
     const respuesta = await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
-    assert.deepEqual([respuesta.estado, respuesta.mensaje], [400, 'La contraseña debe tener al menos 15 caracteres. Prueba con una frase de varias palabras'])
+    assert.deepEqual([respuesta.estado, respuesta.mensaje], [400, 'La contraseña debe tener al menos 12 caracteres. Prueba con una frase de varias palabras'])
   }
   const { token } = await registrar()
   const cambio = await pedir('PUT', '/api/perfil/contrasena', { token, cuerpo: { contrasena_actual: CONTRASENA, contrasena_nueva: 'clave2026*' } })

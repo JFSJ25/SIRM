@@ -43,10 +43,10 @@ test('72 bytes: al comparar no se trunca', async () => {
   assert.equal(await compararContrasena(`${DE_72_BYTES}otra`, hash), false)
 })
 
-test('Mínimo: 14 caracteres se rechazan y 15 se aceptan; un emoji cuenta como uno', () => {
-  assert.equal(revisarContrasena('gato azul come'), MENSAJE_CORTA)
-  assert.equal(revisarContrasena('gato azul comen'), null)
-  assert.equal(revisarContrasena('gato azul com🍕'), MENSAJE_CORTA)
+test('Mínimo: 11 caracteres se rechazan y 12 se aceptan; un emoji cuenta como uno', () => {
+  assert.equal(revisarContrasena('gato azul 7'), MENSAJE_CORTA)
+  assert.equal(revisarContrasena('gato azul va'), null)
+  assert.equal(revisarContrasena('gato azul 🍕'), MENSAJE_CORTA)
   for (const invalida of [undefined, null, 123456789012345, '']) assert.equal(revisarContrasena(invalida), MENSAJE_CORTA)
 })
 

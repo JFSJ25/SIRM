@@ -6,11 +6,11 @@ import { PasswordInput } from './password-input';
 describe('isStrongPassword', () => {
   it('accepts long passwords without requiring a mix of characters, like api-mobile', () => {
     expect(isStrongPassword('mesa azul junto al rio')).toBe(true);
-    expect(isStrongPassword('gato azul comen')).toBe(true); // 15
+    expect(isStrongPassword('gato azul va')).toBe(true); // 12
   });
 
-  it('rejects a password shorter than 15 characters, even a complex one', () => {
-    expect(isStrongPassword('gato azul come')).toBe(false); // 14
+  it('rejects a password shorter than 12 characters, even a complex one', () => {
+    expect(isStrongPassword('gato azul 7')).toBe(false); // 11
     expect(isStrongPassword('Clave2026*')).toBe(false);
   });
 
@@ -50,11 +50,11 @@ describe('PasswordInput', () => {
 
     expect(met()).toBe(0);
 
-    fixture.componentRef.setInput('value', 'gato azul come');
+    fixture.componentRef.setInput('value', 'gato azul 7');
     fixture.detectChanges();
-    expect(met()).toBe(0); // 14 caracteres
+    expect(met()).toBe(0); // 11 caracteres
 
-    fixture.componentRef.setInput('value', 'gato azul comen');
+    fixture.componentRef.setInput('value', 'gato azul va');
     fixture.detectChanges();
     expect(met()).toBe(1);
     expect(element.querySelector('.hint')?.textContent).toContain('una frase de varias palabras');

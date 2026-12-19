@@ -24,7 +24,7 @@ Dirección en la demo: `http://localhost:4200`.
 
 ### Crear una cuenta e ingresar
 1. Pulsa **Ingresar** en la barra superior y luego **Crear cuenta**.
-2. Escribe tu nombre completo, correo, teléfono y contraseña. La contraseña debe tener de 15 a 72 caracteres. Lo más fácil es una frase de varias palabras que solo tú conozcas, con espacios si quieres; no hace falta mezclar mayúsculas, números ni símbolos. No se aceptan las fáciles de adivinar, como `Hermos2026/*/*/*/*` o tu nombre con un año: tus datos, el nombre del restaurante, los años, las secuencias (`12345`) y las repeticiones no cuentan para llegar a 15. El ojo del campo muestra u oculta lo que escribiste.
+2. Escribe tu nombre completo, correo, teléfono y contraseña. La contraseña debe tener de 12 a 72 caracteres. Lo más fácil es una frase de varias palabras que solo tú conozcas, con espacios si quieres; no hace falta mezclar mayúsculas, números ni símbolos. No se aceptan las fáciles de adivinar, como `Hermos2026/*/*/*/*` o tu nombre con un año: tus datos, el nombre del restaurante, los años, las secuencias (`12345`) y las repeticiones no cuentan para llegar a 12. El ojo del campo muestra u oculta lo que escribiste.
 3. Pulsa **Crear cuenta**. Quedas dentro del sistema.
 
 Para volver a entrar: **Ingresar**, con tu correo y contraseña. Después de 10 contraseñas incorrectas seguidas hay que esperar 15 minutos, en la web y en la app. Para salir: **Salir**.

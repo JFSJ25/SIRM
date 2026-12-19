@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.15 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.16 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -209,7 +209,7 @@ SIRM/
 
 | ID | Requisito | Prior. | Plataforma |
 |---|---|---|---|
-| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. La contraseña tiene de 15 a 72 caracteres, sin obligar a mezclar mayúsculas, números o símbolos; el máximo se cuenta en bytes UTF-8 (72, el límite de bcrypt). Se rechazan las muy conocidas y las predecibles: sin contar el nombre del restaurante, del sistema o sus dominios, los datos de la persona, los años, las secuencias y las repeticiones, deben quedar al menos 15 caracteres. | M | Web y Móvil |
+| RF-01 | El visitante se registra con nombre, correo, teléfono y contraseña. La contraseña tiene de 12 a 72 caracteres, sin obligar a mezclar mayúsculas, números o símbolos; el máximo se cuenta en bytes UTF-8 (72, el límite de bcrypt). Se rechazan las muy conocidas y las predecibles: sin contar el nombre del restaurante, del sistema o sus dominios, los datos de la persona, los años, las secuencias y las repeticiones, deben quedar al menos 12 caracteres. | M | Web y Móvil |
 | RF-02 | El sistema rechaza un correo ya registrado (sin distinguir mayúsculas). | M | Web y Móvil |
 | RF-03 | El usuario inicia y cierra sesión. | M | Web y Móvil |
 | RF-04 | El acceso a pantallas y operaciones se restringe por rol; la API móvil solo acepta clientes. | M | Web y Móvil |
@@ -430,7 +430,7 @@ La calidad se define con el modelo de ISO/IEC 9126-1: 6 características y sus 2
 | RNF-03 | Funcionalidad | Exactitud | Validación en el cliente (formularios) y en el servidor (API y BD). | Pruebas de API con datos inválidos (400) | M |
 | RNF-07 | Funcionalidad | Exactitud | **Cero reservas solapadas** en pruebas, incluidos intentos simultáneos desde las dos APIs. | CP-03, CP-13 | M |
 | RNF-26 | Funcionalidad | Interoperabilidad | Las apps solo se comunican con su API por HTTP/JSON según el contrato de la sección 11; fechas en formato ISO 8601 (`AAAA-MM-DD`, `HH:MM`). | `test/api-web.http` y pruebas de API | M |
-| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). Las nuevas son largas y no predecibles (RF-01); la web y la API validan la misma regla, también al crear o editar al personal (RF-51). Los patrones predecibles los revisan solo las APIs. Nunca se truncan: más de 72 bytes se rechaza al crearlas y al ingresar. Referencia: ISO/IEC 27001 y 27002:2022, controles 5.17, 8.5 y 8.24, y NIST SP 800-63B-4, sección 3.1.1.2. Las pantallas permiten ver u ocultar lo escrito. | CA-11: consulta a `usuarios`; pruebas de API con contraseñas débiles (400); `contrasenas.test.js` (15 caracteres, 72 y 73 bytes, patrones y datos personales) | M |
+| RNF-01 | Funcionalidad | Seguridad | Contraseñas con bcrypt (hash con sal). Las nuevas son largas y no predecibles (RF-01); la web y la API validan la misma regla, también al crear o editar al personal (RF-51). Los patrones predecibles los revisan solo las APIs. Nunca se truncan: más de 72 bytes se rechaza al crearlas y al ingresar. Referencia: ISO/IEC 27001 y 27002:2022, controles 5.17, 8.5 y 8.24, y NIST SP 800-63B-4, sección 3.1.1.2, salvo el mínimo: 12 en lugar de 15, por comodidad en el teléfono. Las pantallas permiten ver u ocultar lo escrito. | CA-11: consulta a `usuarios`; pruebas de API con contraseñas débiles (400); `contrasenas.test.js` (12 caracteres, 72 y 73 bytes, patrones y datos personales) | M |
 | RNF-02 | Funcionalidad | Seguridad | Solo consultas parametrizadas (`$1, $2…`); nunca concatenar SQL. | Revisión de `repositories/` | M |
 | RNF-04 | Funcionalidad | Seguridad | Cada endpoint verifica rol y propiedad del recurso; ocultar botones no basta. | CP-15, CP-16, CP-17 | M |
 | RNF-05 | Funcionalidad | Seguridad | Los tokens JWT expiran (8 h en web, 7 días en móvil). | Prueba con token vencido (401) | S |
@@ -845,3 +845,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.13 | 17-dic-2026 | El administrador restablece la contraseña de un cliente o del personal a `Hermos#123`, guardada en `configuracion` (C-06, 3, RF-59, 11.1; migración 019). Botón en Clientes y Personal de la web; la app móvil no cambia | *(equipo)* |
 | 4.14 | 18-dic-2026 | Contraseñas según ISO/IEC 27001:2022 (5.17, 8.5 y 8.24): máximo de 72 bytes también al ingresar, lista de bloqueo en las dos APIs y restablecimiento con una temporal al azar en lugar de `Hermos#123` (C-06, 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 11.1; migración 020) | *(equipo)* |
 | 4.15 | 18-dic-2026 | Contraseñas según ISO/IEC 27002:2022 (5.17) y NIST SP 800-63B-4: de 15 a 72 caracteres sin mezcla obligatoria, rechazo de patrones predecibles y datos personales, y pausa del ingreso tras 10 incorrectas (RNF-41, nuevo). Cambian 3, RF-01, RF-06, RF-51, RF-59, RNF-01, 10.3 y 11; migración 021 | *(equipo)* |
+| 4.16 | 19-dic-2026 | El mínimo de la contraseña baja de 15 a 12 caracteres, por comodidad al escribirla en el teléfono; es una desviación justificada de NIST SP 800-63B-4. Se mantienen el rechazo de patrones y el límite de intentos (RF-01, RF-06, RF-51, RNF-01). Sin cambios en la base | *(equipo)* |

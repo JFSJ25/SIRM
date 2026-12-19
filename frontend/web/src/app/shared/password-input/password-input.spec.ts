@@ -5,11 +5,11 @@ import { PasswordInput } from './password-input';
 describe('isStrongPassword', () => {
   it('accepts long passwords without requiring a mix of characters, like api-web', () => {
     expect(isStrongPassword('mesa azul junto al rio')).toBe(true);
-    expect(isStrongPassword('gato azul comen')).toBe(true); // 15
+    expect(isStrongPassword('gato azul va')).toBe(true); // 12
   });
 
-  it('rejects a password shorter than 15 characters, even a complex one', () => {
-    expect(isStrongPassword('gato azul come')).toBe(false); // 14
+  it('rejects a password shorter than 12 characters, even a complex one', () => {
+    expect(isStrongPassword('gato azul 7')).toBe(false); // 11
     expect(isStrongPassword('Clave2026*')).toBe(false);
   });
 
@@ -69,7 +69,7 @@ describe('PasswordInput', () => {
         .replace(/\s+/g, ' ')
         .trim(),
     );
-    expect(met).toEqual(['De 15 a 72 caracteres (las tildes y la ñ cuentan doble) (cumplido)']);
+    expect(met).toEqual(['De 12 a 72 caracteres (las tildes y la ñ cuentan doble) (cumplido)']);
     expect(element.querySelector('.hint')?.textContent).toContain('una frase de varias palabras');
     expect(field.getAttribute('aria-describedby')).toBe('contrasena-reglas');
   });

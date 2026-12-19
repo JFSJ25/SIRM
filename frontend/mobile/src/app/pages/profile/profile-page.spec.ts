@@ -90,7 +90,7 @@ describe('ProfilePage', () => {
     click('.save-password');
 
     http.expectNone(`${apiUrl}/perfil/contrasena`);
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain('de 15 a 72 caracteres');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('de 12 a 72 caracteres');
 
     fill(1, 'otra frase bien larga');
     fill(2, 'otra frase bien larga');

@@ -165,6 +165,8 @@ SELECT correo, contrasena_hash FROM usuarios ORDER BY id LIMIT 3;
 ```
 Cada hash empieza con `$2b$10$` (bcrypt con sal) y ninguno es la contraseña escrita.
 
+Para mostrar la regla de las contraseñas (RF-01), en **Crear cuenta** escribe `Sirm2026/*/*/*/*///*/*`: se rechaza por predecible, aunque tiene 22 caracteres. Una frase como `gato azul come pan` sí se acepta.
+
 **Respaldo:** `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)`.
 
 ## CA-12: la misma operación da el mismo resultado en la web y en la app

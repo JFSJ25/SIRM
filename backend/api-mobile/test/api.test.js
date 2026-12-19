@@ -101,7 +101,7 @@ test('RNF-03: datos con mal formato y contraseñas débiles responden 400', asyn
   for (const contrasena of ['Clave2026', 'clave2026*', 'CLAVE2026*', 'ClaveSirm*', 'Cl2026*']) {
     const respuesta = await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, contrasena } })
     assert.deepEqual([respuesta.estado, respuesta.mensaje],
-      [400, 'La contraseña debe tener al menos 15 caracteres. Prueba con una frase de varias palabras'])
+      [400, 'La contraseña debe tener al menos 12 caracteres. Prueba con una frase de varias palabras'])
   }
   for (const malo of [{ nombre: ' ' }, { correo: 'sin-arroba' }, { telefono: 'abc' }, { contrasena: 'corta' }]) {
     assert.equal((await pedir('POST', '/api/auth/registro', { cuerpo: { ...datos, ...malo } })).estado, 400)

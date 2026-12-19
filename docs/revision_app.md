@@ -22,7 +22,7 @@ Después de la primera búsqueda, cambiar las personas, la zona o el día vuelve
 
 | ID | Requisito | Estado | Comprobación |
 |---|---|---|---|
-| RF-01 | Registro con contraseña de 15 a 72 caracteres | Cumple | `password-input.spec.ts` (misma regla y mensaje que la API); pantalla "Crear cuenta" con los requisitos marcándose y el botón de ver u ocultar |
+| RF-01 | Registro con contraseña de 12 a 72 caracteres | Cumple | `password-input.spec.ts` (misma regla y mensaje que la API); pantalla "Crear cuenta" con los requisitos marcándose y el botón de ver u ocultar |
 | RF-02 | Correo repetido | Cumple | La API responde 409 y la pantalla muestra su mensaje |
 | RF-03 | Ingresar y cerrar sesión | Cumple | `auth.service.spec.ts`; `sign-in-page.spec.ts`; en el perfil, "Cerrar sesión" |
 | RF-04 | Solo clientes | Cumple | `sign-in-page.spec.ts › shows the message of the API when the account is not a customer` (CP-17); la app no tiene pantallas de personal ni de administración |

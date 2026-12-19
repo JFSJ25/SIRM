@@ -71,7 +71,7 @@ Las dos APIs pueden correr a la vez: usan puertos distintos y la misma base.
 ## Frontend web
 1. Deja corriendo la API web (`npm run dev` en `backend/api-web`).
 2. En `frontend/web`: `npm ci` y luego `npm start` (http://localhost:4200).
-3. Ingresa con una cuenta de prueba (contraseña `Sirm2026*`): `cliente01@sirm.test` para reservar, `personal1@sirm.test` para atender las reservas del día o `admin@sirm.test` para administrar el local.
+3. Ingresa con una cuenta de prueba (contraseña `Sirm2026*`): `cliente01@sirm.test` para reservar, `personal1@sirm.test` para atender las reservas del día o `admin@sirm.test` para administrar el local. Si creas una cuenta nueva, su contraseña debe tener de 12 a 72 caracteres y no ser predecible: `Sirm2026*` solo sirve para las de prueba. La regla y su relación con ISO/IEC 27002 y NIST están en `docs/trazabilidad_iso9126.md`.
 
 Pruebas: `npm test -- --watch=false`. No necesitan la API. Compilar: `npm run build`.
 
