@@ -153,3 +153,10 @@ export function getReservationsWarning(error: unknown): WarningData | null {
     ? error.error
     : null;
 }
+
+// Contraseña temporal recién asignada (RF-59)
+export interface PasswordReset {
+  usuario: { nombre: string; correo: string; rol: 'cliente' | 'personal' };
+  contrasena: string;
+  correo_enviado: boolean;
+}

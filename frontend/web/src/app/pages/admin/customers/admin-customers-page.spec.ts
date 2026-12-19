@@ -29,9 +29,13 @@ describe('AdminCustomersPage', () => {
       .flush({ clientes: [customer] });
     fixture.detectChanges();
     enableDialogs();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
   function click(selector: string): void {
     (page.querySelector(selector) as HTMLElement).click();
@@ -48,13 +52,18 @@ describe('AdminCustomersPage', () => {
     http.expectNone('/api/admin/usuarios/7/contrasena');
 
     click('.accept-button');
-    http
-      .expectOne({ method: 'PATCH', url: '/api/admin/usuarios/7/contrasena' })
-      .flush({ contrasena: 'Kp7#xWm4Tz9q' });
+    http.expectOne({ method: 'PATCH', url: '/api/admin/usuarios/7/contrasena' }).flush({
+      usuario: { nombre: 'Ana Pérez', correo: 'ana@sirm.test', rol: 'cliente' },
+      contrasena: 'Kp7#xWm4Tz9q',
+      correo_enviado: true,
+    });
     fixture.detectChanges();
-    const notice = page.querySelector('[role="status"]')?.textContent;
+    const notice = page.querySelector('app-password-notice')?.textContent;
     expect(notice).toContain('Kp7#xWm4Tz9q');
+    expect(notice).toContain('La enviamos a ana@sirm.test');
     expect(notice).toContain('Mi perfil');
+    // El aviso está arriba: la página sube para que se vea
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it('shows the error when the account cannot be reset (RF-59)', () => {

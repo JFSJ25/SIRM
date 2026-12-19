@@ -1,16 +1,17 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
-import { type Observable } from 'rxjs';
-import { StaffAccount } from '../../../core/admin/admin.models';
+import { finalize, type Observable } from 'rxjs';
+import { PasswordReset, StaffAccount } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
 import { apiErrorMessage } from '../../../core/api-error';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { PasswordInput } from '../../../shared/password-input/password-input';
 import { isStrongPassword, weakPasswordMessage } from '../../../shared/password-rules';
+import { PasswordNotice } from '../password-notice/password-notice';
 
 // Cuentas del personal de sala (RF-51) y restablecer su contraseña (RF-59)
 @Component({
   selector: 'app-admin-staff-page',
-  imports: [ConfirmDialog, PasswordInput],
+  imports: [ConfirmDialog, PasswordNotice, PasswordInput],
   templateUrl: './admin-staff-page.html',
 })
 export class AdminStaffPage {
@@ -22,14 +23,14 @@ export class AdminStaffPage {
   protected readonly loading = signal(true);
   protected readonly notice = signal('');
   protected readonly error = signal('');
+  protected readonly passwordReset = signal<PasswordReset | null>(null);
 
   constructor() {
     this.load();
   }
 
   protected openForm(account: StaffAccount | 'new'): void {
-    this.notice.set('');
-    this.error.set('');
+    this.clearMessages();
     this.editing.set(account);
   }
 
@@ -45,7 +46,7 @@ export class AdminStaffPage {
     const password = String(data.get('contrasena'));
     // Al editar puede quedar vacía: conserva la contraseña anterior
     if (password && !isStrongPassword(password)) {
-      this.notice.set('');
+      this.clearMessages();
       this.error.set(weakPasswordMessage);
       return;
     }
@@ -75,26 +76,25 @@ export class AdminStaffPage {
     this.dialog().ask(
       {
         title: `¿Restablecer la contraseña de ${account.nombre}?`,
-        text: 'Su contraseña actual deja de servir. Comunícale la nueva en persona.',
+        text: 'Su contraseña actual deja de servir. Le enviaremos la nueva por correo y tú también la verás.',
         action: 'Restablecer contraseña',
       },
       () => {
-        this.notice.set('');
-        this.error.set('');
-        this.admin.resetPassword(account.id).subscribe({
-          next: (password) =>
-            this.notice.set(
-              `La contraseña de ${account.nombre} ahora es ${password}. Si prefiere otra, asígnasela con Editar.`,
-            ),
-          error: (error: unknown) => this.error.set(apiErrorMessage(error)),
-        });
+        this.clearMessages();
+        // El aviso sale al inicio de la página y el botón puede estar mucho más abajo
+        this.admin
+          .resetPassword(account.id)
+          .pipe(finalize(() => window.scrollTo(0, 0)))
+          .subscribe({
+            next: (reset) => this.passwordReset.set(reset),
+            error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+          });
       },
     );
   }
 
   private save(request: Observable<unknown>, message: string): void {
-    this.notice.set('');
-    this.error.set('');
+    this.clearMessages();
     request.subscribe({
       next: () => {
         this.editing.set(null);
@@ -103,6 +103,12 @@ export class AdminStaffPage {
       },
       error: (error: unknown) => this.error.set(apiErrorMessage(error)),
     });
+  }
+
+  private clearMessages(): void {
+    this.notice.set('');
+    this.error.set('');
+    this.passwordReset.set(null);
   }
 
   private load(): void {

@@ -21,9 +21,13 @@ describe('AdminStaffPage', () => {
     http.expectOne('/api/admin/personal').flush({ personal: [account] });
     fixture.detectChanges();
     enableDialogs();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
   function click(selector: string): void {
     (page.querySelector(selector) as HTMLElement).click();
@@ -33,12 +37,20 @@ describe('AdminStaffPage', () => {
   it('resets the password of a staff account after confirming (RF-59)', () => {
     click('.reset-button');
     click('.accept-button');
-    http
-      .expectOne({ method: 'PATCH', url: '/api/admin/usuarios/3/contrasena' })
-      .flush({ contrasena: 'Kp7#xWm4Tz9q' });
+    http.expectOne({ method: 'PATCH', url: '/api/admin/usuarios/3/contrasena' }).flush({
+      usuario: { nombre: 'Luis Salas', correo: 'luis@sirm.test', rol: 'personal' },
+      contrasena: 'Kp7#xWm4Tz9q',
+      correo_enviado: true,
+    });
     fixture.detectChanges();
-    const notice = page.querySelector('[role="status"]')?.textContent;
+    const notice = page.querySelector('app-password-notice')?.textContent;
     expect(notice).toContain('Luis Salas');
     expect(notice).toContain('Kp7#xWm4Tz9q');
+    expect(notice).not.toContain('Mi perfil'); // el personal no puede cambiarla
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+
+    // Otra acción quita la contraseña de la pantalla
+    click('.edit-button');
+    expect(page.querySelector('app-password-notice')).toBeNull();
   });
 });

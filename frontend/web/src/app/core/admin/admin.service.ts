@@ -12,6 +12,7 @@ import {
   ClosedDate,
   DaySchedule,
   OccupancyReportRow,
+  PasswordReset,
   ReportFilters,
   ReportType,
   ReservationsReportRow,
@@ -142,11 +143,9 @@ export class AdminService {
     return this.http.patch(`/api/admin/usuarios/${id}/estado`, { estado: status });
   }
 
-  // Personal o cliente (RF-59). Devuelve la contraseña asignada, que viene de configuracion
-  resetPassword(id: string): Observable<string> {
-    return this.http
-      .patch<{ contrasena: string }>(`/api/admin/usuarios/${id}/contrasena`, {})
-      .pipe(map((response) => response.contrasena));
+  // Personal o cliente (RF-59). Devuelve la contraseña temporal, que no se puede volver a consultar
+  resetPassword(id: string): Observable<PasswordReset> {
+    return this.http.patch<PasswordReset>(`/api/admin/usuarios/${id}/contrasena`, {});
   }
 
   getReservationsReport(filters: ReportFilters): Observable<ReservationsReportRow[]> {

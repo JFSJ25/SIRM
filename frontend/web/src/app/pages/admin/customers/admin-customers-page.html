@@ -22,6 +22,9 @@
 @if (notice()) {
   <p class="alert alert-success" role="status">{{ notice() }}</p>
 }
+@if (passwordReset(); as reset) {
+  <app-password-notice [reset]="reset" />
+}
 
 @if (loading()) {
   <p role="status">Cargando clientes…</p>
