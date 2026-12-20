@@ -1,6 +1,6 @@
-# Mediciones de F8
+# Mediciones
 
-Alcance 4.10, sección 9.1. Equipo de desarrollo: Windows 11, Node.js 24, PostgreSQL 18, todo en local.
+Alcance 4.20, sección 9.1. La primera medición es la del cierre de F8 (14 de diciembre de 2026) y la segunda, la del 19 de diciembre. Equipo de desarrollo: Windows 11, Node.js 24, PostgreSQL 18, todo en local.
 
 ## CP-27: disponibilidad con 10 usuarios a la vez (RNF-16) y memoria (RNF-31)
 
@@ -29,6 +29,15 @@ Alcance 4.10, sección 9.1. Equipo de desarrollo: Windows 11, Node.js 24, Postgr
 Las 400 consultas respondieron 200, en 1,2 s en total.
 
 **Resultado:** el 95 % queda muy por debajo de 2 s y cada API usa menos de un tercio de los 200 MB permitidos.
+
+**Segunda medición, con las pruebas automáticas** (19 de diciembre de 2026, después de las migraciones 019 a 023):
+
+| API | Consultas | 95 % | Máximo | Memoria del proceso |
+|---|---|---|---|---|
+| `api-web` | 200 con 97 reservas | 23 ms | 218 ms | 86 MB |
+| `api-mobile` | 200 con 97 reservas | 21 ms | 226 ms | 86 MB |
+
+La prueba de las dos APIs a la vez no se repitió.
 
 ## EXPLAIN de las búsquedas frecuentes (RNF-32)
 
@@ -95,6 +104,16 @@ Lo comprueba también `esquema.test.js › RNF-32: las búsquedas por fecha y es
 | Administrador | `/admin/auditoria` | 100 | 100 |
 
 **Resultado:** las 20 páginas obtienen 100 en las dos mediciones. No hubo que corregir nada.
+
+**Segunda medición** (19 de diciembre de 2026): Lighthouse 13.9 en Chrome 159, con `api-web` sobre `sirm_pruebas`. Se repitieron las 20 páginas y se agregaron las 6 de contenido: `/menu`, `/eventos`, `/acerca`, `/contacto`, `/politicas` y `/faq`.
+
+| Páginas | Escritorio | Celular |
+|---|---|---|
+| Las 6 de contenido | 100 | 100 |
+| 19 de las 20 anteriores | 100 | 100 |
+| `/personal` (reservas del día) | 96 | 96 |
+
+Las 26 superan la meta de 80. En `/personal` falla el contraste del texto que cuenta las reservas ("3 reservas, 11 personas"): usa el gris `text-secondary` de Bootstrap (`#6c757d`) sobre el fondo de la página. Ese texto solo aparece si hay reservas en la lista. Queda como mejora pendiente: usar el gris del proyecto (`--color-muted`).
 
 **Observación:** Lighthouse incluye una auditoría experimental que no suma al puntaje, `label-content-name-mismatch`. En las páginas que tienen la búsqueda (inicio, reservar, modificar y nueva reserva del personal) marca los 7 botones de día: muestran "mar 15" y el lector de pantalla lee "martes 15 de diciembre". El nombre leído es más claro que el visible, así que se dejó así.
 
