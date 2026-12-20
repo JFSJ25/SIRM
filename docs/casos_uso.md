@@ -347,6 +347,7 @@ Se detallan los 15 casos de uso que cubren algún requisito de prioridad M. Los 
 
 **Flujos alternativos**
 - **2a. No hay mesa en el nuevo horario:** la reserva original queda igual (RN-20).
+- **2b. La hora nueva empieza en menos de 2 horas:** el sistema lo rechaza (RN-05). Cambiar solo las personas o la zona sí se puede.
 - **3a. No escribe el motivo:** el sistema lo pide (RN-09).
 
 <a id="cu-19"></a>

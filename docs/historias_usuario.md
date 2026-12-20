@@ -337,7 +337,7 @@ Son 28 historias y 141 puntos (estimado). Los 61 requisitos funcionales tienen a
 **Como** personal de sala, **quiero** cambiar o cancelar una reserva aunque falten menos de 2 horas, **para** resolver los pedidos que llegan por teléfono.
 
 **Criterios de aceptación**
-1. **Dado** que falta 1 hora, **cuando** modifico la reserva con otra hora disponible, **entonces** se actualiza.
+1. **Dado** que falta 1 hora, **cuando** cambio el número de personas, **entonces** la reserva se actualiza, si hay una mesa en la que quepan.
 2. **Dado** que voy a cancelar, **cuando** no escribo el motivo, **entonces** el sistema me lo pide.
 3. **Dado** que escribo el motivo, **cuando** cancelo, **entonces** queda guardado en la auditoría.
 
