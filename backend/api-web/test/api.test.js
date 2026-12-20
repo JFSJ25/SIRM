@@ -217,6 +217,16 @@ test('RNF-05: un token de sesión vencido responde 401', async () => {
   assert.deepEqual([respuesta.estado, respuesta.mensaje], [401, 'Inicia sesión para continuar'])
 })
 
+test('RNF-09: sin base de datos, el mensaje dice que el servicio no está disponible', async (t) => {
+  const { token } = await registrar()
+  const { pool } = await import('../src/database/connection.js')
+  // La consulta falla como cuando PostgreSQL está detenido; el detalle iría a la consola
+  t.mock.method(pool, 'query', async () => { throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) })
+  t.mock.method(console, 'error', () => {})
+  const respuesta = await pedir('GET', '/api/reservas/mias', { token })
+  assert.deepEqual([respuesta.estado, respuesta.mensaje], [500, 'El servicio no está disponible. Intenta en unos minutos'])
+})
+
 test('Un cuerpo que no es JSON responde 400', async () => {
   const respuesta = await fetch('http://localhost:3100/api/auth/ingresar', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{correo'

@@ -24,6 +24,6 @@ export const autenticar = async (req, res, next) => {
     req.usuario = usuario
     next()
   } catch (error) {
-    responderError(res, error, 'Error al verificar la sesión')
+    responderError(res, error, 'El servicio no está disponible. Intenta en unos minutos')
   }
 }
