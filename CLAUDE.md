@@ -4,7 +4,7 @@ Caso ficticio "Hermos Restobar", un solo restaurante. No se despliega a producci
 Idioma de código, comentarios, mensajes al usuario y commits: **español**. Excepción: en `frontend/` los nombres de archivos, clases y variables van en **inglés**, como el código recuperado; las URL, los textos y los comentarios, en español.
 
 ## Fuente de verdad
-- `alcance_v4.md` (en la raíz, versión 4.20) es la única versión vigente del alcance. Léelo completo antes de planificar.
+- `alcance_v4.md` (en la raíz, versión 4.22) es la única versión vigente del alcance. Léelo completo antes de planificar.
 - No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
 
 ## Simplicidad primero
@@ -20,6 +20,11 @@ SIRM/
 ├── .github/workflows/pruebas.yml   CI: PostgreSQL temporal + schema.sql + pruebas de schemas, api-web y api-mobile
 ├── docs/             Casos de uso, arquitectura, modelo de datos, wireframes, revisiones (web y app), mediciones, respaldo,
 │                     manual de usuario, guion de la demo, guion de pruebas con personas y trazabilidad ISO/IEC 9126
+│   ├── srs_29148.md, fuentes_requisitos.md             especificación de requisitos (ISO/IEC/IEEE 29148) y de dónde sale cada uno
+│   ├── historias_usuario.md, diseno.md, pruebas.md     historias, clases y secuencias, casos CP con su resultado
+│   ├── gestion_cambios.md, trazabilidad_integral.md    cambios (CAM), decisiones (DEC) y matriz de la necesidad a la prueba
+│   ├── guion_sustentacion.md, documento_final_indice.md  sustentación de 10 minutos e índice del documento final
+│   └── uml/                                            diagramas PlantUML: cada uno en .puml, .svg y .png
 ├── frontend/
 │   ├── web/          Angular + Bootstrap (recuperado). Cliente, personal y administrador
 │   └── mobile/       Ionic + Angular + Capacitor (Android). Solo cliente
