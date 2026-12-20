@@ -4,13 +4,14 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.20 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.21 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
 | **Caso simulado** | "Hermos Restobar" (ficticio) |
-| **Integrantes** | *(completar)* |
-| **Docente** | *(completar)* |
+| **Equipo** | Equipo 5, Atlas Corp. |
+| **Integrantes** | Alex André Granda Rodríguez, Juan Fernando Sánchez Jumbo, William David Miranda Condemaita, Jaime Alberto García Troya y Joel Sebastián Santana Chuqui (roles en la sección 15.4) |
+| **Docente** | PhD Jimmy Rolando Molina Ríos |
 | **Documento de referencia** | *Plan de Ingeniería y Organización del Proyecto* (Word). Los cambios de la sección 1.4 deben reflejarse también en el Plan. |
 
 > **Regla para quien implemente (personas o IA):** esta versión es la única vigente. No se asumen funcionalidades de versiones anteriores. Todo lo que no esté en la sección 6 está fuera del alcance.
@@ -172,7 +173,9 @@ SIRM/
 ├── .github/workflows/pruebas.yml Integración continua: base de pruebas y pruebas de backend en cada push (RNF-20)
 ├── docs/                         Casos de uso, arquitectura, modelo de datos, wireframes, revisiones de la web y de la app,
 │                                 mediciones, respaldo, manual de usuario, guion de la demo, guion de pruebas
-│                                 con personas y trazabilidad ISO/IEC 9126
+│                                 con personas y trazabilidad ISO/IEC 9126. Desde la 4.21: SRS, historias de
+│                                 usuario, diseño y UML, pruebas, gestión de cambios, matriz integral y
+│                                 guion de sustentación (sección 18)
 ├── frontend/
 │   ├── web/                      Angular + Bootstrap (frontend recuperado); 3 roles
 │   └── mobile/                   Ionic + Angular + Capacitor (Android); solo cliente
@@ -312,6 +315,14 @@ SIRM/
 | RF-57 | Toda acción sobre una reserva se registra en `auditoria` (actor, acción, valor anterior y nuevo, fecha y hora), incluido el motivo de cancelación. | M | Web y Móvil |
 | RF-58 | El administrador consulta la auditoría filtrando por reserva, usuario y fecha. | S | Web |
 
+### 6.9 Contenido informativo
+
+Páginas estáticas, sin endpoint, tabla ni regla de negocio. El horario y las reglas que publican coinciden con `horarios_atencion` y `configuracion`.
+
+| ID | Requisito | Prior. | Plataforma |
+|---|---|---|---|
+| RF-61 | El visitante o el cliente consulta páginas informativas del restaurante: el menú con precios de referencia, los eventos y el restaurante; en la web, además, contacto, políticas y preguntas frecuentes. No permiten pedir, pagar ni editar la carta. | C | Web y Móvil |
+
 ---
 
 ## 7. Reglas de negocio
@@ -377,7 +388,7 @@ Personal ─► Pendiente ─────┘        └──► Cancelada
 | NA-07 | Grupos de más de 10 personas y unión de mesas (manual o automática) | Se atienden fuera del sistema |
 | NA-08 | Marcado automático de "No asistió" | Lo hace el personal (RF-36) |
 | NA-09 | Estado libre/ocupada de mesa marcado a mano | Se deduce de las reservas |
-| NA-10 | Menú, pedidos, comandas, facturación, POS | Otro sistema |
+| NA-10 | Gestión de la carta (crear o editar platos y precios desde el sistema), pedidos, comandas, facturación y POS | Otro sistema. No incluye las páginas informativas estáticas de RF-61, que son contenido sin lógica de negocio |
 | NA-11 | Múltiples sucursales | Complejidad sin valor académico proporcional |
 | NA-12 | Lista de espera | Requiere reasignación automática |
 | NA-13 | Plano visual interactivo del salón | No esencial |
@@ -757,7 +768,7 @@ Ambas APIs siguen la estructura y el estilo del proyecto de referencia `backend-
 | CP-27 | Disponibilidad con 10 usuarios concurrentes. | ≤ 2 s en el 95 % |
 | CP-28 | Desactivar una mesa con una reserva futura y luego cambiar la reserva de mesa. | Aparece en el aviso con el motivo; al cambiarla, desaparece |
 
-Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backend/schemas/pruebas`). CP-13 usa dos conexiones simultáneas.
+Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backend/schemas/pruebas`). CP-13 usa dos conexiones simultáneas. Los casos añadidos después (CP-29 en adelante) y el resultado de todos están en `docs/pruebas.md`.
 
 ---
 
@@ -787,7 +798,16 @@ Las pruebas CP-01 a CP-14 y CP-19 se automatizan contra la base de datos (`backe
 Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo lo **M**) es: base de datos con reglas y pruebas, `api-web` y web para los tres roles, `api-mobile` y app con el flujo del cliente.
 
 ### 15.4 Roles del equipo
-*(Los del Plan, sección 8.1; completar nombres.)* Coordinador/Scrum Master (rota por sprint), responsable de producto, responsable de base de datos y backend, responsable de web, responsable de móvil, responsable de calidad y documentación.
+Los del Plan, sección 8.1. El Plan prevé que el papel de coordinador rote en cada sprint.
+
+| Rol | Responsable principal | Respaldo |
+|---|---|---|
+| Coordinador / Scrum Master (Project Manager) | Alex André Granda Rodríguez | Joel Sebastián Santana Chuqui |
+| Responsable de producto | Jaime Alberto García Troya | William David Miranda Condemaita |
+| Responsable de datos y backend | Juan Fernando Sánchez Jumbo | William David Miranda Condemaita |
+| Responsable de web | Juan Fernando Sánchez Jumbo | Jaime Alberto García Troya |
+| Responsable de móvil | Joel Sebastián Santana Chuqui | Jaime Alberto García Troya |
+| Responsable de calidad y documentación | William David Miranda Condemaita | Alex André Granda Rodríguez |
 
 ---
 
@@ -812,7 +832,7 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 
 **Supuestos:** el sistema no se despliega a producción (se ejecuta en local para la demo); un único restaurante y local; datos ficticios; una sola zona horaria (America/Guayaquil); PostgreSQL 14 o superior; servidores locales o gratuitos suficientes para la demo; el cliente usa navegador moderno o Android 10+.
 
-**Restricciones:** solo herramientas gratuitas o académicas; entrega dentro del plazo académico *(completar fechas)*; web y app coherentes y demostrables en vivo; datos personales según principios de la LOPDP; documentación en los formatos de la materia.
+**Restricciones:** solo herramientas gratuitas o académicas; entrega dentro del plazo académico: la sustentación es el 12 de enero de 2027; web y app coherentes y demostrables en vivo; datos personales según principios de la LOPDP; documentación en los formatos de la materia.
 
 ---
 
@@ -822,16 +842,21 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 |---|---|---|
 | E-01 | Plan de Ingeniería (actualizado con la sección 1.4) | `.docx` |
 | E-02 | Este documento de alcance | `.md` |
-| E-05 | Especificación de requisitos (SRS) con criterios e historias de usuario | `.docx` / `.pdf` |
-| E-06 | Casos de uso y modelos UML (`docs/casos_uso.md`) | `.md` / `.pdf` / imagen |
+| E-03 | Gestión de cambios y bitácora de decisiones (`docs/gestion_cambios.md`) | `.md` |
+| E-04 | Historias de usuario con criterios de aceptación (`docs/historias_usuario.md`) | `.md` |
+| E-05 | Especificación de requisitos (SRS) según ISO/IEC/IEEE 29148 (`docs/srs_29148.md`) y fuente de cada requisito (`docs/fuentes_requisitos.md`) | `.md` |
+| E-06 | Casos de uso y modelos UML (`docs/casos_uso.md` y `docs/uml/`) | `.md` / `.puml` / `.svg` / `.png` |
 | E-07 | Modelo de datos: ER y diccionario (`docs/modelo_datos.md`) | `.md` / `.pdf` / imagen |
-| E-08 | Arquitectura (`docs/arquitectura.md`) y wireframes web y móvil (`docs/wireframes.md`) | `.md` / imagen |
+| E-08 | Arquitectura (`docs/arquitectura.md`), diseño con clases y secuencias (`docs/diseno.md`) y wireframes web y móvil (`docs/wireframes.md`) | `.md` / imagen |
 | E-09 | Código: `backend/schemas/`, `backend/api-web/`, `backend/api-mobile/`, `frontend/web/`, `frontend/mobile/` | Repositorio Git |
-| E-10 | Plan de pruebas, resultados y matriz de trazabilidad ISO/IEC 9126 (`docs/trazabilidad_iso9126.md`) | `.md` / `.xlsx` |
+| E-10 | Casos de prueba y resultados (`docs/pruebas.md`), matriz ISO/IEC 9126 (`docs/trazabilidad_iso9126.md`) y matriz de trazabilidad integral (`docs/trazabilidad_integral.md`) | `.md` |
 | E-11 | Manual de instalación y de usuario (`README.md` y `docs/manual_usuario.md`) | `.md` / `.pdf` |
 | E-12 | Demo final (web y móvil), con el guion `docs/guion_demo.md` | Presentación / video |
+| E-13 | Sustentación (`docs/guion_sustentacion.md`) e índice del documento técnico final (`docs/documento_final_indice.md`) | `.md` / `.docx` |
 
-**Control de cambios:** toda modificación de las secciones 6, 7 u 8 se documenta (qué, por qué, a qué afecta), se evalúa su impacto, la aprueba el equipo (y el docente si es significativa), se registra en la bitácora (DEC-xx) y el registro de cambios (CAM-xx) del Plan, y se incrementa la versión de este documento.
+E-03 y E-04 no tenían contenido hasta la versión 4.21: la lista pasaba de E-02 a E-05. Se usaron para dos documentos nuevos, sin renumerar los demás.
+
+**Control de cambios:** toda modificación de las secciones 6, 7 u 8 se documenta (qué, por qué, a qué afecta), se evalúa su impacto, la aprueba el equipo (y el docente si es significativa), se registra en la bitácora (DEC-xx) y el registro de cambios (CAM-xx), los dos en `docs/gestion_cambios.md`, y se incrementa la versión de este documento.
 
 | Versión | Fecha | Cambio | Autor |
 |---|---|---|---|
@@ -859,3 +884,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.18 | 19-dic-2026 | Aviso fijo de las reservas cuya mesa quedó fuera de servicio, hasta que se resuelvan; antes solo se advertía una vez, al hacer el cambio (RF-60, RN-26 y CP-28, nuevos; RF-45, 10.3, 11.1). Migración 023. Solo web | *(equipo)* |
 | 4.19 | 19-dic-2026 | La contraseña temporal llega a la persona por correo simulado, sin guardarse en `notificaciones`, y el administrador puede copiarla con un botón (C-06, RF-59, NA-03, 11.1). Sin cambios en la base ni en la app | *(equipo)* |
 | 4.20 | 19-dic-2026 | Documentos de E-06, E-07 y E-08 en `docs/`: casos de uso, modelo de datos, arquitectura y wireframes (5, 18). Corregidas las pantallas y la dirección de la API de la app (12.1). Sin cambios en los requisitos, la base ni el código | *(equipo)* |
+| 4.21 | 19-dic-2026 | Cierre documental del segundo parcial. NA-10 precisa qué se excluye del menú y RF-61 (nuevo, prioridad C) recoge las páginas informativas que existen desde la 4.12 (6.9). Completados integrantes, docente, roles (15.4) y plazo (17); entregables E-03, E-04, E-05 y E-13 (18). Sin cambios en la base ni en el código | *(equipo)* |
