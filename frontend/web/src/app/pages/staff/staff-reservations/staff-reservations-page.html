@@ -177,7 +177,7 @@
       {{ filters().fecha ? formatDate(filters().fecha) : 'Todas las fechas' }}
     </h2>
     @if (reservations().length > 0) {
-      <p class="mb-0 text-secondary">
+      <p class="mb-0 text-body-secondary">
         {{ reservations().length === 1 ? '1 reserva' : reservations().length + ' reservas' }},
         {{ formatPeople(people()) }}
       </p>
