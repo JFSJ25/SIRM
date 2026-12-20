@@ -18,7 +18,7 @@ Duración estimada: 25 a 30 minutos. Cada paso dice quién lo hace, dónde, qué
    - `backend/api-web`: `npm run dev` (puerto 3000)
    - `backend/api-mobile`: `npm run dev` (puerto 3001)
    - `frontend/web`: `npm start` (puerto 4200)
-   - emulador: `emulator -avd <nombre>`, y abrir la app SIRM
+   - emulador: `emulator -avd <nombre>`; cuando termine de arrancar, `adb reverse tcp:3001 tcp:3001` y abrir la app SIRM
 4. Vaciar `backend/api-web/correos-simulados/`, para que solo aparezcan los correos de la demo.
 5. En el navegador, dejar abiertas tres ventanas **privadas** distintas (la sesión es por pestaña): **Cliente**, **Personal** y **Admin**. Tener a mano pgAdmin con el Query Tool de `sirm`.
 
@@ -26,6 +26,7 @@ Duración estimada: 25 a 30 minutos. Cada paso dice quién lo hace, dónde, qué
 |---|---|---|
 | `cliente01@sirm.test` (Ana Pérez) | Cliente | Web y app (CA-01, CA-12) |
 | `cliente02@sirm.test` (Bruno Salazar) | Cliente | CA-05 y CA-06 |
+| `cliente14@sirm.test` (Nicolás Reyes) | Cliente | Contraseña restablecida (CA-11) |
 | `cliente15@sirm.test` (Olga Suárez) | Cliente | Tiene 3 inasistencias (alerta de CA-07) |
 | `personal1@sirm.test` (Diego Paredes) | Personal | CA-07 |
 | `admin@sirm.test` (Andrea Molina) | Administrador | CA-08 y CA-10 |
@@ -47,7 +48,7 @@ Duración estimada: 25 a 30 minutos. Cada paso dice quién lo hace, dónde, qué
 3. **Mis reservas** → tocar la reserva → **Modificar** a 13:00 → guardar.
 4. **Cancelar** → confirmar en el diálogo de Ionic.
 
-**Respaldo:** `api-web/test/api.test.js › Ciclo de la reserva`; `api-mobile/test/api.test.js › Ciclo completo del cliente`; capturas de `docs/capturas_app`.
+**Respaldo:** `api-web/test/api.test.js › Ciclo de la reserva`; `api-mobile/test/api.test.js › Ciclo completo del cliente`; capturas 01 a 08 de [capturas_app](capturas_app).
 
 ## CA-02: nunca dos reservas activas solapadas en la misma mesa
 
@@ -130,7 +131,7 @@ Ventana Admin, con `admin`. Tener en la ventana Cliente la búsqueda de 2 person
 3. **Mesas y zonas** → **Desactivar** una mesa con reservas futuras: aparece el aviso con la cantidad. Continuar e ir a **Reservas**: el aviso amarillo muestra esas reservas (CP-28); **Atender** → **Más** → **Cambiar mesa** y desaparece la resuelta. **Eliminar** una mesa con reservas: se rechaza (solo se desactiva). Al terminar, volver a activarla.
 4. **Horarios y reglas** → **Reglas de reserva**: mostrar que cada regla tiene su rango (por ejemplo, la anticipación mínima).
 
-**Respaldo:** `admin.test.js › RF-46, RF-47 y RF-48 y CA-08`, `› CP-21`, `› CP-22`, `› CP-28`.
+**Respaldo:** `admin.test.js › RF-46 y CA-08`, `› RF-47 y CA-08`, `› RF-48 y CA-08`, `› CP-21`, `› CP-22`, `› CP-28`.
 
 ## CA-09: notificaciones in-app y correos simulados
 
@@ -167,7 +168,13 @@ Cada hash empieza con `$2b$10$` (bcrypt con sal) y ninguno es la contraseña esc
 
 Para mostrar la regla de las contraseñas (RF-01), en **Crear cuenta** escribe `Sirm2026/*/*/*/*///*/*`: se rechaza por predecible, aunque tiene 22 caracteres. Una frase como `gato azul come pan` sí se acepta.
 
-**Respaldo:** `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)`.
+Para mostrar qué pasa si alguien olvida su contraseña (RF-59):
+1. Ventana Admin → **Clientes** → buscar a Nicolás Reyes (`cliente14`) → **Restablecer contraseña** → confirmar.
+2. El aviso verde muestra una contraseña temporal al azar, con el icono para copiarla. Copiarla.
+3. En `correos-simulados/` aparece al momento `correo-contrasena-<id>.html` con la misma contraseña.
+4. Ingresar con `cliente14` y esa contraseña. `Sirm2026*` ya no sirve para esa cuenta.
+
+**Respaldo:** `api.test.js › Registro, ingreso y sesión (RF-01, RF-03, CA-11)`; `admin.test.js › RF-59`.
 
 ## CA-12: la misma operación da el mismo resultado en la web y en la app
 
@@ -177,7 +184,7 @@ Para mostrar la regla de las contraseñas (RF-01), en **Crear cuenta** escribe `
 4. App → **Cancelar** → en la web aparece Cancelada.
 5. Las mismas reglas dan el mismo mensaje en las dos: con la reserva de CA-03 todavía activa (D1, 12:00), intentar en la web y en la app otra para D1 a las 12:30 → las dos dicen "El cliente ya tiene otra reserva activa en ese horario."
 
-**Respaldo:** `api-mobile/test/coexistencia.test.js › CA-12 y RNF-23`, `› CA-12 y RNF-35`; `docs/revision_app.md` (capturas 04 a 08).
+**Respaldo:** `api-mobile/test/coexistencia.test.js › CA-12 y RNF-23`, `› CA-12 y RNF-35`; [revision_app.md](revision_app.md), revisión del 19 de diciembre (capturas 05 a 08).
 
 ## CA-13: la demo completa sin errores
 
@@ -189,7 +196,7 @@ Para mostrar la regla de las contraseñas (RF-01), en **Crear cuenta** escribe `
 | Problema | Qué hacer |
 |---|---|
 | La web no carga datos | Revisar que `api-web` siga corriendo (terminal 1); `npm run dev` se reinicia solo al guardar archivos |
-| La app muestra "No se pudo conectar" | `api-mobile` en el 3001; en el emulador la app usa `10.0.2.2:3001` |
+| La app muestra "No se pudo conectar" | Revisar que `api-mobile` siga en el 3001 y repetir `adb reverse tcp:3001 tcp:3001` (se pierde al reiniciar el emulador o desconectar el cable) |
 | No hay horarios en D1 | Elegir el día siguiente; revisar que no sea una fecha cerrada que quedó de CA-08 |
 | Un paso no sale como el guion | Mostrar la prueba de **Respaldo** de ese criterio y seguir |
 | Hay que volver a empezar | Recrear `sirm` (preparación, paso 2) y volver a ingresar en cada ventana |
@@ -214,3 +221,16 @@ Se siguió el guion sobre `sirm_pruebas`, recién cargada con `datos_prueba.sql`
 | CA-12 | La reserva de la app aparece en la web con el mismo código y la misma mesa; la modificación de la web se ve en la app, con su aviso; a la misma hora que otra propia, las dos APIs responden 409 con el mismo mensaje |
 
 **Corregido en el guion por el ensayo:** el recordatorio de CA-09 usaba una reserva de `cliente01` a las 15:00, que chocaba con la de CA-12 (14:00 a 15:30) del mismo cliente (RN-25). Ahora el personal registra la reserva para Carla Núñez.
+
+## Repaso de lo que cambió (19 de diciembre de 2026)
+
+No es un ensayo completo: se repitieron solo los pasos afectados por los cambios posteriores al 14 de diciembre, sobre `sirm_pruebas` recién cargada.
+
+| Criterio | Resultado |
+|---|---|
+| CA-01 y CA-12, en la app | Reservar, modificar y cancelar, con la misma reserva en la web y en el emulador ([revision_app.md](revision_app.md)) |
+| CA-06, en la app | `personal1` recibe "Esta aplicación es solo para clientes…" |
+| CA-08, mesa desactivada | Desactivar la mesa 1 avisa 7 reservas; al confirmar, aparecen en el aviso de Reservas |
+| CA-11, contraseña restablecida | La temporal del aviso es la misma del correo simulado, y `cliente14` ingresa con ella |
+
+Conviene un ensayo completo del equipo antes de la presentación.

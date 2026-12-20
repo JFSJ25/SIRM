@@ -67,3 +67,32 @@ PostgreSQL 18 en Windows. Se usaron `pg_dump` y `pg_restore` de la consola, que 
 5. Al terminar se borró `sirm_restaurada`.
 
 **Resultado:** el respaldo se restaura completo y la base restaurada funciona.
+
+## Segunda prueba (19 de diciembre de 2026)
+
+Se repitió porque las migraciones 019 a 023 agregaron parámetros, columnas, procedimientos y triggers. Mismo procedimiento: `pg_dump -Fc` de `sirm` (`respaldos/sirm_20261219.dump`, 96 KB) y `pg_restore` en `sirm_restaurada`, sin errores.
+
+| Tabla u objeto | `sirm` | `sirm_restaurada` |
+|---|---|---|
+| zonas | 2 | 2 |
+| usuarios | 26 | 26 |
+| mesas | 18 | 18 |
+| horarios_atencion | 7 | 7 |
+| turnos_ingreso | 3 | 3 |
+| configuracion | 18 | 18 |
+| fechas_cerradas | 0 | 0 |
+| bloqueos | 0 | 0 |
+| reservas | 104 | 104 |
+| notificaciones | 66 | 66 |
+| auditoria | 112 | 112 |
+| rutinas `fn_` y `sp_` | 38 | 38 |
+| triggers | 4 | 4 |
+| vistas | 3 | 3 |
+| restricciones | 104 | 104 |
+
+- El contenido de las 11 tablas es idéntico, fila por fila, no solo en cantidad.
+- `fn_horarios_disponibles('2026-12-23', 4, NULL)` devolvió los mismos 28 horarios en las dos.
+- En la restaurada se creó una reserva, dentro de una transacción que se deshizo, y el trigger impidió modificar la auditoría.
+- `sirm_app` conserva sus permisos. Al terminar se borró `sirm_restaurada`.
+
+**Resultado:** el procedimiento sigue funcionando con la base actual.

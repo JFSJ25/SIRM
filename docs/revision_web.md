@@ -1,6 +1,6 @@
 # Revisión de la web
 
-Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web; la móvil se revisa en F6 y F7.
+Fecha: 12 de diciembre de 2026, con el alcance 4.6, secciones 6 y 9. Las dos tablas se actualizaron el 19 de diciembre (alcance 4.20) y los cambios posteriores están al final, por fecha. Solo la parte web; la app está en [revision_app.md](revision_app.md).
 
 **Cómo se comprobó**
 - **Base:** pruebas de `backend/schemas/pruebas`.
@@ -56,7 +56,6 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 | RF-43 | Activar y desactivar mesas | Cumple | API; navegador |
 | RF-44 | No eliminar una mesa con reservas | Cumple | API (CP-21); navegador |
 | RF-45 | Advertir las reservas afectadas | Cumple | API; navegador, al desactivar y al cerrar una fecha |
-| RF-60 | Aviso de reservas en mesas fuera de servicio | Cumple | API (CP-28); navegador, al desactivar una mesa y cambiar la reserva |
 | RF-46 | Horario por día | Cumple | API; navegador |
 | RF-47 | Turnos | Cumple | API; navegador |
 | RF-48 | Parámetros | Cumple | API; navegador, 15 editables con los dos nuevos |
@@ -70,6 +69,8 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 | RF-56 | CSV | Cumple | API; navegador, descarga del reporte de ocupación |
 | RF-57 | Auditar cada acción | Cumple | Base; API (CP-25) |
 | RF-58 | Consultar la auditoría | Cumple | API; navegador, por usuario y por reserva |
+| RF-59 | Restablecer una contraseña | Cumple | API `admin.test.js › RF-59`; `password-notice.spec.ts`, `admin-customers-page.spec.ts` y `admin-staff-page.spec.ts` |
+| RF-60 | Aviso de reservas en mesas fuera de servicio | Cumple | API (CP-28); navegador, al desactivar una mesa y cambiar la reserva |
 
 ## Requisitos no funcionales
 
@@ -80,11 +81,11 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 | RNF-03 | Validación en cliente y servidor | Cumple | Campos obligatorios en los formularios; API y base |
 | RNF-04 | Rol y propiedad en cada endpoint | Cumple | API (CP-15, CP-16). El del recordatorio es público y usa un token firmado |
 | RNF-05 | El token vence | Cumple | Código: 8 h. El del recordatorio, a la hora de la reserva |
-| RNF-06 | Datos mínimos y errores 500 genéricos | Cumple | Código (`errores.js`); la búsqueda de clientes no devuelve el correo |
-| RNF-07 | Cero solapamientos | Cumple en la base | CP-13 con conexiones simultáneas. Con las dos APIs, en F6 |
+| RNF-06 | Datos mínimos y errores 500 genéricos | Cumple | Código (`errores.js`); la búsqueda de clientes devuelve el correo solo al administrador, no al personal |
+| RNF-07 | Cero solapamientos | Cumple | CP-13 con conexiones simultáneas y, desde F6, con las dos APIs a la vez (`coexistencia.test.js`) |
 | RNF-08 | Operaciones atómicas | Cumple | Base (CP-12) |
 | RNF-09 | Un correo fallido no afecta la reserva | Cumple | API (CP-23) |
-| RNF-10 | Respaldo y restauración | Pendiente | F8 |
+| RNF-10 | Respaldo y restauración | Cumple | Cerrado en F8: [respaldo.md](respaldo.md) |
 | RNF-11 | Reservar en 4 pasos o menos | Cumple | 4 desde el ingreso: "Reservar mesa", "Ver horarios", elegir la hora y "Confirmar reserva". Si la búsqueda empieza en el inicio, los horarios aparecen al ingresar y quedan 2 |
 | RNF-12 | Reservar en menos de 2 min | Pendiente | Prueba con personas: `guion_pruebas_usuarios.md` |
 | RNF-13 | Aprender el panel en 30 min | Pendiente | Prueba con personas: `guion_pruebas_usuarios.md` |
@@ -94,11 +95,14 @@ Fecha: 12 de diciembre de 2026. Alcance 4.6, secciones 6 y 9. Solo la parte web;
 | RNF-17 | Parámetros configurables | Cumple, con observación | API (CA-08). Ver la observación 1 |
 | RNF-18 | Capas y reglas en la base | Cumple | Lectura del código |
 | RNF-19 | Pruebas de reglas | Cumple | 54 pruebas de la base |
-| RNF-20 | Integración continua | Pendiente | F8 |
+| RNF-20 | Integración continua | Cumple | Cerrado en F8: GitHub Actions corre las pruebas en cada push |
 | RNF-21 | Chrome, Firefox y Edge | Cumple | Recorrido de los tres roles en los tres. Firefox fue el de Playwright, no el instalado en Windows. Repetido en Firefox después del rediseño (abajo) |
 | RNF-22 | README y `.env.example` | Cumple | Revisado para lo que existe hoy |
-| RNF-23 | Mismo resultado en web y móvil | Pendiente | F6 y F7 |
+| RNF-23 | Mismo resultado en web y móvil | Cumple | Cerrado en F6 y F7: `coexistencia.test.js` y [revision_app.md](revision_app.md) |
 | RNF-24 | Un commit por tarea | Cumple | Historial de Git |
+| RNF-41 | Pausa tras 10 contraseñas incorrectas | Cumple | `ingreso.test.js` y `coexistencia.test.js › RNF-41` |
+
+RNF-25 a RNF-40 se agregaron al alcance después de esta revisión. Su estado está en [trazabilidad_iso9126.md](trazabilidad_iso9126.md).
 
 ## Corregido en esta revisión
 1. El panel de administración no tenía botón "Salir".

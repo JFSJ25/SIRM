@@ -1,6 +1,14 @@
-# Guion de pruebas con personas (RNF-12 y RNF-13)
+# Guion de pruebas con personas (RNF-12, RNF-13, RNF-29 y RNF-37 a RNF-40)
 
-Los resultados se llenan durante las pruebas. No se incluyen valores de ejemplo.
+**Estado:** pendiente de realizar. Los resultados se llenan durante las pruebas; no se incluyen valores de ejemplo.
+
+| Requisito | Qué se mide | Dónde se anota |
+|---|---|---|
+| RNF-12 | Un cliente reserva en menos de 2 minutos | Prueba 1 |
+| RNF-13 | El personal aprende el panel en menos de 30 minutos | Prueba 2 |
+| RNF-29, RNF-40 | Satisfacción media de 4 o más, sobre 5 | Encuesta |
+| RNF-37, RNF-38 | Tareas sin ayuda (90 % o más) y tiempos | Resumen de resultados |
+| RNF-39 | Ningún dato inválido en la base | Revisión de la base |
 
 ## Preparación
 1. Inicia la API y la web, y comprueba que funcionan (ver `README.md`).
@@ -53,9 +61,70 @@ Para la tarea 5 hace falta una reserva confirmada de hoy. Antes de cada prueba, 
 
 **Se cumple si** todas las personas completan las 9 tareas en menos de 30 minutos. Resultado: ______
 
-## Al terminar cada prueba
-Pregunta: "¿Qué fue lo más difícil?" y "¿Qué cambiarías?".
+## Encuesta, al terminar cada prueba (RNF-29 y RNF-40)
+La persona responde sola, de 1 (nada de acuerdo) a 5 (muy de acuerdo):
 
-| Persona | Lo más difícil | Qué cambiaría |
-|---|---|---|
-| | | |
+1. Me resultó fácil hacer lo que me pidieron.
+2. Entendí los textos y los mensajes.
+3. El diseño me pareció agradable y ordenado.
+4. Siempre supe qué hacer después.
+5. Volvería a usar este sistema.
+
+Anota también: "¿Qué fue lo más difícil?" y "¿Qué cambiarías?". No escribas nombres: usa C1 a C5 para los clientes y P1 a P3 para el personal.
+
+| Persona | 1 | 2 | 3 | 4 | 5 | Media | Lo más difícil | Qué cambiaría |
+|---|---|---|---|---|---|---|---|---|
+| C1 | | | | | | | | |
+| C2 | | | | | | | | |
+| C3 | | | | | | | | |
+| C4 | | | | | | | | |
+| C5 | | | | | | | | |
+| P1 | | | | | | | | |
+| P2 | | | | | | | | |
+| P3 | | | | | | | | |
+
+**Se cumple si** la media de todas las respuestas es 4 o más. Para RNF-29 se mira además la media de la pregunta 3. Resultado: ______
+
+## Revisión de la base (RNF-39)
+Cuando terminen todas las pruebas, ejecuta en pgAdmin, sobre la base que usaron. Son consultas de solo lectura, y cada una debe devolver **0**. Cambia la fecha por el primer día de pruebas.
+
+```sql
+-- 1. Reservas activas solapadas en la misma mesa
+SELECT count(*) FROM reservas a JOIN reservas b
+  ON a.mesa_id = b.mesa_id AND a.id < b.id AND a.periodo && b.periodo
+WHERE a.estado IN ('pendiente', 'confirmada') AND b.estado IN ('pendiente', 'confirmada');
+
+-- 2. Reservas en una mesa más chica que el grupo
+SELECT count(*) FROM reservas r JOIN mesas m ON m.id = r.mesa_id
+WHERE m.capacidad < r.numero_personas;
+
+-- 3. Reservas hechas durante las pruebas que no quedaron en la auditoría
+SELECT count(*) FROM reservas r
+WHERE r.creada_en >= 'AAAA-MM-DD'
+  AND NOT EXISTS (SELECT 1 FROM auditoria a WHERE a.reserva_id = r.id AND a.accion = 'reserva_creada');
+
+-- 4. Reservas completadas antes de su día
+SELECT count(*) FROM reservas
+WHERE estado = 'completada' AND fecha > fn_ahora_local()::date;
+```
+
+| Consulta | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Resultado | | | | |
+
+Comprueba además que la reserva de cada persona esté en la base con los datos que pidió.
+
+## Resumen de resultados
+Con 5 clientes (1 tarea cada uno) y 3 personas del personal (9 tareas cada una) son 32 tareas. La meta del 90 % son 29.
+
+| Requisito | Cálculo | Meta | Resultado | ¿Cumple? |
+|---|---|---|---|---|
+| RNF-12 | Tiempo más alto de la prueba 1 | Menos de 2 min | | |
+| RNF-13 | Tiempo más alto de la prueba 2 | Menos de 30 min | | |
+| RNF-37 | Tareas sin ayuda ÷ tareas totales × 100 | 90 % o más | | |
+| RNF-38 | Los dos tiempos anteriores | Las de RNF-12 y RNF-13 | | |
+| RNF-39 | Suma de las cuatro consultas | 0 | | |
+| RNF-40 | Media de todas las respuestas | 4 o más | | |
+| RNF-29 | Media de la pregunta 3 | 4 o más | | |
+
+Al completarlo, pasa los resultados a [trazabilidad_iso9126.md](trazabilidad_iso9126.md) y cambia el estado de esas filas.
