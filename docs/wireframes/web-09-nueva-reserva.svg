@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 590" width="1002" height="590" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Wireframe del registro de una reserva por el personal</title>
+<rect width="1002" height="590" fill="#fff"/>
+<rect x="1" y="1" width="1000" height="588" rx="8" fill="#f7f7f7" stroke="#333"/>
+<circle cx="14" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="28" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="42" cy="15" r="4" fill="#c4c4c4"/>
+<rect x="60" y="6" width="300" height="18" rx="9" fill="#fff" stroke="#9a9a9a"/>
+<text x="72" y="19" font-size="10" fill="#555">localhost:4200/personal/nueva</text>
+<line x1="1" y1="29" x2="1001" y2="29" stroke="#333"/>
+<rect x="1" y="29" width="180" height="560" rx="0" fill="#dcdcdc" stroke="none"/>
+<rect x="15" y="41" width="18" height="18" rx="4" fill="#333" stroke="#9a9a9a"/>
+<text x="41" y="55" font-size="13" font-weight="700" fill="#333">Hermos Restobar</text>
+<rect x="19" y="78" width="11" height="11" rx="2" fill="none" stroke="#333"/>
+<text x="39" y="88" font-size="12" fill="#333">Reservas</text>
+<rect x="9" y="99" width="164" height="25" rx="4" fill="#333" stroke="#333"/>
+<rect x="19" y="106" width="11" height="11" rx="2" fill="none" stroke="#fff"/>
+<text x="39" y="116" font-size="12" fill="#fff">Nueva reserva</text>
+<rect x="19" y="134" width="11" height="11" rx="2" fill="none" stroke="#333"/>
+<text x="39" y="144" font-size="12" fill="#333">Mesas por hora</text>
+<line x1="9" y1="527" x2="173" y2="527" stroke="#8a8a8a"/>
+<text x="15" y="545" font-size="11" font-weight="700" fill="#333">Diego Paredes</text>
+<text x="15" y="559" font-size="10" fill="#333">Personal de sala</text>
+<text x="15" y="578" font-size="11" text-decoration="underline" fill="#333">Salir</text>
+<text x="207" y="69" font-size="22" font-weight="700" fill="#333">Nueva reserva</text>
+<text x="207" y="89" font-size="12" fill="#333">Para clientes que llaman o vienen al local. Queda pendiente hasta que la confirmes.</text>
+<rect x="199" y="103" width="782" height="186" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="215" y="125" font-size="11" font-weight="700" fill="#555">Paso 1</text>
+<text x="215" y="147" font-size="11" font-weight="700" fill="#333">Personas</text>
+<rect x="215" y="157" width="30" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="230" y="175" font-size="12" text-anchor="middle" fill="#333">−</text>
+<text x="265" y="176" font-size="15" font-weight="700" text-anchor="middle" fill="#333">2</text>
+<rect x="285" y="157" width="30" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="300" y="175" font-size="12" text-anchor="middle" fill="#333">+</text>
+<text x="341" y="145" font-size="11" font-weight="700" fill="#333">Día</text>
+<rect x="341" y="155" width="53.142857142857146" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="367.6" y="169.1" font-size="10" text-anchor="middle" fill="#333">hoy</text>
+<text x="367.6" y="186.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">19</text>
+<rect x="398.1" y="155" width="53.142857142857146" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="424.7" y="169.1" font-size="10" text-anchor="middle" fill="#333">dom</text>
+<text x="424.7" y="186.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">20</text>
+<rect x="455.3" y="155" width="53.142857142857146" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="481.9" y="169.1" font-size="10" text-anchor="middle" fill="#333">lun</text>
+<text x="481.9" y="186.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">21</text>
+<rect x="512.4" y="155" width="53.142857142857146" height="38" rx="4" fill="#333" stroke="#9a9a9a"/>
+<text x="539" y="169.1" font-size="10" text-anchor="middle" fill="#fff">mar</text>
+<text x="539" y="186.2" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">22</text>
+<rect x="569.6" y="155" width="53.142857142857146" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="596.1" y="169.1" font-size="10" text-anchor="middle" fill="#333">mié</text>
+<text x="596.1" y="186.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">23</text>
+<rect x="626.7" y="155" width="53.142857142857146" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="653.3" y="169.1" font-size="10" text-anchor="middle" fill="#333">jue</text>
+<text x="653.3" y="186.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">24</text>
+<rect x="683.9" y="155" width="53.142857142857146" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="710.4" y="169.1" font-size="10" text-anchor="middle" fill="#333">vie</text>
+<text x="710.4" y="186.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">25</text>
+<text x="215" y="219" font-size="11" font-weight="700" fill="#333">Zona</text>
+<rect x="215" y="227" width="106.66666666666667" height="28" rx="0" fill="#333" stroke="#333"/>
+<text x="268.3" y="245" font-size="11" text-anchor="middle" fill="#fff">Sin preferencia</text>
+<rect x="321.7" y="227" width="106.66666666666667" height="28" rx="0" fill="#fff" stroke="#333"/>
+<text x="375" y="245" font-size="11" text-anchor="middle" fill="#333">Interior</text>
+<rect x="428.3" y="227" width="106.66666666666667" height="28" rx="0" fill="#fff" stroke="#333"/>
+<text x="481.7" y="245" font-size="11" text-anchor="middle" fill="#333">Terraza</text>
+<rect x="555" y="227" width="120" height="28" rx="5" fill="#333" stroke="#333"/>
+<text x="615" y="245" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Ver horarios</text>
+<text x="691" y="245" font-size="11" fill="#333">→ se elige la hora</text>
+<circle cx="981" cy="113" r="10" fill="#b3261e"/>
+<text x="981" y="117" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+<text x="207" y="323" font-size="18" font-weight="700" fill="#333">¿Para quién es?</text>
+<rect x="199" y="337" width="200" height="120" rx="4" fill="#e6e6e6" stroke="#9a9a9a"/>
+<text x="215" y="359" font-size="11" font-weight="700" fill="#555">Paso 2</text>
+<text x="215" y="389" font-size="20" font-weight="700" fill="#333">19:30</text>
+<text x="215" y="411" font-size="11" fill="#333">martes, 22 de diciembre</text>
+<text x="215" y="429" font-size="11" fill="#333">2 personas</text>
+<rect x="411" y="337" width="570" height="232" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<rect x="427" y="351" width="110" height="28" rx="0" fill="#333" stroke="#333"/>
+<text x="482" y="369" font-size="11" text-anchor="middle" fill="#fff">Sin cuenta</text>
+<rect x="537" y="351" width="110" height="28" rx="0" fill="#fff" stroke="#333"/>
+<text x="592" y="369" font-size="11" text-anchor="middle" fill="#333">Con cuenta</text>
+<circle cx="663" cy="365" r="10" fill="#b3261e"/>
+<text x="663" y="369" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+<text x="427" y="401" font-size="11" font-weight="700" fill="#333">Nombre</text>
+<rect x="427" y="407" width="264" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="435" y="425" font-size="11" fill="#555">Cliente telefónico</text>
+<text x="703" y="401" font-size="11" font-weight="700" fill="#333">Teléfono</text>
+<rect x="703" y="407" width="262" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="711" y="425" font-size="11" fill="#555">0987654321</text>
+<text x="427" y="457" font-size="11" font-weight="700" fill="#333">¿Cómo reservó?</text>
+<rect x="427" y="463" width="264" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="435" y="481" font-size="11" fill="#555">Por teléfono</text>
+<text x="683" y="481" font-size="11" text-anchor="end" fill="#555">▾</text>
+<text x="703" y="457" font-size="11" font-weight="700" fill="#333">Observaciones (opcional)</text>
+<rect x="703" y="463" width="262" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<rect x="427" y="517" width="150" height="34" rx="5" fill="#333" stroke="#333"/>
+<text x="502" y="538" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Registrar reserva</text>
+<circle cx="595" cy="534" r="10" fill="#b3261e"/>
+<text x="595" y="538" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">3</text>
+</svg>

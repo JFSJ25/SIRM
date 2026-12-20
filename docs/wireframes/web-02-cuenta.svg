@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 520" width="1002" height="520" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Wireframes de ingresar y crear cuenta</title>
+<rect width="1002" height="520" fill="#fff"/>
+<rect x="1" y="1" width="490" height="518" rx="8" fill="#f7f7f7" stroke="#333"/>
+<circle cx="14" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="28" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="42" cy="15" r="4" fill="#c4c4c4"/>
+<rect x="60" y="6" width="300" height="18" rx="9" fill="#fff" stroke="#9a9a9a"/>
+<text x="72" y="19" font-size="10" fill="#555">localhost:4200/ingresar</text>
+<line x1="1" y1="29" x2="491" y2="29" stroke="#333"/>
+<rect x="1" y="29" width="490" height="34" rx="0" fill="#e6e6e6" stroke="none"/>
+<rect x="15" y="39" width="14" height="14" rx="4" fill="#333" stroke="#9a9a9a"/>
+<text x="37" y="51" font-size="12" font-weight="700" fill="#333">Hermos Restobar</text>
+<text x="477" y="51" font-size="11" text-anchor="end" fill="#333">Menú del sitio</text>
+<rect x="1" y="63" width="170" height="455" rx="0" fill="#eee" stroke="none"/>
+<rect x="75.8" y="243" width="22.400000000000002" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="75.8" y="331" width="22.400000000000002" height="4" rx="2" fill="#333" stroke="none"/>
+<circle cx="87" cy="289" r="40" fill="#333"/>
+<text x="196" y="159" font-size="18" font-weight="700" fill="#333">Ingresa a tu cuenta</text>
+<text x="196" y="179" font-size="11" fill="#333">Consulta, cambia o cancela tus reservas.</text>
+<text x="196" y="207" font-size="11" font-weight="700" fill="#333">Correo electrónico</text>
+<rect x="196" y="213" width="270" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="196" y="263" font-size="11" font-weight="700" fill="#333">Contraseña</text>
+<rect x="196" y="269" width="270" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="458" y="287" font-size="11" text-anchor="end" fill="#555">Ver</text>
+<rect x="196" y="313" width="270" height="34" rx="5" fill="#333" stroke="#333"/>
+<text x="331" y="334" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Ingresar</text>
+<circle cx="466" cy="309" r="10" fill="#b3261e"/>
+<text x="466" y="313" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+<text x="196" y="373" font-size="11" fill="#333">¿Aún no tienes cuenta?</text>
+<text x="321" y="373" font-size="11" text-decoration="underline" fill="#333">Crear cuenta</text>
+<rect x="511" y="1" width="490" height="518" rx="8" fill="#f7f7f7" stroke="#333"/>
+<circle cx="524" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="538" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="552" cy="15" r="4" fill="#c4c4c4"/>
+<rect x="570" y="6" width="300" height="18" rx="9" fill="#fff" stroke="#9a9a9a"/>
+<text x="582" y="19" font-size="10" fill="#555">localhost:4200/crear-cuenta</text>
+<line x1="511" y1="29" x2="1001" y2="29" stroke="#333"/>
+<rect x="511" y="29" width="490" height="34" rx="0" fill="#e6e6e6" stroke="none"/>
+<rect x="525" y="39" width="14" height="14" rx="4" fill="#333" stroke="#9a9a9a"/>
+<text x="547" y="51" font-size="12" font-weight="700" fill="#333">Hermos Restobar</text>
+<text x="987" y="51" font-size="11" text-anchor="end" fill="#333">Menú del sitio</text>
+<rect x="511" y="63" width="170" height="455" rx="0" fill="#eee" stroke="none"/>
+<rect x="585.8" y="243" width="22.400000000000002" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="585.8" y="331" width="22.400000000000002" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="557" y="249" width="80" height="80" rx="4" fill="#333" stroke="#333"/>
+<text x="706" y="99" font-size="18" font-weight="700" fill="#333">Crea tu cuenta</text>
+<text x="706" y="125" font-size="11" font-weight="700" fill="#333">Nombre completo</text>
+<rect x="706" y="131" width="270" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="706" y="177" font-size="11" font-weight="700" fill="#333">Correo electrónico</text>
+<rect x="706" y="183" width="270" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="706" y="229" font-size="11" font-weight="700" fill="#333">Teléfono</text>
+<rect x="706" y="235" width="270" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="706" y="281" font-size="11" font-weight="700" fill="#333">Contraseña</text>
+<rect x="706" y="287" width="270" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="968" y="305" font-size="11" text-anchor="end" fill="#555">Ver</text>
+<circle cx="976" cy="281" r="10" fill="#b3261e"/>
+<text x="976" y="285" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+<text x="706" y="333" font-size="11" fill="#333">○ De 12 a 72 caracteres</text>
+<text x="706" y="349" font-size="11" fill="#333">Usa una frase de varias palabras.</text>
+<text x="706" y="375" font-size="11" font-weight="700" fill="#333">Repite tu contraseña</text>
+<rect x="706" y="381" width="270" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="968" y="399" font-size="11" text-anchor="end" fill="#555">Ver</text>
+<rect x="706" y="425" width="270" height="34" rx="5" fill="#333" stroke="#333"/>
+<text x="841" y="446" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Crear cuenta</text>
+<text x="706" y="483" font-size="11" fill="#333">¿Ya tienes una cuenta?</text>
+<text x="829" y="483" font-size="11" text-decoration="underline" fill="#333">Ingresar</text>
+</svg>

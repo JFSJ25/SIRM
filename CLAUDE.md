@@ -18,7 +18,7 @@ Proyecto académico: no va a producción y el equipo debe poder explicar cada pa
 SIRM/
 ├── CLAUDE.md, alcance_v4.md, README.md
 ├── .github/workflows/pruebas.yml   CI: PostgreSQL temporal + schema.sql + pruebas de schemas, api-web y api-mobile
-├── docs/             Casos de uso, arquitectura, modelo de datos, revisiones (web y app), mediciones, respaldo,
+├── docs/             Casos de uso, arquitectura, modelo de datos, wireframes, revisiones (web y app), mediciones, respaldo,
 │                     manual de usuario, guion de la demo, guion de pruebas con personas y trazabilidad ISO/IEC 9126
 ├── frontend/
 │   ├── web/          Angular + Bootstrap (recuperado). Cliente, personal y administrador

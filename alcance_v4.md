@@ -170,7 +170,7 @@ SIRM/
 ├── alcance_v4.md                 Este documento (único contexto, junto a CLAUDE.md)
 ├── README.md                     Instalación y ejecución de todo
 ├── .github/workflows/pruebas.yml Integración continua: base de pruebas y pruebas de backend en cada push (RNF-20)
-├── docs/                         Casos de uso, arquitectura, modelo de datos, revisiones de la web y de la app,
+├── docs/                         Casos de uso, arquitectura, modelo de datos, wireframes, revisiones de la web y de la app,
 │                                 mediciones, respaldo, manual de usuario, guion de la demo, guion de pruebas
 │                                 con personas y trazabilidad ISO/IEC 9126
 ├── frontend/
@@ -825,7 +825,7 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | E-05 | Especificación de requisitos (SRS) con criterios e historias de usuario | `.docx` / `.pdf` |
 | E-06 | Casos de uso y modelos UML (`docs/casos_uso.md`) | `.md` / `.pdf` / imagen |
 | E-07 | Modelo de datos: ER y diccionario (`docs/modelo_datos.md`) | `.md` / `.pdf` / imagen |
-| E-08 | Arquitectura (`docs/arquitectura.md`) y wireframes web y móvil | `.md` / imagen / Figma |
+| E-08 | Arquitectura (`docs/arquitectura.md`) y wireframes web y móvil (`docs/wireframes.md`) | `.md` / imagen |
 | E-09 | Código: `backend/schemas/`, `backend/api-web/`, `backend/api-mobile/`, `frontend/web/`, `frontend/mobile/` | Repositorio Git |
 | E-10 | Plan de pruebas, resultados y matriz de trazabilidad ISO/IEC 9126 (`docs/trazabilidad_iso9126.md`) | `.md` / `.xlsx` |
 | E-11 | Manual de instalación y de usuario (`README.md` y `docs/manual_usuario.md`) | `.md` / `.pdf` |
@@ -858,4 +858,4 @@ Se recorta primero lo **C** y luego lo **S**. El producto mínimo viable (todo l
 | 4.17 | 19-dic-2026 | `sp_eliminar_cuenta` y `sp_editar_mesa` pasan a procedimientos (`CALL`) y tres triggers nuevos: fecha de actualización de `configuracion`, auditoría solo de inserción (RN-21) y capacidad de la mesa (RN-02). Sin cambios en las APIs para el usuario (7, 10.3); migración 022 | *(equipo)* |
 | 4.18 | 19-dic-2026 | Aviso fijo de las reservas cuya mesa quedó fuera de servicio, hasta que se resuelvan; antes solo se advertía una vez, al hacer el cambio (RF-60, RN-26 y CP-28, nuevos; RF-45, 10.3, 11.1). Migración 023. Solo web | *(equipo)* |
 | 4.19 | 19-dic-2026 | La contraseña temporal llega a la persona por correo simulado, sin guardarse en `notificaciones`, y el administrador puede copiarla con un botón (C-06, RF-59, NA-03, 11.1). Sin cambios en la base ni en la app | *(equipo)* |
-| 4.20 | 19-dic-2026 | Documentos de E-06, E-07 y E-08 en `docs/`: casos de uso, modelo de datos y arquitectura (5, 18). Corregidas las pantallas y la dirección de la API de la app (12.1). Sin cambios en los requisitos, la base ni el código | *(equipo)* |
+| 4.20 | 19-dic-2026 | Documentos de E-06, E-07 y E-08 en `docs/`: casos de uso, modelo de datos, arquitectura y wireframes (5, 18). Corregidas las pantallas y la dirección de la API de la app (12.1). Sin cambios en los requisitos, la base ni el código | *(equipo)* |

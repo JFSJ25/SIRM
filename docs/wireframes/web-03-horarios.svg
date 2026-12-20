@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 670" width="1002" height="670" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Wireframe de la búsqueda de horarios</title>
+<rect width="1002" height="670" fill="#fff"/>
+<rect x="1" y="1" width="1000" height="668" rx="8" fill="#f7f7f7" stroke="#333"/>
+<circle cx="14" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="28" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="42" cy="15" r="4" fill="#c4c4c4"/>
+<rect x="60" y="6" width="300" height="18" rx="9" fill="#fff" stroke="#9a9a9a"/>
+<text x="72" y="19" font-size="10" fill="#555">localhost:4200/reservar</text>
+<line x1="1" y1="29" x2="1001" y2="29" stroke="#333"/>
+<rect x="1" y="29" width="1000" height="46" rx="0" fill="#e6e6e6" stroke="none"/>
+<rect x="25" y="44" width="16" height="16" rx="4" fill="#333" stroke="#9a9a9a"/>
+<text x="49" y="57" font-size="14" font-weight="700" fill="#333">Hermos Restobar</text>
+<text x="199" y="57" font-size="12" fill="#333">Inicio</text>
+<text x="247" y="57" font-size="12" fill="#333">Menú</text>
+<text x="292" y="57" font-size="12" fill="#333">Eventos</text>
+<text x="350" y="57" font-size="12" fill="#333">Acerca de</text>
+<text x="421" y="57" font-size="12" fill="#333">Contacto</text>
+<text x="501" y="57" font-size="12" fill="#333">Mis reservas</text>
+<text x="587" y="57" font-size="12" fill="#333">Notificaciones</text>
+<text x="691" y="57" font-size="12" fill="#333">Hola, Ana</text>
+<text x="763" y="57" font-size="12" fill="#333">Salir</text>
+<line x1="485" y1="45" x2="485" y2="61" stroke="#8a8a8a"/>
+<rect x="863" y="38" width="114" height="28" rx="5" fill="#333" stroke="#333"/>
+<text x="920" y="56" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Reservar mesa</text>
+<text x="41" y="113" font-size="22" font-weight="700" fill="#333">Reserva tu mesa</text>
+<text x="41" y="133" font-size="12" fill="#333">Elige cuántos son y qué día vienen. Nosotros asignamos la mesa según el tamaño del grupo.</text>
+<rect x="41" y="149" width="920" height="456" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="65" y="175" font-size="11" font-weight="700" fill="#333">Personas</text>
+<rect x="65" y="185" width="34" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="82" y="203" font-size="12" text-anchor="middle" fill="#333">−</text>
+<text x="121" y="205" font-size="16" font-weight="700" text-anchor="middle" fill="#333">2</text>
+<rect x="143" y="185" width="34" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="160" y="203" font-size="12" text-anchor="middle" fill="#333">+</text>
+<text x="65" y="239" font-size="11" font-weight="700" fill="#333">Día</text>
+<text x="91" y="239" font-size="11" fill="#333">martes, 22 de diciembre de 2026</text>
+<rect x="65" y="247" width="58.857142857142854" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="94.4" y="261.1" font-size="10" text-anchor="middle" fill="#333">hoy</text>
+<text x="94.4" y="278.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">19</text>
+<rect x="127.9" y="247" width="58.857142857142854" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="157.3" y="261.1" font-size="10" text-anchor="middle" fill="#333">dom</text>
+<text x="157.3" y="278.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">20</text>
+<rect x="190.7" y="247" width="58.857142857142854" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="220.1" y="261.1" font-size="10" text-anchor="middle" fill="#333">lun</text>
+<text x="220.1" y="278.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">21</text>
+<rect x="253.6" y="247" width="58.857142857142854" height="38" rx="4" fill="#333" stroke="#9a9a9a"/>
+<text x="283" y="261.1" font-size="10" text-anchor="middle" fill="#fff">mar</text>
+<text x="283" y="278.2" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">22</text>
+<rect x="316.4" y="247" width="58.857142857142854" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="345.9" y="261.1" font-size="10" text-anchor="middle" fill="#333">mié</text>
+<text x="345.9" y="278.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">23</text>
+<rect x="379.3" y="247" width="58.857142857142854" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="408.7" y="261.1" font-size="10" text-anchor="middle" fill="#333">jue</text>
+<text x="408.7" y="278.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">24</text>
+<rect x="442.1" y="247" width="58.857142857142854" height="38" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="471.6" y="261.1" font-size="10" text-anchor="middle" fill="#333">vie</text>
+<text x="471.6" y="278.2" font-size="14" font-weight="700" text-anchor="middle" fill="#333">25</text>
+<text x="65" y="311" font-size="11" fill="#333">Otra fecha</text>
+<rect x="131" y="293" width="150" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="139" y="311" font-size="11" fill="#555">22/12/2026</text>
+<text x="273" y="311" font-size="11" text-anchor="end" fill="#555">▾</text>
+<circle cx="297" cy="307" r="10" fill="#b3261e"/>
+<text x="297" y="311" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+<text x="65" y="347" font-size="11" font-weight="700" fill="#333">Elige tu ambiente</text>
+<rect x="65" y="355" width="145.33333333333334" height="28" rx="0" fill="#333" stroke="#333"/>
+<text x="137.7" y="373" font-size="11" text-anchor="middle" fill="#fff">Sin preferencia</text>
+<rect x="210.3" y="355" width="145.33333333333334" height="28" rx="0" fill="#fff" stroke="#333"/>
+<text x="283" y="373" font-size="11" text-anchor="middle" fill="#333">Interior</text>
+<rect x="355.7" y="355" width="145.33333333333334" height="28" rx="0" fill="#fff" stroke="#333"/>
+<text x="428.3" y="373" font-size="11" text-anchor="middle" fill="#333">Terraza</text>
+<rect x="747" y="223" width="28.000000000000004" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="747" y="331" width="28.000000000000004" height="4" rx="2" fill="#333" stroke="none"/>
+<circle cx="761" cy="279" r="50" fill="#333"/>
+<line x1="65" y1="403" x2="937" y2="403" stroke="#c8c8c8"/>
+<text x="65" y="431" font-size="16" font-weight="700" fill="#333">Elige la hora</text>
+<text x="65" y="465" font-size="11" fill="#333">Al mediodía</text>
+<rect x="151" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="187" y="465" font-size="11" text-anchor="middle" fill="#333">12:00</text>
+<rect x="231" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="267" y="465" font-size="11" text-anchor="middle" fill="#333">12:30</text>
+<rect x="311" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="347" y="465" font-size="11" text-anchor="middle" fill="#333">13:00</text>
+<rect x="391" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="427" y="465" font-size="11" text-anchor="middle" fill="#333">13:30</text>
+<rect x="471" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="507" y="465" font-size="11" text-anchor="middle" fill="#333">14:00</text>
+<rect x="551" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="587" y="465" font-size="11" text-anchor="middle" fill="#333">14:30</text>
+<rect x="631" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="667" y="465" font-size="11" text-anchor="middle" fill="#333">15:00</text>
+<rect x="711" y="448" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="747" y="465" font-size="11" text-anchor="middle" fill="#333">15:30</text>
+<text x="65" y="503" font-size="11" fill="#333">Por la noche</text>
+<rect x="151" y="486" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="187" y="503" font-size="11" text-anchor="middle" fill="#333">18:00</text>
+<rect x="231" y="486" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="267" y="503" font-size="11" text-anchor="middle" fill="#333">18:30</text>
+<rect x="311" y="486" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="347" y="503" font-size="11" text-anchor="middle" fill="#333">19:00</text>
+<rect x="391" y="486" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="427" y="503" font-size="11" text-anchor="middle" fill="#333">19:30</text>
+<rect x="471" y="486" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="507" y="503" font-size="11" text-anchor="middle" fill="#333">20:00</text>
+<rect x="551" y="486" width="72" height="26" rx="5" fill="#fff" stroke="#333"/>
+<text x="587" y="503" font-size="11" text-anchor="middle" fill="#333">20:30</text>
+<circle cx="803" cy="461" r="10" fill="#b3261e"/>
+<text x="803" y="465" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+<rect x="65" y="533" width="872" height="52" rx="4" fill="#fafafa" stroke="#9a9a9a" stroke-dasharray="5 4"/>
+<text x="79" y="555" font-size="11" font-weight="700" fill="#333">Si no hay lugar en el ambiente elegido:</text>
+<text x="79" y="572" font-size="11" fill="#333">"En Terraza sí hay horarios", con sus horas. Solo cambia si el cliente elige una.</text>
+<circle cx="915" cy="559" r="10" fill="#b3261e"/>
+<text x="915" y="563" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">3</text>
+<rect x="1" y="629" width="1000" height="40" rx="0" fill="#d9d9d9" stroke="none"/>
+<text x="25" y="653" font-size="11" fill="#333">Dirección y horario</text>
+<text x="977" y="653" font-size="11" text-anchor="end" fill="#333">Menú · Eventos · Acerca de · Contacto · Preguntas frecuentes · Políticas y privacidad</text>
+</svg>

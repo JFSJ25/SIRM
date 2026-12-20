@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 730" width="1002" height="730" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Wireframe de las reservas del día</title>
+<rect width="1002" height="730" fill="#fff"/>
+<rect x="1" y="1" width="1000" height="728" rx="8" fill="#f7f7f7" stroke="#333"/>
+<circle cx="14" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="28" cy="15" r="4" fill="#c4c4c4"/>
+<circle cx="42" cy="15" r="4" fill="#c4c4c4"/>
+<rect x="60" y="6" width="300" height="18" rx="9" fill="#fff" stroke="#9a9a9a"/>
+<text x="72" y="19" font-size="10" fill="#555">localhost:4200/personal</text>
+<line x1="1" y1="29" x2="1001" y2="29" stroke="#333"/>
+<rect x="1" y="29" width="180" height="700" rx="0" fill="#dcdcdc" stroke="none"/>
+<rect x="15" y="41" width="18" height="18" rx="4" fill="#333" stroke="#9a9a9a"/>
+<text x="41" y="55" font-size="13" font-weight="700" fill="#333">Hermos Restobar</text>
+<rect x="9" y="71" width="164" height="25" rx="4" fill="#333" stroke="#333"/>
+<rect x="19" y="78" width="11" height="11" rx="2" fill="none" stroke="#fff"/>
+<text x="39" y="88" font-size="12" fill="#fff">Reservas</text>
+<rect x="19" y="106" width="11" height="11" rx="2" fill="none" stroke="#333"/>
+<text x="39" y="116" font-size="12" fill="#333">Nueva reserva</text>
+<rect x="19" y="134" width="11" height="11" rx="2" fill="none" stroke="#333"/>
+<text x="39" y="144" font-size="12" fill="#333">Mesas por hora</text>
+<line x1="9" y1="667" x2="173" y2="667" stroke="#8a8a8a"/>
+<text x="15" y="685" font-size="11" font-weight="700" fill="#333">Diego Paredes</text>
+<text x="15" y="699" font-size="10" fill="#333">Personal de sala</text>
+<text x="15" y="718" font-size="11" text-decoration="underline" fill="#333">Salir</text>
+<text x="207" y="69" font-size="22" font-weight="700" fill="#333">Reservas</text>
+<rect x="857" y="47" width="124" height="28" rx="5" fill="#333" stroke="#333"/>
+<text x="919" y="65" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">+ Nueva reserva</text>
+<line x1="199" y1="87" x2="199" y2="125" stroke="#8a8a8a"/>
+<text x="207" y="105" font-size="18" font-weight="700" fill="#333">2</text>
+<text x="207" y="121" font-size="11" fill="#333">Reservas activas</text>
+<line x1="393" y1="87" x2="393" y2="125" stroke="#8a8a8a"/>
+<text x="401" y="105" font-size="18" font-weight="700" fill="#333">6</text>
+<text x="401" y="121" font-size="11" fill="#333">Personas esperadas</text>
+<line x1="587" y1="87" x2="587" y2="125" stroke="#8a8a8a"/>
+<text x="595" y="105" font-size="18" font-weight="700" fill="#333">2 de 18</text>
+<text x="595" y="121" font-size="11" fill="#333">Mesas reservadas</text>
+<line x1="781" y1="87" x2="781" y2="125" stroke="#8a8a8a"/>
+<text x="789" y="105" font-size="18" font-weight="700" fill="#333">1</text>
+<text x="789" y="121" font-size="11" fill="#333">Por confirmar</text>
+<rect x="199" y="139" width="782" height="76" rx="4" fill="#efefef" stroke="#333"/>
+<text x="213" y="159" font-size="12" font-weight="700" fill="#333">1 reserva necesita atención</text>
+<text x="213" y="177" font-size="11" fill="#333">Carla Núñez, tel. 0991000003: martes, 22 de diciembre a las 13:00, 3 personas, mesa 8.</text>
+<text x="213" y="197" font-size="11" fill="#333">Mesa desactivada. Hay otra mesa libre a esa hora.</text>
+<rect x="887" y="165" width="76" height="28" rx="5" fill="#333" stroke="#333"/>
+<text x="925" y="183" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Atender</text>
+<circle cx="981" cy="141" r="10" fill="#b3261e"/>
+<text x="981" y="145" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+<rect x="199" y="223" width="782" height="28" rx="4" fill="#efefef" stroke="#9a9a9a"/>
+<text x="213" y="241" font-size="12" fill="#333">▸ 1 cliente con varias inasistencias</text>
+<circle cx="981" cy="237" r="10" fill="#b3261e"/>
+<text x="981" y="241" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+<rect x="199" y="261" width="782" height="64" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="213" y="279" font-size="11" font-weight="700" fill="#333">Fecha</text>
+<rect x="213" y="287" width="26" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="226" y="305" font-size="12" text-anchor="middle" fill="#333">‹</text>
+<rect x="243" y="287" width="130" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="251" y="305" font-size="11" fill="#555">19/12/2026</text>
+<text x="365" y="305" font-size="11" text-anchor="end" fill="#555">▾</text>
+<rect x="377" y="287" width="26" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="390" y="305" font-size="12" text-anchor="middle" fill="#333">›</text>
+<text x="421" y="281" font-size="11" font-weight="700" fill="#333">Estado</text>
+<rect x="421" y="287" width="120" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="429" y="305" font-size="11" fill="#555">Todos</text>
+<text x="533" y="305" font-size="11" text-anchor="end" fill="#555">▾</text>
+<text x="553" y="281" font-size="11" font-weight="700" fill="#333">Zona</text>
+<rect x="553" y="287" width="120" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="561" y="305" font-size="11" fill="#555">Todas</text>
+<text x="665" y="305" font-size="11" text-anchor="end" fill="#555">▾</text>
+<text x="685" y="281" font-size="11" font-weight="700" fill="#333">Cliente</text>
+<rect x="685" y="287" width="278" height="28" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<text x="693" y="305" font-size="11" fill="#555">Nombre, teléfono o código</text>
+<circle cx="981" cy="269" r="10" fill="#b3261e"/>
+<text x="981" y="273" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">3</text>
+<text x="207" y="351" font-size="15" font-weight="700" fill="#333">sábado, 19 de diciembre de 2026</text>
+<text x="207" y="370" font-size="11" fill="#333">3 reservas, 11 personas</text>
+<text x="981" y="361" font-size="11" text-anchor="end" text-decoration="underline" fill="#333">Ver todas las fechas</text>
+<text x="207" y="427" font-size="15" font-weight="700" fill="#333">13:00</text>
+<rect x="265" y="385" width="716" height="76" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<rect x="296.2" y="400" width="9.520000000000001" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="296.2" y="442" width="9.520000000000001" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="284" y="406" width="34" height="34" rx="4" fill="#333" stroke="#333"/>
+<text x="301" y="427.8" font-size="13.6" font-weight="700" text-anchor="middle" fill="#fff">7</text>
+<text x="337" y="408" font-size="13" font-weight="700" fill="#333">Daniel Ortiz</text>
+<rect x="436.2" y="395" width="67.1" height="17" rx="4" fill="#e6e6e6" stroke="none"/>
+<text x="469.8" y="407.5" font-size="10" text-anchor="middle" fill="#333">Pendiente</text>
+<text x="337" y="428" font-size="11" fill="#333">4 personas en la mesa 7, Interior. Hasta las 14:30.</text>
+<text x="337" y="446" font-size="11" fill="#555">Tel. 0991000004 · RES-20261219-0001</text>
+<rect x="709" y="409" width="88" height="28" rx="5" fill="#333" stroke="#333"/>
+<text x="753" y="427" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Confirmar</text>
+<rect x="805" y="409" width="88" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="849" y="427" font-size="12" text-anchor="middle" fill="#333">No asistió</text>
+<rect x="901" y="409" width="66" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="934" y="427" font-size="12" text-anchor="middle" fill="#333">Más ▾</text>
+<text x="207" y="513" font-size="15" font-weight="700" fill="#333">18:30</text>
+<rect x="265" y="471" width="716" height="76" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<rect x="296.2" y="486" width="9.520000000000001" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="296.2" y="528" width="9.520000000000001" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="284" y="492" width="34" height="34" rx="4" fill="#333" stroke="#333"/>
+<text x="301" y="513.8" font-size="13.6" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+<text x="337" y="494" font-size="13" font-weight="700" fill="#333">Elena Vaca</text>
+<rect x="421" y="481" width="73" height="17" rx="4" fill="#e6e6e6" stroke="none"/>
+<text x="457.5" y="493.5" font-size="10" text-anchor="middle" fill="#333">Confirmada</text>
+<text x="337" y="514" font-size="11" fill="#333">2 personas en la mesa 1, Interior. Hasta las 20:00.</text>
+<text x="337" y="532" font-size="11" fill="#555">Tel. 0991000005 · RES-20261219-0002</text>
+<rect x="709" y="495" width="88" height="28" rx="5" fill="#333" stroke="#333"/>
+<text x="753" y="513" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Llegó</text>
+<rect x="805" y="495" width="88" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="849" y="513" font-size="12" text-anchor="middle" fill="#333">No asistió</text>
+<rect x="901" y="495" width="66" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="934" y="513" font-size="12" text-anchor="middle" fill="#333">Más ▾</text>
+<text x="207" y="599" font-size="15" font-weight="700" fill="#333">20:00</text>
+<rect x="265" y="557" width="716" height="76" rx="4" fill="#fff" stroke="#9a9a9a"/>
+<rect x="296.2" y="572" width="9.520000000000001" height="4" rx="2" fill="#333" stroke="none"/>
+<rect x="296.2" y="614" width="9.520000000000001" height="4" rx="2" fill="#333" stroke="none"/>
+<circle cx="301" cy="595" r="17" fill="#333"/>
+<text x="301" y="599.8" font-size="13.6" font-weight="700" text-anchor="middle" fill="#fff">15</text>
+<text x="337" y="580" font-size="13" font-weight="700" fill="#333">Fernando Ríos</text>
+<rect x="443.8" y="567" width="73" height="17" rx="4" fill="#e6e6e6" stroke="none"/>
+<text x="480.3" y="579.5" font-size="10" text-anchor="middle" fill="#333">Completada</text>
+<text x="337" y="600" font-size="11" fill="#333">5 personas en la mesa 15, Terraza. Hasta las 21:30.</text>
+<text x="337" y="618" font-size="11" fill="#555">Tel. 0991000006 · RES-20261219-0003</text>
+<rect x="709" y="581" width="184" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="801" y="599" font-size="12" text-anchor="middle" fill="#333">Corregir: aún no llega</text>
+<rect x="901" y="581" width="66" height="28" rx="5" fill="#fff" stroke="#333"/>
+<text x="934" y="599" font-size="12" text-anchor="middle" fill="#333">Más ▾</text>
+<circle cx="707" cy="393" r="10" fill="#b3261e"/>
+<text x="707" y="397" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">4</text>
+<circle cx="981" cy="389" r="10" fill="#b3261e"/>
+<text x="981" y="393" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">5</text>
+<rect x="741" y="647" width="240" height="66" rx="4" fill="#fafafa" stroke="#9a9a9a" stroke-dasharray="5 4"/>
+<text x="755" y="667" font-size="11" font-weight="700" fill="#333">Al abrir "Más":</text>
+<text x="755" y="684" font-size="11" fill="#333">Modificar, Cambiar mesa</text>
+<text x="755" y="701" font-size="11" fill="#333">y Cancelar reserva (pide el motivo)</text>
+</svg>

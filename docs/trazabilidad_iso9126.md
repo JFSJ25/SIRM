@@ -13,7 +13,7 @@ Alcance 4.20, sección 9. Última actualización: 19 de diciembre de 2026, con l
 - API móvil: `backend/api-mobile/test/*.test.js` (`npm test` en `backend/api-mobile`) y `backend/api-mobile/test/api-mobile.http`. `coexistencia.test.js` levanta `api-web` en el puerto 3102 junto a `api-mobile` en el 3101, sobre `sirm_pruebas`.
 - Web: `frontend/web/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en navegador registrado en [revision_web.md](revision_web.md).
 - App: `frontend/mobile/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en el emulador de Android registrado en [revision_app.md](revision_app.md), con capturas en [capturas_app](capturas_app). Las pruebas de la app se citan con el prefijo `mobile/`.
-- Diseño: [casos_uso.md](casos_uso.md), [arquitectura.md](arquitectura.md) y [modelo_datos.md](modelo_datos.md).
+- Diseño: [casos_uso.md](casos_uso.md), [arquitectura.md](arquitectura.md), [modelo_datos.md](modelo_datos.md) y [wireframes.md](wireframes.md).
 - Cierre: [mediciones.md](mediciones.md) (CP-27, memoria, `EXPLAIN`, Lighthouse e instalación desde cero), [respaldo.md](respaldo.md), [guion_demo.md](guion_demo.md) (con su ensayo) y [manual_usuario.md](manual_usuario.md). Integración continua: `.github/workflows/pruebas.yml`.
 - Las pruebas se citan como `archivo › nombre de la prueba`.
 
@@ -220,7 +220,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 ## Brechas
 
 **Cerradas el 19 de diciembre de 2026**
-1. E-06, E-07 y E-08: casos de uso, modelo de datos (comparado con la base, sin diferencias) y arquitectura. Faltan los wireframes.
+1. E-06, E-07 y E-08: casos de uso, modelo de datos (comparado con la base, sin diferencias), arquitectura y wireframes de la web y de la app.
 2. RNF-10: respaldo y restauración repetidos con la base actual.
 3. RNF-30: Lighthouse también en las 6 páginas de contenido, y corregido el contraste de un texto en `/personal` (de 96 a 100).
 4. CA-01 y CA-12: recorrido de la app actual en Android, con capturas nuevas (`revision_app.md`).

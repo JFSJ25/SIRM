@@ -1,6 +1,6 @@
 # Arquitectura (E-08)
 
-Cómo está construido SIRM y por qué. Las decisiones vienen de [alcance_v4.md](../alcance_v4.md), secciones 5, 11 y 13. Los wireframes, que también forman parte de E-08, no están en este documento.
+Cómo está construido SIRM y por qué. Las decisiones vienen de [alcance_v4.md](../alcance_v4.md), secciones 5, 11 y 13. Los wireframes, que también forman parte de E-08, están en [wireframes.md](wireframes.md).
 
 ## Componentes
 

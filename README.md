@@ -10,6 +10,7 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 | [docs/casos_uso.md](docs/casos_uso.md) | Casos de uso por rol y estados de una reserva |
 | [docs/arquitectura.md](docs/arquitectura.md) | Componentes, capas de las APIs y recorrido de una reserva |
 | [docs/modelo_datos.md](docs/modelo_datos.md) | Diagrama entidad-relación, diccionario de datos, rutinas y triggers |
+| [docs/wireframes.md](docs/wireframes.md) | Wireframes de la web y de la app, con su navegación |
 | [docs/respaldo.md](docs/respaldo.md) | Respaldar y restaurar la base |
 | [docs/trazabilidad_iso9126.md](docs/trazabilidad_iso9126.md) | Requisitos de calidad y su evidencia |
 | [docs/mediciones.md](docs/mediciones.md) | Rendimiento, memoria, índices, accesibilidad e instalación desde cero |
