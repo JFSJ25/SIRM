@@ -1,0 +1,50 @@
+@startuml casos_uso_cliente
+' Casos de uso del visitante, el cliente y la tarea programada
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+}
+skinparam actorBorderColor #2F4F3A
+
+actor Visitante as V
+actor Cliente as C
+actor "Tarea programada" as T
+
+rectangle "SIRM (web y app)" {
+  usecase "CU-26 Conocer\nel restaurante" as CU26
+  usecase "CU-01 Crear una cuenta" as CU01
+  usecase "CU-02 Ingresar y salir" as CU02
+  usecase "CU-03 Consultar horarios" as CU03
+  usecase "CU-04 Reservar una mesa" as CU04
+  usecase "CU-05 Ver mis reservas" as CU05
+  usecase "CU-06 Modificar una reserva" as CU06
+  usecase "CU-07 Cancelar una reserva" as CU07
+  usecase "CU-08 Leer las notificaciones" as CU08
+  usecase "CU-09 Responder\nel recordatorio" as CU09
+  usecase "CU-10 Gestionar mi perfil" as CU10
+  usecase "CU-11 Generar correos\ny recordatorios" as CU11
+}
+
+V -- CU26
+V -- CU01
+V -- CU02
+C -- CU26
+C -- CU02
+C -- CU03
+C -- CU04
+C -- CU05
+C -- CU08
+C -- CU09
+C -- CU10
+CU11 -- T
+
+CU04 .> CU03 : <<include>>
+CU03 <.. CU06 : <<include>>
+CU05 <.. CU06 : <<extend>>
+CU05 <.. CU07 : <<extend>>
+CU10 -[hidden]- CU11
+@enduml

@@ -252,7 +252,7 @@ Son 28 historias y 141 puntos (estimado). Los 61 requisitos funcionales tienen a
 
 | Requisitos | Casos de uso | Necesidades | Prioridad | Plataforma |
 |---|---|---|---|---|
-| RF-27, RF-28, RF-30 | CU-11 | NEC-03 | S | Backend (correo simulado) |
+| RF-27, RF-28, RF-30 | CU-04, CU-06, CU-07, CU-11 | NEC-03 | S | Backend (correo simulado) |
 
 | Puntos (estimado) | Sprint planificado | Fecha real |
 |---|---|---|

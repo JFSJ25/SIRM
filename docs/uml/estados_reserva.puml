@@ -1,0 +1,28 @@
+@startuml estados_reserva
+' Estados de una reserva (sección 7.1 del alcance)
+hide empty description
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+}
+state "Pendiente" as Pendiente
+state "Confirmada" as Confirmada
+state "Completada" as Completada
+state "No asistió" as NoAsistio
+state "Cancelada" as Cancelada
+
+[*] --> Pendiente : la registra el personal
+[*] --> Confirmada : la crea el cliente
+Pendiente -> Confirmada : confirma el personal\no el cliente
+Pendiente --> Cancelada : se cancela
+Pendiente --> NoAsistio : pasó la tolerancia
+Confirmada --> Cancelada : se cancela
+Confirmada --> NoAsistio : pasó la tolerancia
+Confirmada --> Completada : el cliente llegó
+Completada --> Confirmada : corrección
+Completada -> NoAsistio : corrección
+NoAsistio -> Completada : corrección,\nllegó tarde
+Cancelada --> [*]
+@enduml

@@ -1,0 +1,55 @@
+@startuml casos_uso_personal
+' Casos de uso del personal de sala y del administrador
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+}
+skinparam actorBorderColor #2F4F3A
+
+actor "Personal de sala" as P
+actor Administrador as A
+P <|-- A
+
+rectangle "SIRM (web)" {
+  usecase "CU-02 Ingresar y salir" as CU02
+  usecase "CU-12 Ver las reservas\ny el resumen del día" as CU12
+  usecase "CU-13 Registrar una reserva" as CU13
+  usecase "CU-14 Confirmar, registrar\nllegada o inasistencia" as CU14
+  usecase "CU-15 Modificar o cancelar\nla reserva de un cliente" as CU15
+  usecase "CU-16 Cambiar de mesa" as CU16
+  usecase "CU-17 Atender avisos" as CU17
+  usecase "CU-18 Ver las mesas por hora" as CU18
+  usecase "CU-03 Consultar horarios" as CU03
+  usecase "CU-19 Gestionar mesas" as CU19
+  usecase "CU-20 Definir horarios,\nturnos y reglas" as CU20
+  usecase "CU-21 Cerrar fechas\ny bloquear mesas" as CU21
+  usecase "CU-22 Gestionar cuentas" as CU22
+  usecase "CU-23 Restablecer\nuna contraseña" as CU23
+  usecase "CU-24 Ver y exportar reportes" as CU24
+  usecase "CU-25 Consultar la auditoría" as CU25
+}
+
+P -- CU02
+P -- CU12
+P -- CU13
+P -- CU17
+P -- CU18
+A -- CU19
+A -- CU20
+A -- CU21
+A -- CU22
+A -- CU24
+A -- CU25
+
+CU13 ..> CU03 : <<include>>
+CU15 .> CU03 : <<include>>
+CU12 <.. CU14 : <<extend>>
+CU12 <.. CU15 : <<extend>>
+CU12 <.. CU16 : <<extend>>
+CU17 <.. CU16 : <<extend>>
+CU22 <.. CU23 : <<extend>>
+@enduml
