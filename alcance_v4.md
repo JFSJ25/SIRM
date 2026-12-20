@@ -4,7 +4,7 @@
 | Campo | Detalle |
 |---|---|
 | **Tipo de proyecto** | Académico: proyecto evolutivo de semestre. Segundo parcial: especificación, diseño e implementación. |
-| **Versión del documento** | 4.21 (reemplaza a la v2.0 y al contexto v3.0) |
+| **Versión del documento** | 4.22 (reemplaza a la v2.0 y al contexto v3.0) |
 | **Estado** | Vigente para la implementación |
 | **Materia / Curso** | Ingeniería de Software I, Quinto Semestre, Paralelo B |
 | **Periodo académico** | 2026-2 |
@@ -482,12 +482,12 @@ La calidad se define con el modelo de ISO/IEC 9126-1: 6 características y sus 2
 
 Se mide con **una sola prueba con usuarios** (guion en `docs/`): al menos 5 clientes y 3 personas en el rol de personal.
 
-| ID | Característica | Métrica | Meta |
-|---|---|---|---|
-| RNF-37 | Efectividad | Tareas completadas sin ayuda | ≥ 90 % |
-| RNF-38 | Productividad | Tiempo por tarea | RNF-12 y RNF-13 |
-| RNF-39 | Seguridad (de uso) | Errores que dejan datos inválidos (reservas dobles, perdidas o en estado incorrecto) | 0 |
-| RNF-40 | Satisfacción | Encuesta corta de 1 a 5 al final | Media ≥ 4 |
+| ID | Característica | Métrica | Meta | Prior. |
+|---|---|---|---|---|
+| RNF-37 | Efectividad | Tareas completadas sin ayuda | ≥ 90 % | S |
+| RNF-38 | Productividad | Tiempo por tarea | RNF-12 y RNF-13 | S |
+| RNF-39 | Seguridad (de uso) | Errores que dejan datos inválidos (reservas dobles, perdidas o en estado incorrecto) | 0 | S |
+| RNF-40 | Satisfacción | Encuesta corta de 1 a 5 al final | Media ≥ 4 | S |
 
 ### 9.3 Trazabilidad
 
@@ -860,8 +860,8 @@ E-03 y E-04 no tenían contenido hasta la versión 4.21: la lista pasaba de E-02
 
 | Versión | Fecha | Cambio | Autor |
 |---|---|---|---|
-| 1.0 | *(completar)* | Versión inicial | *(equipo)* |
-| 2.0 | *(completar)* | Realineado al Plan: web y móvil, tres roles, zonas, turnos, ISO/IEC 9126 | *(equipo)* |
+| 1.0 | sep-2026 (aprox.) | Versión inicial | *(equipo)* |
+| 2.0 | oct-2026 (aprox.) | Realineado al Plan: web y móvil, tres roles, zonas, turnos, ISO/IEC 9126 | *(equipo)* |
 | 3.0 | 25-oct-2026 | Máximo 10 sin unión de mesas; sin push ni recuperación de contraseña; volumen reducido; `mesa_id` en reservas | *(equipo)* |
 | 4.0 | 11-dic-2026 | Estructura `frontend/{web,mobile}` y `backend/{schemas,api-web,api-mobile}`; migraciones; APIs separadas para web y móvil; reglas en PostgreSQL; Ionic; estilo `backend-HR`; correcciones de BD; frontend recuperado; plan con Claude Code | *(equipo)* |
 | 4.1 | 11-dic-2026 | Aclaraciones de F1: anticipación para todos los roles, qué cuenta para el límite de 3, mesa ocupada por una Completada y correcciones de estado (RF-32, RN-05, RN-11, RN-12, 7.1); estado real de la base (10.1); simplificación de las rutinas | *(equipo)* |
@@ -885,3 +885,4 @@ E-03 y E-04 no tenían contenido hasta la versión 4.21: la lista pasaba de E-02
 | 4.19 | 19-dic-2026 | La contraseña temporal llega a la persona por correo simulado, sin guardarse en `notificaciones`, y el administrador puede copiarla con un botón (C-06, RF-59, NA-03, 11.1). Sin cambios en la base ni en la app | *(equipo)* |
 | 4.20 | 19-dic-2026 | Documentos de E-06, E-07 y E-08 en `docs/`: casos de uso, modelo de datos, arquitectura y wireframes (5, 18). Corregidas las pantallas y la dirección de la API de la app (12.1). Sin cambios en los requisitos, la base ni el código | *(equipo)* |
 | 4.21 | 19-dic-2026 | Cierre documental del segundo parcial. NA-10 precisa qué se excluye del menú y RF-61 (nuevo, prioridad C) recoge las páginas informativas que existen desde la 4.12 (6.9). Completados integrantes, docente, roles (15.4) y plazo (17); entregables E-03, E-04, E-05 y E-13 (18). Sin cambios en la base ni en el código | *(equipo)* |
+| 4.22 | 20-dic-2026 | Revisión del equipo: RNF-37 a RNF-40 tienen prioridad S (9.2) y las versiones 1.0 y 2.0, fecha aproximada (18). En `docs/`: enlaces entre necesidades y requisitos confirmados, cambios aprobados por el Project Manager, motivo de CAM-26 y decisión DEC-18. Sin cambios en la base ni en el código | *(equipo)* |

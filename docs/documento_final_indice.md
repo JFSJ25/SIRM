@@ -78,5 +78,4 @@
 - [ ] Completar el acta de validación ([srs_29148.md](srs_29148.md), 5.3).
 - [ ] Pasar al Plan el texto preparado en [gestion_cambios.md](gestion_cambios.md).
 - [ ] Hacer la prueba con personas, o decidir qué se pone en su lugar.
-- [ ] Poner las fechas de las versiones 1.0 y 2.0 del alcance, si el equipo las tiene.
 - [ ] Escribir "Herramientas utilizadas" (6.4) y las conclusiones (10).

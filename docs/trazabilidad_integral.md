@@ -135,6 +135,7 @@ Problema → Interesado → Necesidad → Requisito → Historia / Caso de uso �
 | Requisitos no funcionales | Cantidad |
 |---|---|
 | Total | 41 |
+| Prioridad Debe / Debería / Podría | 25 / 15 / 1 |
 | De prioridad M (en esta matriz) | 25, todos en Cumple |
 | Estado Cumple | 34 |
 | Estado Parcial (personas) | 1: RNF-29 |

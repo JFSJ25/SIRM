@@ -1,6 +1,6 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.21, sección 9. Última actualización: 19 de diciembre de 2026, con las cinco suites, Lighthouse, el respaldo y el recorrido de la app repetidos sobre la versión actual. Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
+Alcance 4.22, sección 9. Última actualización: 20 de diciembre de 2026, con las cinco suites, Lighthouse, el respaldo y el recorrido de la app repetidos sobre la versión actual. Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
@@ -64,12 +64,12 @@ Alcance 4.21, sección 9. Última actualización: 19 de diciembre de 2026, con l
 
 Una sola prueba con personas, con el guion de [guion_pruebas_usuarios.md](guion_pruebas_usuarios.md). Se completa cuando el equipo registre los resultados.
 
-| Característica | Métrica | RNF | Meta | Evidencia | Estado |
-|---|---|---|---|---|---|
-| Efectividad | Tareas completadas sin ayuda | RNF-37 | ≥ 90 % | Resultados de la prueba | Pendiente (personas) |
-| Productividad | Tiempo por tarea | RNF-38 | RNF-12 y RNF-13 | Resultados de la prueba | Pendiente (personas) |
-| Seguridad (de uso) | Errores que dejan datos inválidos | RNF-39 | 0 | Revisión de la base después de la prueba | Pendiente (personas) |
-| Satisfacción | Encuesta de 1 a 5 | RNF-40 | Media ≥ 4 | Encuesta | Pendiente (personas) |
+| Característica | Métrica | RNF | Prior. | Meta | Evidencia | Estado |
+|---|---|---|---|---|---|---|
+| Efectividad | Tareas completadas sin ayuda | RNF-37 | S | ≥ 90 % | Resultados de la prueba | Pendiente (personas) |
+| Productividad | Tiempo por tarea | RNF-38 | S | RNF-12 y RNF-13 | Resultados de la prueba | Pendiente (personas) |
+| Seguridad (de uso) | Errores que dejan datos inválidos | RNF-39 | S | 0 | Revisión de la base después de la prueba | Pendiente (personas) |
+| Satisfacción | Encuesta de 1 a 5 | RNF-40 | S | Media ≥ 4 | Encuesta | Pendiente (personas) |
 
 ## Listas de chequeo
 

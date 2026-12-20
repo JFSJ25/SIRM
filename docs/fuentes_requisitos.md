@@ -1,6 +1,6 @@
 # Fuente de cada requisito
 
-De dónde sale cada requisito de [alcance_v4.md](../alcance_v4.md) (versión 4.21). Forma parte de la especificación de requisitos ([srs_29148.md](srs_29148.md), E-05).
+De dónde sale cada requisito de [alcance_v4.md](../alcance_v4.md) (versión 4.22). Forma parte de la especificación de requisitos ([srs_29148.md](srs_29148.md), E-05).
 
 **Fuentes que se usan**
 
