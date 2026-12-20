@@ -76,7 +76,7 @@ Son 28 historias y 141 puntos (estimado). Los 61 requisitos funcionales tienen a
 
 | Requisitos | Casos de uso | Necesidades | Prioridad | Plataforma |
 |---|---|---|---|---|
-| RF-03, RF-04 | CU-02 | NEC-11 | M | Web y Móvil |
+| RF-03, RF-04 | CU-02 | NEC-01, NEC-11 | M | Web y Móvil |
 
 | Puntos (estimado) | Sprint planificado | Fecha real |
 |---|---|---|
@@ -360,7 +360,7 @@ Son 28 historias y 141 puntos (estimado). Los 61 requisitos funcionales tienen a
 
 | Requisitos | Casos de uso | Necesidades | Prioridad | Plataforma |
 |---|---|---|---|---|
-| RF-37 | CU-16 | NEC-10 | S | Web |
+| RF-37 | CU-16 | NEC-07, NEC-10 | S | Web |
 
 | Puntos (estimado) | Sprint planificado | Fecha real |
 |---|---|---|
@@ -465,7 +465,7 @@ Son 28 historias y 141 puntos (estimado). Los 61 requisitos funcionales tienen a
 
 | Requisitos | Casos de uso | Necesidades | Prioridad | Plataforma |
 |---|---|---|---|---|
-| RF-51, RF-52 | CU-22 | NEC-11 | S | Web |
+| RF-51, RF-52 | CU-22 | NEC-07, NEC-08, NEC-11 | S | Web |
 
 | Puntos (estimado) | Sprint planificado | Fecha real |
 |---|---|---|

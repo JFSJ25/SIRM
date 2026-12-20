@@ -74,7 +74,6 @@
 
 ## Qué falta antes de entregarlo
 
-- [ ] Confirmar los enlaces entre necesidades y requisitos ([fuentes_requisitos.md](fuentes_requisitos.md)).
 - [ ] Completar el acta de validación ([srs_29148.md](srs_29148.md), 5.3).
 - [ ] Confirmar quién aprobó cada cambio y los motivos propuestos ([gestion_cambios.md](gestion_cambios.md)).
 - [ ] Pasar al Plan el texto preparado en [gestion_cambios.md](gestion_cambios.md).
