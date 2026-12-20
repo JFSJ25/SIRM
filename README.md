@@ -7,6 +7,9 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 |---|---|
 | [docs/manual_usuario.md](docs/manual_usuario.md) | Cómo se usa: cliente (web y app), personal y administrador |
 | [docs/guion_demo.md](docs/guion_demo.md) | Guion de la demo (CA-01 a CA-13), con su preparación |
+| [docs/casos_uso.md](docs/casos_uso.md) | Casos de uso por rol y estados de una reserva |
+| [docs/arquitectura.md](docs/arquitectura.md) | Componentes, capas de las APIs y recorrido de una reserva |
+| [docs/modelo_datos.md](docs/modelo_datos.md) | Diagrama entidad-relación, diccionario de datos, rutinas y triggers |
 | [docs/respaldo.md](docs/respaldo.md) | Respaldar y restaurar la base |
 | [docs/trazabilidad_iso9126.md](docs/trazabilidad_iso9126.md) | Requisitos de calidad y su evidencia |
 | [docs/mediciones.md](docs/mediciones.md) | Rendimiento, memoria, índices, accesibilidad e instalación desde cero |
@@ -105,7 +108,7 @@ Ionic + Angular + Capacitor. Solo el cliente y solo habla con la API móvil. Req
 3. En el navegador: `npm start` (http://localhost:8100). Usa `http://localhost:3001/api`.
 4. Ingresa con una cuenta de cliente, por ejemplo `cliente01@sirm.test` y `Sirm2026*`. El personal y el administrador reciben un 403: la app es solo para clientes.
 
-La dirección de la API la elige `src/app/core/api.ts`: `localhost` en el navegador y `10.0.2.2` dentro del emulador, que es como el teléfono ve el `localhost` del PC. Para un teléfono real conectado a la misma red, cambia esa dirección por la IP del PC.
+La dirección de la API está solo en `src/app/core/api.ts` y es `localhost`. Para que el teléfono por USB o el emulador lleguen al PC, ejecuta `adb reverse tcp:3001 tcp:3001` cada vez que los conectes. Sin ese comando, cambia la constante `servidor`: `10.0.2.2` para el emulador o la IP del PC para un teléfono en la misma red Wi-Fi. Los pasos están en [docs/revision_app.md](docs/revision_app.md#probar-en-un-teléfono-real).
 
 ### APK y emulador
 Desde `frontend/mobile`:
@@ -115,7 +118,7 @@ cd android && gradlew assembleDebug    # genera app/build/outputs/apk/debug/app-
 ```
 El APK se instala con `adb install -r app-debug.apk` o copiándolo al teléfono (Android 10 o superior; `minSdkVersion` es 26). No se sube al repositorio.
 
-Para el emulador: `emulator -avd <nombre>` y luego `adb install -r ...`.
+Para el emulador: `emulator -avd <nombre>`, luego `adb reverse tcp:3001 tcp:3001` y `adb install -r ...`.
 
 Gradle necesita `JAVA_HOME` apuntando a un JDK 17 o superior. Si no lo tienes configurado, sirve el JDK de Android Studio (`C:\Program Files\Android\openjdk\jdk-21.0.8`) o cualquier JDK 21 instalado.
 

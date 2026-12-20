@@ -4,7 +4,7 @@ Caso ficticio "Hermos Restobar", un solo restaurante. No se despliega a producci
 Idioma de código, comentarios, mensajes al usuario y commits: **español**. Excepción: en `frontend/` los nombres de archivos, clases y variables van en **inglés**, como el código recuperado; las URL, los textos y los comentarios, en español.
 
 ## Fuente de verdad
-- `alcance_v4.md` (en la raíz, versión 4.19) es la única versión vigente del alcance. Léelo completo antes de planificar.
+- `alcance_v4.md` (en la raíz, versión 4.20) es la única versión vigente del alcance. Léelo completo antes de planificar.
 - No asumas funcionalidades de versiones anteriores. Lo que no está en la sección 6 del alcance está fuera de alcance (sección 8). Si algo no está claro, **pregunta, no improvises**.
 
 ## Simplicidad primero
@@ -18,8 +18,8 @@ Proyecto académico: no va a producción y el equipo debe poder explicar cada pa
 SIRM/
 ├── CLAUDE.md, alcance_v4.md, README.md
 ├── .github/workflows/pruebas.yml   CI: PostgreSQL temporal + schema.sql + pruebas de schemas, api-web y api-mobile
-├── docs/             Revisiones (web y app), mediciones, respaldo, manual de usuario, guion de la demo,
-│                     guion de pruebas con personas y trazabilidad ISO/IEC 9126
+├── docs/             Casos de uso, arquitectura, modelo de datos, revisiones (web y app), mediciones, respaldo,
+│                     manual de usuario, guion de la demo, guion de pruebas con personas y trazabilidad ISO/IEC 9126
 ├── frontend/
 │   ├── web/          Angular + Bootstrap (recuperado). Cliente, personal y administrador
 │   └── mobile/       Ionic + Angular + Capacitor (Android). Solo cliente
@@ -58,7 +58,8 @@ SIRM/
   1. Crear `backend/schemas/migraciones/NNN_descripcion.sql` (correlativo de 3 dígitos; `IF NOT EXISTS` / `CREATE OR REPLACE` cuando se pueda).
   2. Aplicarla en pgAdmin (o con `psql`).
   3. Actualizar `backend/schemas/schema.sql` para que en una base vacía produzca exactamente la base actual (extensiones, tablas, índices, restricciones, vistas, funciones, configuración base, permisos para `sirm_app`).
-  4. Migración y `schema.sql` en el mismo commit. Nunca se cambia la base sin migración, y ninguna API tiene migraciones propias.
+  4. Actualizar `docs/modelo_datos.md` si cambian tablas, columnas, rutinas o triggers.
+  5. Migración y `schema.sql` en el mismo commit. Nunca se cambia la base sin migración, y ninguna API tiene migraciones propias.
 
 ## Contraseñas (ISO/IEC 27002:2022, 5.17; NIST SP 800-63B-4)
 - Todo pasa por `src/utils/contrasenas.js` de cada API (`revisarContrasena`, `cifrarContrasena`, `compararContrasena`); no llamar a `bcrypt` en otro archivo. De 12 caracteres (decisión del equipo; NIST pide 15) a 72 bytes UTF-8, al crear y al ingresar, sin truncar ni pre-hash. No se exige mezclar mayúsculas, números o símbolos: NIST lo prohíbe. Los campos no llevan `maxlength`, porque recorta en silencio lo que se pega.
