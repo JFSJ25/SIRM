@@ -2,6 +2,8 @@
 
 **Estado:** pendiente de realizar. Los resultados se llenan durante las pruebas; no se incluyen valores de ejemplo.
 
+El Plan (sección 5) prevé esta prueba con compañeros que hacen de cliente y de personal.
+
 | Requisito | Qué se mide | Dónde se anota |
 |---|---|---|
 | RNF-12 | Un cliente reserva en menos de 2 minutos | Prueba 1 |
@@ -9,6 +11,28 @@
 | RNF-29, RNF-40 | Satisfacción media de 4 o más, sobre 5 | Encuesta |
 | RNF-37, RNF-38 | Tareas sin ayuda (90 % o más) y tiempos | Resumen de resultados |
 | RNF-39 | Ningún dato inválido en la base | Revisión de la base |
+
+## Organización
+
+**Cuánto tiempo hace falta:** unos 15 minutos por cliente y 45 por persona del personal. Con 5 y 3 participantes son cerca de 3 horas y media, que se pueden repartir en varios días. Conviene terminar antes del 8 de enero de 2027, para pasar los resultados a la sustentación del 12.
+
+**A quién invitar:** compañeros de otros grupos, familiares o amigos. No sirven los integrantes del equipo ni quien ya vio el sistema.
+
+| Código | Papel | Cuenta | Equipo | Observa |
+|---|---|---|---|---|
+| C1 | Cliente | `cliente07@sirm.test` | Teléfono, app | *(completar)* |
+| C2 | Cliente | `cliente08@sirm.test` | Teléfono, app | *(completar)* |
+| C3 | Cliente | `cliente09@sirm.test` | Teléfono, app | *(completar)* |
+| C4 | Cliente | `cliente10@sirm.test` | Computador, web | *(completar)* |
+| C5 | Cliente | `cliente11@sirm.test` | Computador, web | *(completar)* |
+| P1 | Personal | `personal1@sirm.test` | Tablet o PC, web | *(completar)* |
+| P2 | Personal | `personal2@sirm.test` | Tablet o PC, web | *(completar)* |
+| P3 | Personal | `personal1@sirm.test` | Tablet o PC, web | *(completar)* |
+
+**Qué se lee al invitar:**
+> Estamos probando un sistema de reservas para la universidad. Harás unas tareas cortas y responderás cinco preguntas. No guardamos tu nombre ni tus datos, usas una cuenta de prueba y puedes parar cuando quieras. ¿Aceptas participar?
+
+**Qué llevar:** esta hoja, un cronómetro, el teléfono con la app y el PC con la web, las dos API y la base en marcha.
 
 ## Preparación
 1. Inicia la API y la web, y comprueba que funcionan (ver `README.md`).
@@ -127,4 +151,9 @@ Con 5 clientes (1 tarea cada uno) y 3 personas del personal (9 tareas cada una) 
 | RNF-40 | Media de todas las respuestas | 4 o más | | |
 | RNF-29 | Media de la pregunta 3 | 4 o más | | |
 
-Al completarlo, pasa los resultados a [trazabilidad_iso9126.md](trazabilidad_iso9126.md) y cambia el estado de esas filas.
+Al completarlo:
+1. Pasa los resultados a [trazabilidad_iso9126.md](trazabilidad_iso9126.md) y cambia el estado de esas filas.
+2. Actualiza el estado de los mismos requisitos en [srs_29148.md](srs_29148.md) (3.2) y los conteos de [trazabilidad_integral.md](trazabilidad_integral.md).
+3. Cambia la frase de William en [guion_sustentacion.md](guion_sustentacion.md).
+
+Si la prueba no se hace, estas filas siguen en **Pendiente** hasta que el equipo decida qué poner. Las tablas por persona quedan vacías.
