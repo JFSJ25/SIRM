@@ -1,0 +1,45 @@
+@startuml ds06_app_rechaza
+' DS-06 La app rechaza a una cuenta del personal (RF-04, CP-17)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #FFF8E1
+  ParticipantBorderColor #2F4F3A
+  ActorBorderColor #2F4F3A
+  LifeLineBorderColor #888888
+}
+hide footbox
+title DS-06 La app rechaza a una cuenta del personal (RF-04, CP-17)
+actor "Personal" as U
+participant "SignInPage (app)" as P
+participant "AuthService (app)" as S
+participant "auth.controller\n(api-mobile)" as C
+participant "auth.service" as A
+database "PostgreSQL" as BD
+
+U -> P : correo y contraseña
+P -> S : login(datos)
+S -> C : POST /api/auth/ingresar
+C -> A : ingresarService
+A -> BD : busca la cuenta por correo
+BD --> A : cuenta, hash y minutos de espera
+alt el ingreso está en pausa (RNF-41)
+  A --> C : minutosEspera
+  C --> S : 429
+else la contraseña no coincide
+  A -> BD : fn_registrar_ingreso(id, false)
+  A --> C : null
+  C --> S : 401 "Correo o contraseña incorrectos"
+else la contraseña coincide
+  A -> BD : fn_registrar_ingreso(id, true)
+  A --> C : usuario con rol personal
+  C -> C : ¿el rol es cliente?
+  C --> S : 403 "Esta aplicación es solo para clientes.\nUsa la página web"
+end
+S --> P : error (no se guarda ninguna sesión)
+P --> U : muestra el mensaje
+== Si usara un token obtenido en la web ==
+U -> C : GET /api/reservas/mias con ese token
+note right of C : autorizar('cliente') protege todas\nlas rutas con sesión de api-mobile
+C --> U : 401 si el secreto es distinto,\n403 si es el mismo
+@enduml

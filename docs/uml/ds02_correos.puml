@@ -1,0 +1,48 @@
+@startuml ds02_correos
+' DS-02 Correos simulados y recordatorio (RF-27 a RF-30)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #FFF8E1
+  ParticipantBorderColor #2F4F3A
+  ActorBorderColor #2F4F3A
+  LifeLineBorderColor #888888
+}
+hide footbox
+title DS-02 Correos simulados y recordatorio (RF-27 a RF-30)
+participant "correos.tarea\n(cada minuto)" as T
+participant "correos.service" as S
+participant "correos.repository" as R
+database "PostgreSQL" as BD
+participant "correos-simulados/" as F
+actor Cliente
+participant "ReminderPage (web)" as W
+participant "recordatorios.controller" as C
+
+T -> S : procesarCorreosService
+S -> R : encolarRecordatoriosRepository
+R -> BD : fn_encolar_recordatorios()
+S -> R : obtenerCorreosPorEnviarRepository
+R -> BD : correos pendientes o por reintentar
+BD --> S : correos
+loop por cada correo
+  S -> F : escribe correo-<id>.html
+  alt se escribió
+    S -> R : marcarCorreoEnviadoRepository
+    R -> BD : estado = enviada
+  else no se pudo escribir
+    S -> R : marcarCorreoFallidoRepository
+    R -> BD : estado = fallida y hora del reintento
+    note right of BD : la reserva no cambia
+  end
+end
+== Más tarde ==
+Cliente -> F : abre el recordatorio
+Cliente -> W : pulsa el enlace
+Cliente -> W : Confirmar asistencia
+W -> C : POST /api/recordatorios/responder {token, accion}
+C -> C : leerTokenRecordatorio
+C -> BD : sp_actualizar_estado_reserva(..., 'confirmada')\npor medio de personal.service
+BD --> C : reserva
+C --> W : 200 "Confirmaste tu asistencia"
+@enduml

@@ -1,6 +1,6 @@
 # Arquitectura (E-08)
 
-Cómo está construido SIRM y por qué. Las decisiones vienen de [alcance_v4.md](../alcance_v4.md), secciones 5, 11 y 13. Los wireframes, que también forman parte de E-08, están en [wireframes.md](wireframes.md).
+Cómo está construido SIRM y por qué. Las decisiones vienen de [alcance_v4.md](../alcance_v4.md), secciones 5, 11 y 13. Los wireframes, que también forman parte de E-08, están en [wireframes.md](wireframes.md). Las clases, los principios de diseño y las demás secuencias (DS-03 a DS-07), en [diseno.md](diseno.md).
 
 ## Componentes
 
@@ -69,9 +69,9 @@ flowchart LR
 | `utils/validaciones.js` | Formato de los datos de entrada |
 | `tareas/correos.tarea.js` | Solo en `api-web`: procesa los correos cada minuto |
 
-## Recorrido de una reserva
+## DS-01: recorrido de una reserva
 
-El ejemplo es la web. En la app es igual, con `api-mobile`.
+El ejemplo es la web. En la app es igual, con `api-mobile`. La versión con los módulos reales, para exportar, es [ds01_reservar](uml/ds01_reservar.svg).
 
 ```mermaid
 sequenceDiagram
@@ -101,7 +101,7 @@ sequenceDiagram
 
 La llamada es una sola transacción: si algo falla, no se guarda nada.
 
-## Correos simulados y recordatorios
+## DS-02: correos simulados y recordatorios
 
 ```mermaid
 sequenceDiagram

@@ -1,0 +1,50 @@
+@startuml ds01_reservar
+' DS-01 Reservar una mesa (RF-14 a RF-17, RF-25, RF-57)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #FFF8E1
+  ParticipantBorderColor #2F4F3A
+  ActorBorderColor #2F4F3A
+  LifeLineBorderColor #888888
+}
+hide footbox
+title DS-01 Reservar una mesa (RF-14 a RF-17, RF-25, RF-57)
+actor Cliente
+participant "ReservationPage" as P
+participant "ReservationsService" as S
+participant "reservas.routes\n(autenticar, autorizar)" as R
+participant "reservas.controller" as C
+participant "reservas.service y\nreservas.repository" as SR
+database "PostgreSQL" as BD
+
+Cliente -> P : elige la hora y confirma
+P -> S : create(datos)
+S -> R : POST /api/reservas con el token
+R -> BD : busca la cuenta del token
+R -> C : registrarReserva
+C -> C : revisa el formato
+C -> SR : crearReservaService
+SR -> BD : SELECT sp_crear_reserva_cliente(...)
+activate BD
+BD -> BD : LOCK TABLE reservas
+BD -> BD : fn_motivo_no_reservable\n(horario, turno, anticipación)
+BD -> BD : fn_validar_cliente_reserva\n(máximo 3, sin solapar)
+BD -> BD : fn_mesas_libres\n(la más pequeña en la que cabe)
+alt cumple las reglas
+  BD -> BD : INSERT en reservas,\nauditoria y notificaciones
+  BD --> SR : reserva en JSON
+  SR --> C : reserva
+  C --> S : 201 con la reserva
+  S --> P : reserva
+  P --> Cliente : código, mesa y estado
+else no cumple una regla
+  BD --> SR : error P0001 con mensaje y código RN
+  deactivate BD
+  SR --> C : error
+  C -> C : responderError
+  C --> S : 400 o 409 con el mensaje
+  S --> P : error
+  P --> Cliente : muestra el mensaje
+end
+@enduml

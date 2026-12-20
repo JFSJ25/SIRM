@@ -1,0 +1,135 @@
+@startuml dc03b_web_personal
+' DC-03b Clases de la web: personal de sala
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-03b Clases de la web: personal de sala
+left to right direction
+
+package "pages/panel y pages/staff" {
+  class PanelLayout <<component>> {
+    - auth : AuthService
+    # logout()
+  }
+  class StaffReservationsPage <<component>> {
+    - staff : StaffService
+    # updateFilter()
+    # setFilter()
+    # attend()
+    - goToList()
+    # reservationChanged()
+    # hasAlert()
+    # needsTable()
+  }
+  class StaffReservationCard <<component>> {
+    - staff : StaffService
+    + reservation : input
+    + noShowAlert : input
+    + needsTable : input
+    + changed : output
+    # changeStatus()
+    # openCancel()
+    # cancel()
+    # openTables()
+    # changeTable()
+    - save()
+  }
+  class NewReservationPage <<component>> {
+    - staff : StaffService
+    # chooseSlot()
+    # backToSearch()
+    # setHasAccount()
+    # searchCustomers()
+    # save()
+  }
+  class StaffEditReservationPage <<component>> {
+    - staff : StaffService
+    # chooseSlot()
+    # backToSearch()
+    # save()
+  }
+  class TableGridPage <<component>> {
+    - staff : StaffService
+    # updateDate()
+    # setDate()
+    - load()
+  }
+  class AvailabilityForm <<component>> {
+    - reservations : ReservationsService
+    + initial : input
+    + current : input
+    + zoneLabel : input
+    + slotSelected : output
+    + criteriaChange : output
+    + ngOnInit()
+    # search()
+    # criteriaChanged()
+    # choose()
+    # toTimes()
+    - withCurrentTime()
+    - load()
+  }
+}
+package "core/" {
+  class AuthService <<service>> {
+    - http : HttpClient
+    + register()
+    + login()
+    + logout()
+    + getProfile()
+    + updateProfile()
+    + changePassword()
+    + deleteAccount()
+    - saveSession()
+    - restoreSession()
+  }
+  class StaffService <<service>> {
+    - http : HttpClient
+    + getReservations()
+    + getByCode()
+    + getDaySummary()
+    + getNoShowAlerts()
+    + getRelocationAlerts()
+    + getTableGrid()
+    + searchCustomers()
+    + create()
+    + update()
+    + changeStatus()
+    + getAvailableTables()
+    + changeTable()
+    - url()
+  }
+  class ReservationsService <<service>> {
+    - http : HttpClient
+    + getAvailability()
+    + create()
+    + getMine()
+    + getByCode()
+    + update()
+    + cancel()
+    + answerReminder()
+    - url()
+  }
+}
+package "core/auth/" {
+  class staffGuard <<function>>
+}
+staffGuard --> AuthService
+
+PanelLayout --> AuthService
+StaffReservationsPage --> StaffService
+StaffReservationsPage *-- StaffReservationCard
+StaffReservationCard --> StaffService
+NewReservationPage --> StaffService
+NewReservationPage *-- AvailabilityForm
+StaffEditReservationPage --> StaffService
+StaffEditReservationPage *-- AvailabilityForm
+TableGridPage --> StaffService
+AvailabilityForm --> ReservationsService
+@enduml

@@ -1,0 +1,45 @@
+@startuml ds03_concurrencia
+' DS-03 Dos clientes piden la última mesa a la vez (RF-15, RN-01, CP-13)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #FFF8E1
+  ParticipantBorderColor #2F4F3A
+  ActorBorderColor #2F4F3A
+  LifeLineBorderColor #888888
+}
+hide footbox
+title DS-03 Dos clientes piden la última mesa a la vez (RF-15, RN-01, CP-13)
+actor "Cliente A\n(web)" as A
+participant "api-web\n(:3000)" as W
+database "PostgreSQL" as BD
+participant "api-mobile\n(:3001)" as M
+actor "Cliente B\n(app)" as B
+
+par a la vez
+  A -> W : POST /api/reservas
+  W -> BD : sp_crear_reserva_cliente (A)
+else
+  B -> M : POST /api/reservas
+  M -> BD : sp_crear_reserva_cliente (B)
+end
+BD -> BD : A obtiene LOCK TABLE reservas
+activate BD #FFE082
+note right of BD : B espera: las reservas\nse procesan de una en una
+BD -> BD : A: fn_mesas_libres encuentra la mesa
+BD -> BD : A: INSERT y fin de la transacción
+BD --> W : reserva
+deactivate BD
+W --> A : 201 Confirmada
+BD -> BD : B obtiene el bloqueo
+activate BD #FFE082
+BD -> BD : B: fn_mesas_libres no encuentra mesa
+BD --> M : error RN-01
+deactivate BD
+M --> B : 409 "No hay mesas disponibles en ese horario..."
+note over W, M
+  Última defensa: aunque alguien insertara sin usar la rutina, la restricción
+  reservas_mesa_sin_solapamiento (EXCLUDE USING gist) rechazaría la segunda reserva
+  con el error 23P01, que las API convierten en 409.
+end note
+@enduml

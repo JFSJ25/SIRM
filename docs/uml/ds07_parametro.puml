@@ -1,0 +1,41 @@
+@startuml ds07_parametro
+' DS-07 El administrador cambia una regla y cambia la disponibilidad (RF-47, RF-48, CA-08)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #FFF8E1
+  ParticipantBorderColor #2F4F3A
+  ActorBorderColor #2F4F3A
+  LifeLineBorderColor #888888
+}
+hide footbox
+title DS-07 El administrador cambia una regla y cambia la disponibilidad (RF-47, RF-48, CA-08)
+actor "Administrador" as U
+participant "AdminSettingsPage" as P
+participant "api-web:\nhorarios y configuracion" as C
+database "PostgreSQL" as BD
+participant "api-web o api-mobile:\ndisponibilidad" as D
+actor Cliente as X
+
+X -> D : GET /api/disponibilidad (4 personas, D1)
+D -> BD : fn_horarios_disponibles
+BD --> D : ..., 19:30, 20:00, 20:30
+D --> X : la última hora es 20:30
+== El administrador cambia una regla ==
+U -> P : último ingreso de la cena: 19:30
+P -> C : PUT /api/admin/turnos/:id
+C -> BD : UPDATE turnos_ingreso
+C --> P : 200
+U -> P : anticipación mínima: 100 horas
+P -> C : PUT /api/admin/configuracion
+C -> BD : UPDATE configuracion
+BD --> C : error 23514 (fuera de 0 a 72)
+C --> P : 400 "Algún valor está fuera del rango permitido"
+== El cliente vuelve a buscar ==
+X -> D : GET /api/disponibilidad (4 personas, D1)
+D -> BD : fn_horarios_disponibles
+BD -> BD : lee turnos_ingreso, horarios_atencion\ny configuracion en cada consulta
+BD --> D : ..., 19:00, 19:30
+D --> X : la última hora es 19:30
+note over C, D : no se reinicia nada ni se cambia código (RNF-17)
+@enduml

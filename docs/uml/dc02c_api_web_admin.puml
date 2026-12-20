@@ -1,0 +1,196 @@
+@startuml dc02c_api_web_admin
+' DC-02c Módulos de api-web: administrador
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-02c Módulos de api-web: administrador
+left to right direction
+hide circle
+package "routes/" {
+  class "admin.routes" as admin_routes <<module>> {
+    /auditoria
+    /bloqueos
+    /configuracion
+    /fechas-cerradas
+    /horarios
+    /mesas
+    /personal
+    /reportes
+    /turnos
+    /usuarios
+    /zonas
+  }
+}
+package "controllers/" {
+  class "mesas.controller" as mesas_controller <<module>> {
+    listarZonas()
+    listarMesas()
+    registrarMesa()
+    editarMesa()
+    cambiarEstadoMesa()
+    eliminarMesa()
+  }
+  class "horarios.controller" as horarios_controller <<module>> {
+    listarHorarios()
+    editarHorarios()
+    listarTurnos()
+    registrarTurno()
+    editarTurno()
+    eliminarTurno()
+  }
+  class "configuracion.controller" as configuracion_controller <<module>> {
+    verConfiguracion()
+    editarConfiguracion()
+  }
+  class "bloqueos.controller" as bloqueos_controller <<module>> {
+    listarFechasCerradas()
+    registrarFechaCerrada()
+    eliminarFechaCerrada()
+    listarBloqueos()
+    registrarBloqueo()
+    eliminarBloqueo()
+  }
+  class "cuentas.controller" as cuentas_controller <<module>> {
+    listarPersonal()
+    registrarPersonal()
+    editarPersonal()
+    cambiarEstadoCuenta()
+    restablecerContrasena()
+  }
+  class "reportes.controller" as reportes_controller <<module>> {
+    verReporte()
+    descargarReporte()
+    listarAuditoria()
+  }
+}
+package "services/" {
+  class "mesas.service" as mesas_service <<module>> {
+    obtenerZonasService()
+    obtenerMesasService()
+    crearMesaService()
+    editarMesaService()
+    cambiarEstadoMesaService()
+    eliminarMesaService()
+    obtenerReservasDeMesaService()
+  }
+  class "horarios.service" as horarios_service <<module>> {
+    obtenerHorariosService()
+    editarHorariosService()
+    obtenerTurnosService()
+    crearTurnoService()
+    editarTurnoService()
+    eliminarTurnoService()
+  }
+  class "configuracion.service" as configuracion_service <<module>> {
+    obtenerConfiguracionService()
+    editarConfiguracionService()
+  }
+  class "bloqueos.service" as bloqueos_service <<module>> {
+    obtenerFechasCerradasService()
+    crearFechaCerradaService()
+    eliminarFechaCerradaService()
+    obtenerBloqueosService()
+    crearBloqueoService()
+    eliminarBloqueoService()
+    obtenerReservasDeFechaService()
+    obtenerReservasDeBloqueoService()
+  }
+  class "cuentas.service" as cuentas_service <<module>> {
+    obtenerPersonalService()
+    crearPersonalService()
+    editarPersonalService()
+    cambiarEstadoCuentaService()
+    restablecerContrasenaService()
+  }
+  class "reportes.service" as reportes_service <<module>> {
+    existeReporte()
+    obtenerReporteService()
+    convertirACsv()
+    obtenerAuditoriaService()
+  }
+}
+package "repositories/" {
+  class "mesas.repository" as mesas_repository <<module>> {
+    obtenerZonasRepository()
+    obtenerMesasRepository()
+    crearMesaRepository()
+    editarMesaRepository()
+    cambiarEstadoMesaRepository()
+    eliminarMesaRepository()
+    obtenerReservasAfectadasRepository()
+  }
+  class "horarios.repository" as horarios_repository <<module>> {
+    obtenerHorariosAtencionRepository()
+    editarHorariosRepository()
+    obtenerTurnosRepository()
+    crearTurnoRepository()
+    editarTurnoRepository()
+    eliminarTurnoRepository()
+  }
+  class "configuracion.repository" as configuracion_repository <<module>> {
+    obtenerConfiguracionRepository()
+    editarConfiguracionRepository()
+  }
+  class "bloqueos.repository" as bloqueos_repository <<module>> {
+    obtenerFechasCerradasRepository()
+    crearFechaCerradaRepository()
+    eliminarFechaCerradaRepository()
+    obtenerBloqueosRepository()
+    crearBloqueoRepository()
+    eliminarBloqueoRepository()
+  }
+  class "usuarios.repository" as usuarios_repository <<module>> {
+    crearUsuarioRepository()
+    buscarUsuarioPorIdRepository()
+    buscarUsuarioPorCorreoRepository()
+    registrarIngresoRepository()
+    buscarHashRepository()
+    actualizarPerfilRepository()
+    actualizarHashRepository()
+    eliminarCuentaRepository()
+    obtenerPersonalRepository()
+    editarPersonalRepository()
+    cambiarEstadoUsuarioRepository()
+    restablecerContrasenaRepository()
+  }
+  class "reportes.repository" as reportes_repository <<module>> {
+    reporteReservasRepository()
+    reporteOcupacionRepository()
+    reporteCancelacionesRepository()
+    obtenerAuditoriaRepository()
+  }
+}
+
+admin_routes --> bloqueos_controller
+admin_routes --> configuracion_controller
+admin_routes --> cuentas_controller
+admin_routes --> horarios_controller
+admin_routes --> mesas_controller
+admin_routes --> reportes_controller
+mesas_controller --> mesas_service
+horarios_controller --> horarios_service
+configuracion_controller --> configuracion_service
+bloqueos_controller --> bloqueos_service
+cuentas_controller --> cuentas_service
+reportes_controller --> reportes_service
+mesas_service --> mesas_repository
+horarios_service --> horarios_repository
+configuracion_service --> configuracion_repository
+bloqueos_service --> bloqueos_repository
+bloqueos_service --> mesas_repository
+cuentas_service --> usuarios_repository
+reportes_service --> reportes_repository
+class "PostgreSQL" as BD <<database>>
+mesas_repository --> BD
+horarios_repository --> BD
+configuracion_repository --> BD
+bloqueos_repository --> BD
+usuarios_repository --> BD
+reportes_repository --> BD
+@enduml

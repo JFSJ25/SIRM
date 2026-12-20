@@ -1,0 +1,116 @@
+@startuml dc02b_api_web_personal
+' DC-02b Módulos de api-web: personal de sala
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-02b Módulos de api-web: personal de sala
+left to right direction
+hide circle
+package "routes/" {
+  class "personal.routes" as personal_routes <<module>> {
+    GET /resumen-dia
+    GET /cuadricula
+    GET /alertas-inasistencia
+    GET /reservas-por-reubicar
+    GET /clientes
+    GET /reservas
+    POST /reservas
+    PUT /reservas/:codigo
+    PATCH /reservas/:codigo/estado
+    GET /reservas/:codigo/mesas-disponibles
+    PATCH /reservas/:codigo/mesa
+  }
+}
+package "controllers/" {
+  class "personal.controller" as personal_controller <<module>> {
+    listarReservas()
+    verResumenDia()
+    verCuadricula()
+    listarAlertas()
+    listarReservasPorReubicar()
+    listarClientes()
+    registrarReservaPersonal()
+    editarReservaPersonal()
+    cambiarEstado()
+    listarMesasDisponibles()
+    reasignarMesa()
+  }
+}
+package "services/" {
+  class "personal.service" as personal_service <<module>> {
+    obtenerReservasService()
+    obtenerResumenDiaService()
+    obtenerCuadriculaService()
+    obtenerAlertasService()
+    obtenerReservasPorReubicarService()
+    buscarClientesService()
+    crearReservaPersonalService()
+    cambiarEstadoService()
+    obtenerMesasDisponiblesService()
+    reasignarMesaService()
+  }
+  class "reservas.service" as reservas_service <<module>> {
+    obtenerReservasClienteService()
+    buscarReservaService()
+    crearReservaService()
+    modificarReservaService()
+    cancelarReservaService()
+  }
+  class "disponibilidad.service" as disponibilidad_service <<module>> {
+    buscarZonaService()
+    consultarDisponibilidadService()
+  }
+}
+package "repositories/" {
+  class "personal.repository" as personal_repository <<module>> {
+    obtenerReservasRepository()
+    obtenerResumenDiaRepository()
+    obtenerCuadriculaRepository()
+    obtenerAlertasRepository()
+    obtenerReservasPorReubicarRepository()
+    buscarClientesRepository()
+    crearReservaPersonalRepository()
+    cambiarEstadoRepository()
+    obtenerMesasDisponiblesRepository()
+    reasignarMesaRepository()
+  }
+  class "reservas.repository" as reservas_repository <<module>> {
+    obtenerReservasClienteRepository()
+    buscarReservaRepository()
+    crearReservaRepository()
+    modificarReservaRepository()
+    cancelarReservaRepository()
+  }
+  class "disponibilidad.repository" as disponibilidad_repository <<module>> {
+    obtenerHorariosRepository()
+    buscarZonaPorNombreRepository()
+  }
+}
+package "middlewares/" {
+  class autenticar <<module>> {
+    autenticar()
+  }
+  class autorizar <<module>> {
+    autorizar(...roles)
+  }
+}
+autenticar <-- personal_routes
+autorizar <-- personal_routes
+personal_routes --> personal_controller
+personal_controller --> disponibilidad_service
+personal_controller --> personal_service
+personal_controller --> reservas_service
+personal_service --> personal_repository
+reservas_service --> reservas_repository
+disponibilidad_service --> disponibilidad_repository
+class "PostgreSQL" as BD <<database>>
+personal_repository --> BD
+reservas_repository --> BD
+disponibilidad_repository --> BD
+@enduml

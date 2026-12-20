@@ -1,0 +1,52 @@
+@startuml ds04_modificar_cancelar
+' DS-04 Modificar o cancelar con el plazo de 2 horas (RF-20, RF-21, RN-08)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #FFF8E1
+  ParticipantBorderColor #2F4F3A
+  ActorBorderColor #2F4F3A
+  LifeLineBorderColor #888888
+}
+hide footbox
+title DS-04 Modificar o cancelar con el plazo de 2 horas (RF-20, RF-21, RN-08)
+actor Cliente
+participant "Web o app" as P
+participant "api-web o\napi-mobile" as API
+database "PostgreSQL" as BD
+
+alt modificar
+  Cliente -> P : elige otra hora y guarda
+  P -> API : PUT /api/reservas/:codigo
+  API -> BD : sp_modificar_reserva(actor, codigo, datos)
+else cancelar
+  Cliente -> P : cancela y confirma en el diálogo
+  P -> API : PATCH /api/reservas/:codigo/cancelar
+  API -> BD : sp_cancelar_reserva(actor, codigo)
+end
+activate BD
+BD -> BD : LOCK TABLE reservas
+BD -> BD : fn_rol_actor y fn_buscar_reserva\n(la ajena "no existe")
+BD -> BD : fn_validar_plazo_cliente
+alt faltan menos de 2 horas
+  BD --> API : error RN-08
+  API --> P : 409
+  P --> Cliente : "Solo puedes modificar o cancelar\nhasta 2 horas antes..."
+else modificar y no hay mesa en el nuevo horario
+  BD --> API : error RN-20 (no se guardó nada)
+  API --> P : 409
+  P --> Cliente : "...Tu reserva original no cambió."
+else se puede
+  BD -> BD : UPDATE reservas
+  BD -> BD : fn_auditar_reserva\n(valor anterior y nuevo)
+  BD -> BD : fn_notificar_reserva
+  BD --> API : reserva en JSON
+  deactivate BD
+  API --> P : 200 con la reserva
+  P --> Cliente : resultado en pantalla
+end
+note over API, BD
+  Si quien actúa es el personal, la misma rutina no exige el plazo;
+  para cancelar pide el motivo (RN-09, RF-34).
+end note
+@enduml

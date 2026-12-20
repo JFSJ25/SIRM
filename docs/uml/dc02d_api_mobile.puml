@@ -1,0 +1,175 @@
+@startuml dc02d_api_mobile
+' DC-02d Módulos de api-mobile
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-02d Módulos de api-mobile
+left to right direction
+hide circle
+package "routes/" {
+  class "auth.routes" as auth_routes <<module>> {
+    POST /registro
+    POST /ingresar
+    GET /yo
+  }
+  class "perfil.routes" as perfil_routes <<module>> {
+    GET /
+    PUT /
+    PUT /contrasena
+    DELETE /
+  }
+  class "disponibilidad.routes" as disponibilidad_routes <<module>> {
+    GET /
+  }
+  class "reservas.routes" as reservas_routes <<module>> {
+    GET /mias
+    GET /:codigo
+    POST /
+    PUT /:codigo
+    PATCH /:codigo/cancelar
+  }
+  class "notificaciones.routes" as notificaciones_routes <<module>> {
+    GET /
+    PATCH /:id/leida
+  }
+}
+package "controllers/" {
+  class "auth.controller" as auth_controller <<module>> {
+    registrarCliente()
+    ingresar()
+    verSesion()
+  }
+  class "perfil.controller" as perfil_controller <<module>> {
+    verPerfil()
+    editarPerfil()
+    cambiarContrasena()
+    eliminarCuenta()
+  }
+  class "disponibilidad.controller" as disponibilidad_controller <<module>> {
+    consultarDisponibilidad()
+  }
+  class "reservas.controller" as reservas_controller <<module>> {
+    listarMisReservas()
+    buscarReservaPorCodigo()
+    registrarReserva()
+    editarReserva()
+    cancelarReserva()
+  }
+  class "notificaciones.controller" as notificaciones_controller <<module>> {
+    listarNotificaciones()
+    marcarNotificacionLeida()
+  }
+}
+package "services/" {
+  class "auth.service" as auth_service <<module>> {
+    registrarClienteService()
+    ingresarService()
+  }
+  class "perfil.service" as perfil_service <<module>> {
+    editarPerfilService()
+    cambiarContrasenaService()
+    eliminarCuentaService()
+  }
+  class "disponibilidad.service" as disponibilidad_service <<module>> {
+    buscarZonaService()
+    consultarDisponibilidadService()
+  }
+  class "reservas.service" as reservas_service <<module>> {
+    obtenerReservasClienteService()
+    buscarReservaService()
+    crearReservaService()
+    modificarReservaService()
+    cancelarReservaService()
+  }
+  class "notificaciones.service" as notificaciones_service <<module>> {
+    obtenerNotificacionesService()
+    marcarLeidaService()
+  }
+}
+package "repositories/" {
+  class "usuarios.repository" as usuarios_repository <<module>> {
+    crearUsuarioRepository()
+    buscarUsuarioPorIdRepository()
+    buscarUsuarioPorCorreoRepository()
+    registrarIngresoRepository()
+    buscarHashRepository()
+    actualizarPerfilRepository()
+    actualizarHashRepository()
+    eliminarCuentaRepository()
+  }
+  class "disponibilidad.repository" as disponibilidad_repository <<module>> {
+    obtenerHorariosRepository()
+    buscarZonaPorNombreRepository()
+  }
+  class "reservas.repository" as reservas_repository <<module>> {
+    obtenerReservasClienteRepository()
+    buscarReservaRepository()
+    crearReservaRepository()
+    modificarReservaRepository()
+    cancelarReservaRepository()
+  }
+  class "notificaciones.repository" as notificaciones_repository <<module>> {
+    obtenerNotificacionesRepository()
+    marcarLeidaRepository()
+  }
+}
+package "middlewares/ y utils/" {
+  class autenticar <<module>> {
+    autenticar()
+  }
+  class autorizar <<module>> {
+    autorizar(...roles)
+  }
+  class errores <<module>> {
+    responderError()
+  }
+  class contrasenas <<module>> {
+    revisarContrasena()
+    cifrarContrasena()
+    compararContrasena()
+  }
+  class "contrasenas-bloqueadas" as bloq <<module>> {
+    esPredecible()
+  }
+  class validaciones <<module>> {
+    esTexto()
+    esCorreo()
+    esTelefono()
+    esFecha()
+    esHora()
+    esEntero()
+  }
+}
+contrasenas --> bloq
+auth_service --> contrasenas
+perfil_service --> contrasenas
+note bottom of autorizar : todas las rutas con sesión\nusan autenticar y\nautorizar('cliente')
+
+auth_routes --> auth_controller
+perfil_routes --> perfil_controller
+disponibilidad_routes --> disponibilidad_controller
+reservas_routes --> reservas_controller
+notificaciones_routes --> notificaciones_controller
+auth_controller --> auth_service
+perfil_controller --> perfil_service
+disponibilidad_controller --> disponibilidad_service
+reservas_controller --> disponibilidad_service
+reservas_controller --> reservas_service
+notificaciones_controller --> notificaciones_service
+auth_service --> usuarios_repository
+perfil_service --> usuarios_repository
+disponibilidad_service --> disponibilidad_repository
+reservas_service --> reservas_repository
+notificaciones_service --> notificaciones_repository
+class "PostgreSQL" as BD <<database>>
+usuarios_repository --> BD
+disponibilidad_repository --> BD
+reservas_repository --> BD
+notificaciones_repository --> BD
+@enduml

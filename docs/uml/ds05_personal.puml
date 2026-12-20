@@ -1,0 +1,53 @@
+@startuml ds05_personal
+' DS-05 El personal registra, confirma y marca la llegada o la inasistencia (RF-32, RF-33, RF-35, RF-36)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #FFF8E1
+  ParticipantBorderColor #2F4F3A
+  ActorBorderColor #2F4F3A
+  LifeLineBorderColor #888888
+}
+hide footbox
+title DS-05 El personal registra, confirma y marca la llegada o la inasistencia (RF-32, RF-33, RF-35, RF-36)
+actor "Personal" as U
+participant "NewReservationPage" as N
+participant "StaffReservationCard" as T
+participant "personal.controller\n(api-web)" as C
+database "PostgreSQL" as BD
+
+U -> N : elige la hora y escribe nombre y teléfono
+N -> C : POST /api/personal/reservas
+C -> BD : sp_crear_reserva_personal(...)
+BD -> BD : fn_crear_reserva_interna\n(mismas reglas que el cliente)
+BD --> C : reserva Pendiente
+C --> N : 201
+N --> U : "Reserva registrada"
+== El cliente confirma por teléfono ==
+U -> T : Confirmar
+T -> C : PATCH .../estado {estado: confirmada}
+C -> BD : sp_actualizar_estado_reserva(...)
+BD --> C : reserva Confirmada
+C --> T : 200
+== El día de la reserva ==
+alt el cliente llega
+  U -> T : Llegó
+  T -> C : PATCH .../estado {estado: completada}
+  C -> BD : sp_actualizar_estado_reserva(...)
+  BD -> BD : ¿es el mismo día? (RN-18)
+  BD --> C : reserva Completada
+else el cliente no llega
+  U -> T : No asistió
+  T -> C : PATCH .../estado {estado: no_asistio}
+  C -> BD : sp_actualizar_estado_reserva(...)
+  BD -> BD : ¿pasaron 15 minutos? (RN-13)
+  alt todavía no
+    BD --> C : error RN-13
+    C --> T : 409 con la tolerancia
+  else ya pasaron
+    BD --> C : reserva No asistió, mesa libre
+    C --> T : 200
+  end
+end
+note over C, BD : cada cambio escribe en auditoria (RN-21) y avisa al cliente con cuenta
+@enduml

@@ -1,0 +1,126 @@
+@startuml dc01_dominio
+' DC-01 Modelo de dominio
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-01 Modelo de dominio
+hide circle
+enum Rol {
+  cliente
+  personal
+  administrador
+}
+enum EstadoReserva {
+  pendiente
+  confirmada
+  completada
+  no_asistio
+  cancelada
+}
+enum Origen {
+  cliente
+  telefono
+  presencial
+}
+enum Canal {
+  in_app
+  correo
+}
+class Zona {
+  nombre
+  activa
+}
+class Mesa {
+  numero
+  {field} capacidad (1 a 10)
+  activa
+}
+class Usuario {
+  nombre
+  {field} correo (único)
+  telefono
+  contrasena_hash
+  rol : Rol
+  {field} estado (activo o inactivo)
+  intentos_fallidos
+  bloqueado_hasta
+}
+class Reserva {
+  {field} codigo (único)
+  fecha
+  hora_inicio
+  hora_fin
+  {field} numero_personas (1 a 10)
+  estado : EstadoReserva
+  origen : Origen
+  nombre_contacto
+  telefono_contacto
+  {field} observaciones (hasta 200)
+}
+class Bloqueo {
+  fecha_inicio
+  fecha_fin
+  {field} hora_inicio (opcional)
+  {field} hora_fin (opcional)
+  motivo
+}
+class Notificacion {
+  canal : Canal
+  asunto
+  contenido
+  estado
+  intentos
+  leida_en
+}
+class Auditoria {
+  accion
+  valor_anterior
+  valor_nuevo
+  fecha_hora
+}
+package "Reglas del local" {
+  class HorarioAtencion {
+    dia_semana
+    hora_apertura
+    hora_cierre
+  }
+  class TurnoIngreso {
+    nombre
+    hora_inicio
+    ultimo_ingreso
+    personas_min
+    personas_max
+    activo
+  }
+  class Parametro <<configuracion>> {
+    clave
+    valor
+    minimo
+    maximo
+  }
+  class FechaCerrada {
+    fecha
+    motivo
+  }
+}
+Zona "1" *-- "0..*" Mesa : contiene
+Mesa "1" <-- "0..*" Reserva : se asigna a
+Zona "0..1" <-- "0..*" Reserva : zona preferida
+Usuario "0..1" <-- "0..*" Reserva : del cliente
+Mesa "0..1" <-- "0..*" Bloqueo : sin mesa = todo el local
+Usuario "0..1" <-- "0..*" Bloqueo : creado por
+Reserva "1" *-- "1..*" Auditoria : historial
+Usuario "0..1" <-- "0..*" Auditoria : quién actuó
+Reserva "0..1" <-- "0..*" Notificacion : sobre
+Usuario "0..1" <-- "0..*" Notificacion : destinatario
+Usuario .. Rol
+Reserva .. EstadoReserva
+Reserva .. Origen
+Notificacion .. Canal
+@enduml

@@ -1,0 +1,167 @@
+@startuml dc04_app
+' DC-04 Clases de la app móvil
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-04 Clases de la app móvil
+left to right direction
+
+package "pages/" {
+  class TabsPage <<component>> {
+
+  }
+  class ReservationPage <<component>> {
+    - reservations : ReservationsService
+    - user : AuthService.user
+    - search : ReservationSearchService
+    # chooseSlot()
+    # backToSearch()
+    # startAgain()
+    # completeReservation()
+  }
+  class EditReservationPage <<component>> {
+    - reservations : ReservationsService
+    # chooseSlot()
+    # backToSearch()
+    # save()
+  }
+  class MyReservationsPage <<component>> {
+    - reservationService : ReservationsService
+    - alerts : AlertController
+    # ionViewWillEnter()
+    # selectTab()
+    # refresh()
+    # askCancel()
+    - cancel()
+  }
+  class ReservationDetailPage <<component>> {
+    - reservations : ReservationsService
+    - alerts : AlertController
+    # askCancel()
+    - cancel()
+    - load()
+  }
+}
+package "pages/ (cuenta y avisos)" {
+  class NotificationsPage <<component>> {
+    - service : NotificationsService
+    # ionViewWillEnter()
+    # refresh()
+    # markAsRead()
+  }
+  class ProfilePage <<component>> {
+    - auth : AuthService
+    - alerts : AlertController
+    # saveProfile()
+    # changePassword()
+    # signOut()
+    # askDelete()
+    - deleteAccount()
+    - showUser()
+    - start()
+    - showNotice()
+    - showError()
+  }
+  class SignInPage <<component>> {
+    - auth : AuthService
+    # submit()
+  }
+  class SignUpPage <<component>> {
+    - auth : AuthService
+    # submit()
+  }
+}
+package "pages/reservations/components/" {
+  class AvailabilityForm <<component>> {
+    - reservations : ReservationsService
+    + initial : input
+    + current : input
+    + slotSelected : output
+    + criteriaChange : output
+    + ngOnInit()
+    # search()
+    # changePeople()
+    # changeDate()
+    # criteriaChanged()
+    # choose()
+    # toTimes()
+    - withCurrentTime()
+    - load()
+  }
+  class TimeSlotList <<component>> {
+    + title : input
+    + times : input
+    + selected : output
+  }
+  class ReservationSummary <<component>> {
+    + reservation : input
+  }
+}
+package "core/ y servicios" {
+  class AuthService <<service>> {
+    - http : HttpClient
+    + register()
+    + login()
+    + logout()
+    + getProfile()
+    + updateProfile()
+    + changePassword()
+    + deleteAccount()
+    - saveSession()
+    - restoreSession()
+  }
+  class ReservationsService <<service>> {
+    - http : HttpClient
+    + getAvailability()
+    + create()
+    + getMine()
+    + getByCode()
+    + update()
+    + cancel()
+    - url()
+  }
+  class NotificationsService <<service>> {
+    - http : HttpClient
+    + getMine()
+    + markAsRead()
+  }
+  class ReservationSearchService <<service>> {
+    + save()
+    + clear()
+  }
+}
+package "core/" {
+  class customerGuard <<function>>
+  class authInterceptor <<function>>
+  class apiUrl <<constant>>
+}
+customerGuard --> AuthService
+authInterceptor --> AuthService
+ReservationsService --> apiUrl
+AuthService --> apiUrl
+NotificationsService --> apiUrl
+
+ReservationPage --> ReservationsService
+ReservationPage --> AuthService
+ReservationPage --> ReservationSearchService
+ReservationPage *-- AvailabilityForm
+ReservationPage *-- ReservationSummary
+EditReservationPage --> ReservationsService
+EditReservationPage *-- AvailabilityForm
+EditReservationPage *-- ReservationSummary
+MyReservationsPage --> ReservationsService
+ReservationDetailPage --> ReservationsService
+ReservationDetailPage *-- ReservationSummary
+NotificationsService <-- NotificationsPage
+AuthService <-- ProfilePage
+AuthService <-- SignInPage
+AuthService <-- SignUpPage
+AvailabilityForm --> ReservationsService
+AvailabilityForm *-- TimeSlotList
+@enduml

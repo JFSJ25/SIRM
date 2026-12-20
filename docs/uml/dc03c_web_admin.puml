@@ -1,0 +1,177 @@
+@startuml dc03c_web_admin
+' DC-03c Clases de la web: administrador
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-03c Clases de la web: administrador
+left to right direction
+
+package "pages/admin" {
+  class AdminOverviewPage <<component>> {
+    - staff : StaffService
+  }
+  class AdminTablesPage <<component>> {
+    - admin : AdminService
+    # tablesIn()
+    # openForm()
+    # formValues()
+    # submit()
+    # toggleActive()
+    # askRemove()
+    - save()
+    - clearMessages()
+    - load()
+  }
+  class AdminSettingsPage <<component>> {
+    - admin : AdminService
+    # toggleDay()
+    # saveSchedule()
+    # addShift()
+    # saveShift()
+    # removeShift()
+    # saveSettings()
+    - loadShifts()
+    - load()
+  }
+  class AdminClosuresPage <<component>> {
+    - admin : AdminService
+    # closeDate()
+    # createBlock()
+    # reopenDate()
+    # removeBlock()
+    - load()
+  }
+  class ReservationsWarning <<component>> {
+    + title : input
+    + warning : input
+    + confirmed : output
+    + cancelled : output
+  }
+}
+package "pages/admin (cuentas y reportes)" {
+  class AdminCustomersPage <<component>> {
+    - admin : AdminService
+    - staff : StaffService
+    # submit()
+    # toggleStatus()
+    # askResetPassword()
+    - clearMessages()
+    - load()
+  }
+  class AdminStaffPage <<component>> {
+    - admin : AdminService
+    # openForm()
+    # formValues()
+    # submit()
+    # toggleStatus()
+    # askResetPassword()
+    - save()
+    - clearMessages()
+    - load()
+  }
+  class AdminReportsPage <<component>> {
+    - admin : AdminService
+    # submit()
+    # download()
+    - load()
+  }
+  class AdminAuditPage <<component>> {
+    - admin : AdminService
+    # submit()
+    # actionLabel()
+    # changes()
+    - load()
+  }
+  class PasswordNotice <<component>> {
+    + reset : input
+    # copy()
+  }
+}
+package "core/" {
+  class AuthService <<service>> {
+    - http : HttpClient
+    + register()
+    + login()
+    + logout()
+    + getProfile()
+    + updateProfile()
+    + changePassword()
+    + deleteAccount()
+    - saveSession()
+    - restoreSession()
+  }
+  class StaffService <<service>> {
+    - http : HttpClient
+    + getReservations()
+    + getByCode()
+    + getDaySummary()
+    + getNoShowAlerts()
+    + getRelocationAlerts()
+    + getTableGrid()
+    + searchCustomers()
+    + create()
+    + update()
+    + changeStatus()
+    + getAvailableTables()
+    + changeTable()
+    - url()
+  }
+  class AdminService <<service>> {
+    - http : HttpClient
+    + getZones()
+    + getTables()
+    + createTable()
+    + updateTable()
+    + deleteTable()
+    + setTableActive()
+    + getSchedule()
+    + saveSchedule()
+    + getShifts()
+    + createShift()
+    + updateShift()
+    + deleteShift()
+    + getSettings()
+    + saveSettings()
+    + getClosedDates()
+    + closeDate()
+    + reopenDate()
+    + getBlocks()
+    + createBlock()
+    + deleteBlock()
+    + getStaff()
+    + createStaff()
+    + updateStaff()
+    + setAccountStatus()
+    + resetPassword()
+    + getReservationsReport()
+    + getOccupancyReport()
+    + getCancellationsReport()
+    + getReportCsv()
+    + getAudit()
+  }
+}
+package "core/auth/" {
+  class adminGuard <<function>>
+}
+adminGuard --> AuthService
+
+AdminOverviewPage --> StaffService
+AdminTablesPage --> AdminService
+AdminTablesPage *-- ReservationsWarning
+AdminSettingsPage --> AdminService
+AdminClosuresPage --> AdminService
+AdminClosuresPage *-- ReservationsWarning
+AdminService <-- AdminCustomersPage
+StaffService <-- AdminCustomersPage
+AdminCustomersPage *-- PasswordNotice
+AdminService <-- AdminStaffPage
+AdminStaffPage *-- PasswordNotice
+AdminService <-- AdminReportsPage
+AdminService <-- AdminAuditPage
+@enduml

@@ -1,0 +1,193 @@
+@startuml dc03a_web_cliente
+' DC-03a Clases de la web: cliente
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #2F4F3A
+  ArrowColor #444444
+}
+hide empty members
+title DC-03a Clases de la web: cliente
+left to right direction
+
+package "pages/" {
+  class HomePage <<component>> {
+    - search : ReservationSearchService
+    - user : AuthService.user
+    # changePeople()
+    # remember()
+    # pickZone()
+    # showTimes()
+  }
+  class ReservationPage <<component>> {
+    - reservations : ReservationsService
+    - search : ReservationSearchService
+    # chooseSlot()
+    # backToSearch()
+    # completeReservation()
+  }
+  class EditReservationPage <<component>> {
+    - reservations : ReservationsService
+    # chooseSlot()
+    # backToSearch()
+    # save()
+  }
+  class MyReservationsPage <<component>> {
+    - reservationService : ReservationsService
+    # selectTab()
+    # askCancel()
+    - cancel()
+    - loadReservations()
+  }
+  class ReservationDetailPage <<component>> {
+
+  }
+}
+package "pages/ (cuenta y avisos)" {
+  class NotificationsPage <<component>> {
+    - service : NotificationsService
+    # markAsRead()
+    - load()
+  }
+  class ProfilePage <<component>> {
+    - auth : AuthService
+    # saveProfile()
+    # changePassword()
+    # askDelete()
+    - deleteAccount()
+    - start()
+    - showNotice()
+    - showError()
+  }
+  class SignInPage <<component>> {
+    - auth : AuthService
+    - search : ReservationSearchService
+    # submit()
+  }
+  class SignUpPage <<component>> {
+    - auth : AuthService
+    - search : ReservationSearchService
+    # submit()
+  }
+  class ReminderPage <<component>> {
+    - reservations : ReservationsService
+    # askCancel()
+    # answer()
+  }
+}
+package "pages/reservations/components/" {
+  class AvailabilityForm <<component>> {
+    - reservations : ReservationsService
+    + initial : input
+    + current : input
+    + zoneLabel : input
+    + slotSelected : output
+    + criteriaChange : output
+    + ngOnInit()
+    # search()
+    # criteriaChanged()
+    # choose()
+    # toTimes()
+    - withCurrentTime()
+    - load()
+  }
+  class SearchFields <<component>> {
+    + date : model
+    + partySize : model
+    + zone : model
+    + showPeople : input
+    + zoneLabel : input
+    # changePeople()
+    # updateDate()
+    # updatePartySize()
+  }
+  class TimeSlotList <<component>> {
+    + title : input
+    + times : input
+    + selected : output
+  }
+  class GuestDetailsForm <<component>> {
+    - user : AuthService.user
+    + submitting : input
+    + submitted : output
+    # updateNotes()
+    # submit()
+  }
+  class ReservationConfirmation <<component>> {
+    + title : input
+    + reservation : input
+  }
+  class ReservationSummary <<component>> {
+    + reservation : input
+  }
+}
+package "core/ y servicios" {
+  class AuthService <<service>> {
+    - http : HttpClient
+    + register()
+    + login()
+    + logout()
+    + getProfile()
+    + updateProfile()
+    + changePassword()
+    + deleteAccount()
+    - saveSession()
+    - restoreSession()
+  }
+  class ReservationsService <<service>> {
+    - http : HttpClient
+    + getAvailability()
+    + create()
+    + getMine()
+    + getByCode()
+    + update()
+    + cancel()
+    + answerReminder()
+    - url()
+  }
+  class NotificationsService <<service>> {
+    - http : HttpClient
+    + getMine()
+    + markAsRead()
+  }
+  class ReservationSearchService <<service>> {
+    + save()
+    + clear()
+  }
+}
+package "core/auth/" {
+  class customerGuard <<function>>
+  class authInterceptor <<function>>
+}
+customerGuard --> AuthService
+authInterceptor --> AuthService
+
+HomePage --> ReservationSearchService
+HomePage --> AuthService
+HomePage *-- SearchFields
+ReservationPage --> ReservationsService
+ReservationPage --> ReservationSearchService
+ReservationPage *-- AvailabilityForm
+ReservationPage *-- GuestDetailsForm
+ReservationPage *-- ReservationConfirmation
+EditReservationPage --> ReservationsService
+EditReservationPage *-- AvailabilityForm
+EditReservationPage *-- ReservationConfirmation
+MyReservationsPage --> ReservationsService
+ReservationDetailPage *-- ReservationSummary
+NotificationsService <-- NotificationsPage
+AuthService <-- ProfilePage
+AuthService <-- SignInPage
+ReservationSearchService <-- SignInPage
+AuthService <-- SignUpPage
+ReservationSearchService <-- SignUpPage
+ReservationsService <-- ReminderPage
+ReminderPage *-- ReservationSummary
+AvailabilityForm --> ReservationsService
+AvailabilityForm *-- SearchFields
+AvailabilityForm *-- TimeSlotList
+GuestDetailsForm --> AuthService
+ReservationConfirmation *-- ReservationSummary
+@enduml
