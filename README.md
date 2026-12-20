@@ -7,15 +7,23 @@ El alcance está en [alcance_v4.md](alcance_v4.md).
 |---|---|
 | [docs/manual_usuario.md](docs/manual_usuario.md) | Cómo se usa: cliente (web y app), personal y administrador |
 | [docs/guion_demo.md](docs/guion_demo.md) | Guion de la demo (CA-01 a CA-13), con su preparación |
+| [docs/srs_29148.md](docs/srs_29148.md), [docs/fuentes_requisitos.md](docs/fuentes_requisitos.md) | Especificación de requisitos (ISO/IEC/IEEE 29148) y de dónde sale cada uno |
+| [docs/historias_usuario.md](docs/historias_usuario.md) | Historias de usuario con criterios de aceptación |
 | [docs/casos_uso.md](docs/casos_uso.md) | Casos de uso por rol y estados de una reserva |
 | [docs/arquitectura.md](docs/arquitectura.md) | Componentes, capas de las APIs y recorrido de una reserva |
+| [docs/diseno.md](docs/diseno.md) | Principios, clases, secuencias y criterios de usabilidad. Diagramas en `docs/uml/` |
 | [docs/modelo_datos.md](docs/modelo_datos.md) | Diagrama entidad-relación, diccionario de datos, rutinas y triggers |
 | [docs/wireframes.md](docs/wireframes.md) | Wireframes de la web y de la app, con su navegación |
 | [docs/respaldo.md](docs/respaldo.md) | Respaldar y restaurar la base |
+| [docs/pruebas.md](docs/pruebas.md) | Casos de prueba y sus resultados |
+| [docs/trazabilidad_integral.md](docs/trazabilidad_integral.md) | De la necesidad a la prueba, por requisito |
+| [docs/gestion_cambios.md](docs/gestion_cambios.md) | Cambios, decisiones y texto para el Plan |
 | [docs/trazabilidad_iso9126.md](docs/trazabilidad_iso9126.md) | Requisitos de calidad y su evidencia |
 | [docs/mediciones.md](docs/mediciones.md) | Rendimiento, memoria, índices, accesibilidad e instalación desde cero |
 | [docs/revision_web.md](docs/revision_web.md), [docs/revision_app.md](docs/revision_app.md) | Revisión de la web y de la app |
 | [docs/guion_pruebas_usuarios.md](docs/guion_pruebas_usuarios.md) | Prueba con personas (pendiente de realizar) |
+| [docs/guion_sustentacion.md](docs/guion_sustentacion.md) | Guion de 10 minutos para la sustentación |
+| [docs/documento_final_indice.md](docs/documento_final_indice.md) | Índice del documento técnico final |
 
 | Parte | Estado |
 |---|---|

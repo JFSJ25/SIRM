@@ -1,6 +1,6 @@
 # Trazabilidad ISO/IEC 9126
 
-Alcance 4.20, sección 9. Última actualización: 19 de diciembre de 2026, con las cinco suites, Lighthouse, el respaldo y el recorrido de la app repetidos sobre la versión actual. Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
+Alcance 4.21, sección 9. Última actualización: 19 de diciembre de 2026, con las cinco suites, Lighthouse, el respaldo y el recorrido de la app repetidos sobre la versión actual. Partes revisadas: `backend/schemas`, `backend/api-web`, `backend/api-mobile`, `frontend/web` y `frontend/mobile`. Solo quedan en Pendiente las filas que dependen de la prueba con personas.
 
 **Estados**
 - **Cumple:** hay evidencia concreta (prueba automática, archivo o registro de revisión) para lo que existe hoy.
@@ -13,7 +13,8 @@ Alcance 4.20, sección 9. Última actualización: 19 de diciembre de 2026, con l
 - API móvil: `backend/api-mobile/test/*.test.js` (`npm test` en `backend/api-mobile`) y `backend/api-mobile/test/api-mobile.http`. `coexistencia.test.js` levanta `api-web` en el puerto 3102 junto a `api-mobile` en el 3101, sobre `sirm_pruebas`.
 - Web: `frontend/web/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en navegador registrado en [revision_web.md](revision_web.md).
 - App: `frontend/mobile/src/app/**/*.spec.ts` (`npm test -- --watch=false`) y el recorrido en el emulador de Android registrado en [revision_app.md](revision_app.md), con capturas en [capturas_app](capturas_app). Las pruebas de la app se citan con el prefijo `mobile/`.
-- Diseño: [casos_uso.md](casos_uso.md), [arquitectura.md](arquitectura.md), [modelo_datos.md](modelo_datos.md) y [wireframes.md](wireframes.md).
+- Diseño: [casos_uso.md](casos_uso.md), [arquitectura.md](arquitectura.md), [diseno.md](diseno.md), [modelo_datos.md](modelo_datos.md) y [wireframes.md](wireframes.md).
+- Casos de prueba con su resultado: [pruebas.md](pruebas.md). Necesidad, diseño y código de cada requisito: [trazabilidad_integral.md](trazabilidad_integral.md).
 - Cierre: [mediciones.md](mediciones.md) (CP-27, memoria, `EXPLAIN`, Lighthouse e instalación desde cero), [respaldo.md](respaldo.md), [guion_demo.md](guion_demo.md) (con su ensayo) y [manual_usuario.md](manual_usuario.md). Integración continua: `.github/workflows/pruebas.yml`.
 - Las pruebas se citan como `archivo › nombre de la prueba`.
 
@@ -216,8 +217,14 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 | RF-58 | S | W | `reportes.test.js › RF-57, RF-58 y CP-25`; `admin-audit-page.spec.ts › … (RF-58)` | Cumple |
 | RF-59 | S | W | `admin.test.js › RF-59` (cliente y personal entran con su contraseña temporal, distinta para cada uno y guardada con hash; el administrador, una cuenta eliminada o un rol que no es administrador no pueden; a cada una le llega la suya por correo simulado y no queda en `notificaciones`) y `› RF-59: si el correo no se puede escribir…`; `password-notice.spec.ts` (3: copiar, navegador sin permiso y correo fallido); `admin-customers-page.spec.ts › … (RF-59)` (2) y `admin-staff-page.spec.ts › … (RF-59)`; `contrasenas.test.js › RF-59` (la temporal cumple la regla y no se repite) | Cumple |
 | RF-60 | S | W | `administracion.test.js › RF-60 y RN-26`, `› RN-26` (2 pruebas); `admin.test.js › CP-28`; `staff-reservations-page.spec.ts › warns about reservations on tables out of service… (RF-60)`; `admin-overview-page.spec.ts`; navegador en `revision_web.md` | Cumple |
+| RF-61 | C | W+M | `menu-page.spec.ts` (2) y `place-photos.spec.ts`; `mobile/menu-page.spec.ts` y `mobile/place-photos.spec.ts`; navegador en `revision_web.md` y emulador en `revision_app.md` (capturas 09 a 11) | Cumple |
 
 ## Brechas
+
+**Cerradas en el cierre documental (alcance 4.21, 19 de diciembre de 2026)**
+1. Especificación de requisitos, historias de usuario, casos de uso en UML, diagramas de clases y de secuencia, casos CP-29 a CP-48, registro de cambios y matriz integral.
+2. RF-61: las páginas informativas ya tienen un requisito.
+3. RNF-33: las cinco suites se repitieron y pasan.
 
 **Cerradas el 19 de diciembre de 2026**
 1. E-06, E-07 y E-08: casos de uso, modelo de datos (comparado con la base, sin diferencias), arquitectura y wireframes de la web y de la app.
@@ -268,7 +275,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 
 ## Resultado de las pruebas
 
-**Última ejecución (19 de diciembre de 2026).** `api-web`, `api-mobile` y `frontend/web` se repitieron después de los arreglos de RNF-09 y RNF-30; las otras dos no cambiaron:
+**Última ejecución (19 de diciembre de 2026).** Las cinco se ejecutaron otra vez al cerrar la documentación (alcance 4.21), sin cambios en el código:
 
 | Carpeta | Comando | Resultado |
 |---|---|---|

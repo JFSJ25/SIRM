@@ -120,6 +120,8 @@ Borrar el ejemplo de los eventos privados con depósito y poner:
 
 ### Sección 9.3: agregar estas filas
 
+Antes de pegarlas, el equipo debe confirmar la columna "Aprobado por" y los motivos de CAM-07, CAM-11, CAM-15, CAM-19 y CAM-26, que no estaban escritos.
+
 | ID | Fecha | Elemento Afectado | Cambio | Motivo | ¿Interfiere? | Aprobado por |
 |---|---|---|---|---|---|---|
 | CAM-02 | 25-oct-2026 | 1.5.1, RN-04 | Máximo 10 personas en cualquier canal, sin unir mesas. Cada reserva guarda su mesa. | La mesa más grande es de 10. Unir mesas complica la asignación. | No. Ya está en el Plan entregado. | Equipo (por confirmar) |
