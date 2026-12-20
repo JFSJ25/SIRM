@@ -45,6 +45,7 @@
 | 6.1 | Aplicación web | [manual_usuario.md](manual_usuario.md); [revision_web.md](revision_web.md) | Resumir, con capturas |
 | 6.2 | Aplicación móvil | [manual_usuario.md](manual_usuario.md); [revision_app.md](revision_app.md) | Resumir, con capturas |
 | 6.3 | Código, instalación y respaldo | [README.md](../README.md); [respaldo.md](respaldo.md) | Enlace al repositorio y anexo |
+| 6.4 | Herramientas utilizadas | [README.md](../README.md), requisitos; [gestion_cambios.md](gestion_cambios.md), DEC-18 y CAM-26 | Escribir una sección breve: lenguajes, base de datos, control de versiones y pruebas; para qué se usó Claude Code y cómo revisó el equipo su trabajo |
 | **7** | **Pruebas y calidad** | | |
 | 7.1 | Casos de prueba y resultados | [pruebas.md](pruebas.md) | Copiar, en horizontal |
 | 7.2 | Calidad según ISO/IEC 9126 | [trazabilidad_iso9126.md](trazabilidad_iso9126.md) | Resumir; matriz como anexo |
@@ -75,8 +76,7 @@
 ## Qué falta antes de entregarlo
 
 - [ ] Completar el acta de validación ([srs_29148.md](srs_29148.md), 5.3).
-- [ ] Confirmar quién aprobó cada cambio y los motivos propuestos ([gestion_cambios.md](gestion_cambios.md)).
 - [ ] Pasar al Plan el texto preparado en [gestion_cambios.md](gestion_cambios.md).
 - [ ] Hacer la prueba con personas, o decidir qué se pone en su lugar.
 - [ ] Poner las fechas de las versiones 1.0 y 2.0 del alcance, si el equipo las tiene.
-- [ ] Escribir las conclusiones.
+- [ ] Escribir "Herramientas utilizadas" (6.4) y las conclusiones (10).
