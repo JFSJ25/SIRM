@@ -182,6 +182,10 @@ Los toques los hizo un programa sobre la app instalada (Playwright conectado a s
 | [09](capturas_app/09-menu.png), [10](capturas_app/10-eventos.png), [11](capturas_app/11-el-restaurante.png) | Menú, Eventos y El restaurante |
 | [12](capturas_app/12-perfil.png) | Perfil |
 
+**En un teléfono real.** El mismo día se instaló ese APK por USB, con `adb reverse`, en un TECNO BG7 con Android 13 (WebView 159, pantalla de 720 × 1612). Con una cuenta nueva se repitió lo principal, también con Playwright sobre la app instalada: rechazo de `personal1`, reserva en 3 pasos (**RES-20261222-0004**), cambio hecho en la web, aviso leído, cancelación, una reserva creada con la API de la web y modificada en el teléfono (**RES-20261223-0004**), y sesión conservada al cerrar la app. Todo funcionó, y las cuatro pestañas caben en los 360 px de ancho sin desbordes.
+
+Queda sin probar Android 10 con el WebView actualizado.
+
 ## Observaciones
 1. El campo "Personas" es un campo de número: al tocarlo se abre el teclado numérico del teléfono. Los botones − y + evitan tener que escribir.
 2. Durante la prueba, el emulador actualizó solo "Android System WebView" y Android cerró la app. Al volver a abrirla, la sesión seguía iniciada, porque el token se guarda en el dispositivo.
