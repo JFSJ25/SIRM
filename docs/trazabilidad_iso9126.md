@@ -50,7 +50,7 @@ Alcance 4.22, sección 9. Última actualización: 20 de diciembre de 2026, con l
 | Mantenibilidad | Analizabilidad | RNF-18 | `api-web/src` y `api-mobile/src`: `routes → controllers → services → repositories → database`; reglas en rutinas de la base, nunca repetidas en JavaScript. En la app, `core/` (servicios), `shared/` y `pages/` | Lista de chequeo de convenciones (abajo); `revision_web.md` y `revision_app.md`. La app no decide ninguna regla: muestra lo que responde `api-mobile` | Cumple |
 | Mantenibilidad | Cambiabilidad | RNF-17 | Tablas `configuracion`, `horarios_atencion`, `turnos_ingreso` | `admin.test.js › RF-46 y CA-08`, `› RF-47 y CA-08`, `› RF-48 y CA-08: los parámetros cambian la disponibilidad…`. Observación: el horario del texto de la página de inicio es fijo (`revision_web.md`, observación 1) | Cumple |
 | Mantenibilidad | Cambiabilidad | RNF-24 | Git; `backend/schemas/migraciones/` | Historial de Git (un commit por tarea); 23 migraciones `001` a `023`, cada una con su `schema.sql` | Cumple |
-| Mantenibilidad | Estabilidad | RNF-33 | — | Resultado de las pruebas (abajo): las cinco suites pasan al cierre de cada bloque, la última vez el 19/12/2026 | Cumple |
+| Mantenibilidad | Estabilidad | RNF-33 | — | Resultado de las pruebas (abajo): las cinco suites pasan al cierre de cada bloque, la última vez el 20/12/2026 | Cumple |
 | Mantenibilidad | Facilidad de prueba | RNF-19 | `backend/schemas/pruebas`, `backend/api-web/test`, `backend/api-mobile/test`, `frontend/web/src` y `frontend/mobile/src` | `npm test` en las cinco carpetas (abajo) | Cumple |
 | Mantenibilidad | Facilidad de prueba | RNF-20 | `.github/workflows/pruebas.yml`: en cada push crea un PostgreSQL 18 temporal, aplica `schema.sql` con `psql` y corre `npm test` de `schemas`, `api-web` y `api-mobile`. Sin despliegue (NA-32) | Primera ejecución en GitHub el 14/12/2026 (Pruebas #1, push del commit `ce35cc3` a `main`): **Success** en 50 s. El trabajo `pruebas` creó la base con `schema.sql` y corrió las tres suites de backend. La versión actual también pasó, el 19/12/2026 (Pruebas #7, commit `70fce14`): **Success** en 61 s | Cumple |
 | Mantenibilidad | Cumplimiento | RNF-34 | `api-web` y `api-mobile`; en el frontend, nombres de archivos y clases en inglés, y textos y comentarios en español | Lista de chequeo de convenciones (abajo), revisada en las dos APIs y en la app | Cumple |
@@ -275,7 +275,7 @@ Plataforma: **W** = web, **W+M** = web y móvil. Las pruebas de `api-mobile` se 
 
 ## Resultado de las pruebas
 
-**Última ejecución (19 de diciembre de 2026).** Las cinco se ejecutaron otra vez al cerrar la documentación (alcance 4.21), sin cambios en el código:
+**Última ejecución (20 de diciembre de 2026).** Las cinco se ejecutaron otra vez con el alcance 4.22, sin cambios en el código:
 
 | Carpeta | Comando | Resultado |
 |---|---|---|

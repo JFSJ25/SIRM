@@ -1,6 +1,6 @@
 # Pruebas y resultados (E-10)
 
-Casos de prueba de SIRM con su resultado. Última ejecución: 19 de diciembre de 2026. La calidad según ISO/IEC 9126 está en [trazabilidad_iso9126.md](trazabilidad_iso9126.md).
+Casos de prueba de SIRM con su resultado. Última ejecución: 20 de diciembre de 2026. La calidad según ISO/IEC 9126 está en [trazabilidad_iso9126.md](trazabilidad_iso9126.md).
 
 ## Resumen de la ejecución
 
