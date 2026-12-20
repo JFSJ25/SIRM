@@ -118,6 +118,8 @@ cd android && gradlew assembleDebug    # genera app/build/outputs/apk/debug/app-
 ```
 El APK se instala con `adb install -r app-debug.apk` o copiándolo al teléfono (Android 10 o superior; `minSdkVersion` es 26). No se sube al repositorio.
 
+Si la pantalla queda en blanco, el WebView del dispositivo es antiguo: la app necesita la versión 109 o superior. En un teléfono se actualiza desde Play Store. La imagen de Android 10 del emulador trae la 74; la solución está en [docs/revision_app.md](docs/revision_app.md).
+
 Para el emulador: `emulator -avd <nombre>`, luego `adb reverse tcp:3001 tcp:3001` y `adb install -r ...`.
 
 Gradle necesita `JAVA_HOME` apuntando a un JDK 17 o superior. Si no lo tienes configurado, sirve el JDK de Android Studio (`C:\Program Files\Android\openjdk\jdk-21.0.8`) o cualquier JDK 21 instalado.

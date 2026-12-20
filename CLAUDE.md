@@ -167,4 +167,4 @@ Requisitos: Node.js 24, PostgreSQL 14 o superior. Completar a medida que existan
 - Llevar la web compilada al proyecto de Android: `npm run android` (`ng build` + `npx cap sync android`).
 - APK de depuración: `cd android && gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk` (no se sube al repositorio). Gradle necesita `JAVA_HOME` apuntando a un JDK 17 o superior (aquí, JDK 21).
 - Teléfono real: con la depuración por USB activada, `adb reverse tcp:3001 tcp:3001` (una vez por conexión) y `adb install -r <apk>`; así el teléfono llega a `api-mobile` en cualquier red.
-- Emulador: `emulator -avd <nombre>` y luego `adb install -r <apk>`. Hace falta un system image con WebView moderno (Angular 22 pide Chrome 109 o superior); la imagen de Android 10 del emulador trae uno anterior.
+- Emulador: `emulator -avd <nombre>` y luego `adb install -r <apk>`. Hace falta un system image con WebView moderno (Angular 22 pide Chrome 109 o superior); la imagen de Android 10 del emulador trae uno anterior y la app queda en blanco (en `docs/revision_app.md` está cómo se actualizó).

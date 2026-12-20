@@ -184,7 +184,10 @@ Los toques los hizo un programa sobre la app instalada (Playwright conectado a s
 
 **En un teléfono real.** El mismo día se instaló ese APK por USB, con `adb reverse`, en un TECNO BG7 con Android 13 (WebView 159, pantalla de 720 × 1612). Con una cuenta nueva se repitió lo principal, también con Playwright sobre la app instalada: rechazo de `personal1`, reserva en 3 pasos (**RES-20261222-0004**), cambio hecho en la web, aviso leído, cancelación, una reserva creada con la API de la web y modificada en el teléfono (**RES-20261223-0004**), y sesión conservada al cerrar la app. Todo funcionó, y las cuatro pestañas caben en los 360 px de ancho sin desbordes.
 
-Queda sin probar Android 10 con el WebView actualizado.
+**En Android 10 (RNF-21).** También el 19 de diciembre, en el emulador `sirm_android10` (API 29):
+- **Por qué la app no abría:** la imagen trae el WebView 74 y la pantalla queda en blanco con `SyntaxError: Unexpected token .`. Angular 22 necesita la versión 109 o superior. Un teléfono con Android 10 lo actualiza desde Play Store; esta imagen no tiene cuenta para hacerlo.
+- **Cómo se resolvió:** se instaló el WebView oficial 133, tomado de la imagen de Android 16 de Android Studio (`TrichromeLibrary.apk` y `WebViewGoogle.apk`). Admite Android 10 y tiene la misma firma de Google que el anterior, así que entra como una actualización normal. Si se borran los datos del emulador, hay que repetirlo.
+- **Resultado:** con el mismo APK, el recorrido completo de la tabla de arriba, con una cuenta nueva, salió bien: ingreso, reserva en 3 pasos, CA-12 con la web, avisos, cancelación, menú, eventos, perfil, registro y eliminación de la cuenta. Se hizo con Playwright, como los anteriores.
 
 ## Observaciones
 1. El campo "Personas" es un campo de número: al tocarlo se abre el teclado numérico del teléfono. Los botones − y + evitan tener que escribir.

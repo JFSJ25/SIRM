@@ -113,7 +113,7 @@ Lo comprueba también `esquema.test.js › RNF-32: las búsquedas por fecha y es
 | 19 de las 20 anteriores | 100 | 100 |
 | `/personal` (reservas del día) | 96 | 96 |
 
-Las 26 superan la meta de 80. En `/personal` falla el contraste del texto que cuenta las reservas ("3 reservas, 11 personas"): usa el gris `text-secondary` de Bootstrap (`#6c757d`) sobre el fondo de la página. Ese texto solo aparece si hay reservas en la lista. Queda como mejora pendiente: usar el gris del proyecto (`--color-muted`).
+Las 26 superan la meta de 80. En `/personal` falla el contraste del texto que cuenta las reservas ("3 reservas, 11 personas"): usa el gris `text-secondary` de Bootstrap (`#6c757d`) sobre el fondo de la página. Ese texto solo aparece si hay reservas en la lista. Se corrigió el mismo día con el gris del proyecto (`--color-muted`, clase `text-body-secondary`) y la página subió a **100** en escritorio y en celular.
 
 **Observación:** Lighthouse incluye una auditoría experimental que no suma al puntaje, `label-content-name-mismatch`. En las páginas que tienen la búsqueda (inicio, reservar, modificar y nueva reserva del personal) marca los 7 botones de día: muestran "mar 15" y el lector de pantalla lee "martes 15 de diciembre". El nombre leído es más claro que el visible, así que se dejó así.
 
