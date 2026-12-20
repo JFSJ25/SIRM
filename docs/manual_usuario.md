@@ -22,6 +22,15 @@ Cómo instalar y poner en marcha el sistema: [README](../README.md).
 
 Dirección en la demo: `http://localhost:4200`.
 
+### Conocer el restaurante
+Estas páginas se ven sin tener cuenta:
+- **Menú:** los platos con su precio y, en algunos, una foto de referencia.
+- **Eventos:** karaoke, música en vivo y celebraciones.
+- **Acerca de** y **Contacto:** cómo es el local, dónde está y cómo comunicarte.
+- **Políticas** y **Preguntas frecuentes:** al pie de la página.
+
+El menú es solo informativo: no se piden platos desde el sistema.
+
 ### Crear una cuenta e ingresar
 1. Pulsa **Ingresar** en la barra superior y luego **Crear cuenta**.
 2. Escribe tu nombre completo, correo, teléfono y contraseña. La contraseña debe tener de 12 a 72 caracteres. Lo más fácil es una frase de varias palabras que solo tú conozcas, con espacios si quieres; no hace falta mezclar mayúsculas, números ni símbolos. No se aceptan las fáciles de adivinar, como `Hermos2026/*/*/*/*` o tu nombre con un año: tus datos, el nombre del restaurante, los años, las secuencias (`12345`) y las repeticiones no cuentan para llegar a 12. El ojo del campo muestra u oculta lo que escribiste.
@@ -58,6 +67,7 @@ Un día antes recibes un correo con un enlace. El enlace abre una página con do
 En la demo, los correos no se envían de verdad: se guardan como archivos en `backend/api-web/correos-simulados/`.
 
 ### Mi perfil
+Con la sesión iniciada, la barra superior te saluda por tu nombre ("Hola, Ana"). Pulsa el saludo para abrir tu perfil.
 - **Mis datos:** cambia tu nombre y teléfono. El correo no se cambia.
 - **Cambiar contraseña:** escribe la actual y la nueva dos veces.
 - **Eliminar mi cuenta:** primero cancela tus próximas reservas. Tus datos personales se borran y tu historial queda sin tu nombre. No se puede deshacer.
@@ -68,9 +78,9 @@ En la demo, los correos no se envían de verdad: se guardan como archivos en `ba
 
 La app de Android hace lo mismo que la web para el cliente, con la misma cuenta. Se instala con el APK (ver README). Las cuentas de personal y de administrador no pueden ingresar en la app.
 
-| | |
-|---|---|
-| ![Ingreso](capturas_app/01-ingreso.png) | ![Reservar](capturas_app/09-rediseno-reservar.png) |
+|                                         |                                                    |
+| --------------------------------------- | -------------------------------------------------- |
+| ![Ingreso](capturas_app/01-ingreso.png) | ![Reservar](capturas_app/02-reservar.png)        |
 
 - **Ingresar** o **Crear cuenta** al abrirla. La sesión dura 7 días aunque cierres la app.
 - Cuatro pestañas abajo:
@@ -78,10 +88,11 @@ La app de Android hace lo mismo que la web para el cliente, con la misma cuenta.
   - **Mis reservas:** próximas e historial. Al tocar una se abre su detalle, con **Modificar** y **Cancelar**.
   - **Avisos:** las notificaciones; un punto marca las nuevas.
   - **Perfil:** tus datos, cambiar contraseña, cerrar sesión y eliminar la cuenta.
+- Tres iconos arriba, en **Reservar**: el **menú** con fotos y precios, los **eventos** y **el restaurante** (dónde está y cómo contactarlo).
 
 | | | |
 |---|---|---|
-| ![Confirmada](capturas_app/10-rediseno-confirmada.png) | ![Mis reservas](capturas_app/11-rediseno-mis-reservas.png) | ![Avisos](capturas_app/12-rediseno-avisos.png) |
+| ![Confirmada](capturas_app/05-confirmada.png) | ![Mis reservas](capturas_app/06-mis-reservas.png) | ![Avisos](capturas_app/07-avisos.png) |
 
 Lo que no se puede deshacer (cancelar, eliminar la cuenta) se confirma en un diálogo antes de hacerse.
 
