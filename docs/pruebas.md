@@ -51,7 +51,7 @@ Casos de prueba de SIRM con su resultado. Última ejecución: 20 de diciembre de
 | CP-24 | RF-29 | Web | Reserva Pendiente con recordatorio | Confirmar desde el enlace | Confirmada y auditada | Pasa a Confirmada y la auditoría guarda al cliente como autor | Aprobada |
 | CP-25 | RF-57, RF-58 | Web | Hay una reserva | Modificarla y consultar la auditoría | Valor anterior y nuevo | Aparece la acción con los dos valores y quién la hizo | Aprobada |
 | CP-26 | RF-02, RNF-03, RNF-15 | Web y Móvil | El correo ya está registrado | Registrarlo con otras mayúsculas | Rechazo con mensaje claro | 409 "Ya existe una cuenta con ese correo" | Aprobada |
-| CP-27 | RNF-16, RNF-31 | Web y Móvil | 10 usuarios a la vez y unas 100 reservas | 200 consultas de disponibilidad | 2 segundos o menos en el 95 % | 95 % entre 21 y 53 ms, según la medición, y menos de 90 MB de memoria ([mediciones.md](mediciones.md)) | Aprobada |
+| CP-27 | RNF-16, RNF-31 | Web y Móvil | 10 usuarios a la vez y unas 100 reservas | 200 consultas de disponibilidad | 2 segundos o menos en el 95 % | 95 % entre 21 y 75 ms, según la medición, y menos de 90 MB de memoria ([mediciones.md](mediciones.md)) | Aprobada |
 | CP-28 | RF-37, RF-60 | Web | Una mesa con una reserva futura | Desactivarla y cambiar la reserva de mesa | Aparece en el aviso con el motivo; al cambiarla, desaparece | Aparece con el motivo y deja de aparecer después del cambio | Aprobada |
 
 ## Casos añadidos (CP-29 a CP-48)
